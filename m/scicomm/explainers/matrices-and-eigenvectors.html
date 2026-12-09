@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matrices &amp; Eigenvectors, Interactively</title>
+<style>
+:root{--bg:#f2f5fa;--fg:#0f1b33;--mut:#55627d;--card:#fff;--line:#d6deec;--grid:#d3dbea;--tg:rgba(40,90,200,.28);--i:#e0334c;--j:#12936a;--v:#2557d6;--av:#e7870f;--eig:#8e44d8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1322;--fg:#e6ecf8;--mut:#93a1bf;--card:#121c31;--line:#25324f;--grid:#22304c;--tg:rgba(110,160,255,.35);--i:#ff6b81;--j:#3dd9a4;--v:#6c9bff;--av:#ffb04a;--eig:#b98cff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1322;--fg:#e6ecf8;--mut:#93a1bf;--card:#121c31;--line:#25324f;--grid:#22304c;--tg:rgba(110,160,255,.35);--i:#ff6b81;--j:#3dd9a4;--v:#6c9bff;--av:#ffb04a;--eig:#b98cff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:18px 14px 40px}
+h1{font:700 26px/1.2 "Iowan Old Style",Georgia,serif;margin:6px 0 4px}
+h2{font:700 19px/1.3 "Iowan Old Style",Georgia,serif;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 14px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 6px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+.tabs button{font-size:12.5px;line-height:1.2;padding:9px 3px}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card p{margin:0 0 8px}.card p:last-child{margin:0}
+canvas{display:block;width:100%;aspect-ratio:1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+#status{min-height:2.9em;margin:8px 2px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.sl label{display:block;font-size:14px;color:var(--mut)}
+.sl b{color:var(--fg);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--v)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.pre button{font-size:13px;padding:6px 10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{color:var(--mut);width:38%}
+.m{font-variant-numeric:tabular-nums}
+.i{color:var(--i)}.j{color:var(--j)}.v{color:var(--v)}.av{color:var(--av)}.e{color:var(--eig)}
+details{border-top:1px solid var(--line);padding:9px 0}details:first-of-type{border:0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;color:var(--mut)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:var(--bg);padding:1px 5px;border-radius:4px}
+[hidden]{display:none!important}
+.mx{display:inline-grid;gap:2px 14px;padding:2px 10px;border-left:2px solid var(--fg);border-right:2px solid var(--fg);border-radius:6px;vertical-align:middle;margin:2px 3px;text-align:center;font-variant-numeric:tabular-nums}.mx i{font-style:normal}
+#res p{margin:0 0 12px;line-height:2.1}
+</style></head><body><main>
+<h1>Matrices &amp; eigenvectors, by touch</h1>
+<p class="sub">Four short lessons on one live 2×2 matrix. Change the numbers, drag the vector, watch what happens.</p>
+
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="card" id="lesson"></div>
+
+<canvas id="cv" aria-label="Plane showing the transformation"></canvas>
+<div id="status" aria-live="polite"></div>
+<div class="row" id="pw" hidden><button id="step">Apply A once</button><button id="reset">Reset vector</button></div>
+<div class="card" id="res" hidden></div>
+
+<div class="card">
+<h2>The matrix A</h2>
+<div class="sl" id="sl"></div>
+<div class="pre" id="pre"></div>
+</div>
+
+<div class="card" id="bcard" hidden><h2>The matrix B</h2><div class="sl" id="bsl"></div><div class="pre" id="bpre"></div></div>
+<div class="card"><h2>What the numbers say</h2><table id="info"></table></div>
+
+<div class="card">
+<h2>Cheat sheet</h2>
+<details open><summary>Reading a matrix</summary><p>The columns of A are where <span class="i">î = (1,0)</span> and <span class="j">ĵ = (0,1)</span> land. Any vector (x, y) is x·î + y·ĵ, so it lands at x·(column 1) + y·(column 2). That is all matrix–vector multiplication is.</p></details>
+<details><summary>Notation</summary><p>A is m×n: m rows, n columns. The entry aᵢⱼ is in row i, column j. A column vector is an n×1 matrix. I is the identity (1s on the diagonal), Aᵀ the transpose, A⁻¹ the inverse, det A the determinant.</p></details><details><summary>Adding and scaling</summary><p>A + B adds matching entries, so both must be the same size. kA multiplies every entry by k. Both behave like ordinary arithmetic: A + B = B + A and k(A + B) = kA + kB.</p></details><details><summary>Multiplying</summary><p>(m×n)(n×p) gives m×p, so the inner sizes must match. Entry (i, j) = row i of A · column j of B. Associative: (AB)C = A(BC). Distributive: A(B + C) = AB + AC. Not commutative: AB ≠ BA in general. Also (AB)ᵀ = BᵀAᵀ, (AB)⁻¹ = B⁻¹A⁻¹ and det(AB) = det A · det B.</p></details><details><summary>Determinant</summary><p>det A = ad − bc. It is the factor by which areas scale. Negative means the plane got flipped. Zero means everything is squashed onto a line, so A has no inverse.</p></details>
+<details><summary>Eigenvector and eigenvalue</summary><p>An eigenvector v is a nonzero vector with <code>Av = λv</code>: A only stretches it (by λ) without changing its line. Negative λ flips it around the origin. |λ| &lt; 1 shrinks, |λ| &gt; 1 grows.</p></details>
+<details><summary>How to find them</summary><p>Rearrange to (A − λI)v = 0. A nonzero v exists only if det(A − λI) = 0, which for 2×2 is <code>λ² − (a+d)λ + (ad−bc) = 0</code>. Solve for λ (the table above does it live), then plug each λ back in to solve for v. Trace = sum of eigenvalues, determinant = product.</p></details>
+<details><summary>Diagonalization</summary><p>If A has two independent eigenvectors, put them as columns of P and the eigenvalues on the diagonal of D. Then <code>A = P D P⁻¹</code> and <code>Aⁿ = P Dⁿ P⁻¹</code>. Powers become trivial: just raise each λ to the n.</p></details>
+<details><summary>Special cases to try</summary><p>Rotation: no real eigenvectors (eigenvalues are complex). Shear: only one eigen-direction. Symmetric matrix (b = c): real eigenvalues and perpendicular eigenvectors. Singular matrix: one eigenvalue is 0.</p></details>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),ctx=cv.getContext('2d');
+let M={a:1,b:0,c:0,d:1},mode=0,v={x:2,y:1},pw=[],lam=null,W,H,S;
+const LESSONS=[
+['Transformation',`A matrix is a machine that moves the whole plane. The two arrows show where <span class="i">î</span> and <span class="j">ĵ</span> land, and the blue grid is the old square grid after the move. Slide the numbers or tap a preset and notice that grid lines always stay straight and evenly spaced.`],
+['Determinant',`The shaded shape is what the unit square becomes. Its area is |det A|. When the shape turns orange the plane has been flipped (negative det). Try “Squash”: the area collapses to 0 and the plane is crushed onto a line.`],
+['Eigenvectors',`Drag the <span class="v">blue vector</span> v on the plane. Its image <span class="av">Av</span> is orange. Usually Av points in a new direction. Eigenvectors are the special directions where Av stays on the same line as v, only stretched by λ. The purple dashed lines mark them.`],
+['Repeated action',`Apply A again and again to the same vector. The direction is pulled toward the eigenvector with the largest |λ|, because that component grows fastest: Aⁿv = c₁λ₁ⁿv₁ + c₂λ₂ⁿv₂. This idea powers PageRank, population models and PCA.`]];
+LESSONS.push(['Notation',`A matrix is a rectangular grid of numbers. <b>m × n</b> means m rows and n columns, and the entry in row i, column j is aᵢⱼ. A vector is a matrix with one column. The key reading rule: <b>each column of A says where one basis arrow lands</b>. Drag v and watch the live algebra below.`],['Adding and scaling',`Adding matrices means adding matching entries (sizes must match). It also adds what they do: (A + B)v = Av + Bv, so the orange arrow is the diagonal of the parallelogram built from Av and Bv. Multiplying by a number k scales every entry, which stretches every output by k. Change B and k below.`],['Multiplying matrices',`AB means <b>do B first, then A</b> (read right to left). The product is one matrix that does both moves at once: (AB)v = A(Bv). Entry (i, j) of AB is row i of A times column j of B. Unlike numbers, AB usually differs from BA, so order matters: compare the orange ABv and the purple BAv.`],['Inverse and transpose',`The inverse A⁻¹ is the move that undoes A, so A⁻¹A = I (the do-nothing matrix). It exists only if det A ≠ 0, because a squashed plane cannot be restored. The transpose Aᵀ swaps rows and columns. Tap “Squash” to watch an inverse fail.`]);
+const TAB=[4,0,5,6,7,1,2,3],TL={4:'Notation',0:'Transform',5:'Add & scale',6:'Multiply',7:'Inverse',1:'Determinant',2:'Eigen',3:'Repeat'};
+let B={a:0,b:-1,c:1,d:0};
+const BP={'Rotate 90°':[0,-1,1,0],Shear:[1,1,0,1],Stretch:[2,0,0,.5],Identity:[1,0,0,1]};
+const PRE={Identity:[1,0,0,1],'Rotate 45°':[.71,-.71,.71,.71],Stretch:[2,0,0,.5],Shear:[1,1,0,1],Reflect:[1,0,0,-1],Symmetric:[2,1,1,2],Squash:[1,1,1,1],Spiral:[.9,-.5,.5,.9]};
+const f=n=>(Math.abs(n)<5e-3?0:n).toFixed(2);
+function T(x,y,m){m=m||M;return[m.a*x+m.b*y,m.c*x+m.d*y]}
+function eig(){const tr=M.a+M.d,det=M.a*M.d-M.b*M.c,D=tr*tr-4*det;
+ if(D<-1e-9)return{tr,det,cx:true,re:tr/2,im:Math.sqrt(-D)/2,vals:[],vecs:[]};
+ const s=Math.sqrt(Math.max(D,0)),l=[(tr+s)/2,(tr-s)/2],z=1e-9;
+ const vecs=l.map((L,i)=>{let x,y;
+  if(Math.abs(M.b)>z){x=M.b;y=L-M.a}else if(Math.abs(M.c)>z){x=L-M.d;y=M.c}
+  else if(i===1&&Math.abs(l[0]-l[1])<z){x=0;y=1}else if(Math.abs(M.a-L)<z){x=1;y=0}else{x=0;y=1}
+  const n=Math.hypot(x,y)||1;return[x/n,y/n]});
+ return{tr,det,cx:false,vals:l,vecs}}
+const mul=(P,Q)=>({a:P.a*Q.a+P.b*Q.c,b:P.a*Q.b+P.b*Q.d,c:P.c*Q.a+P.d*Q.c,d:P.c*Q.b+P.d*Q.d});
+const add=(P,Q)=>({a:P.a+Q.a,b:P.b+Q.b,c:P.c+Q.c,d:P.d+Q.d});
+const sc=(k,P)=>({a:k*P.a,b:k*P.b,c:k*P.c,d:k*P.d});
+const dt=P=>P.a*P.d-P.b*P.c;
+const inv=P=>{const D=dt(P);return Math.abs(D)<1e-9?null:{a:P.d/D,b:-P.b/D,c:-P.c/D,d:P.a/D}};
+const tp=P=>({a:P.a,b:P.c,c:P.b,d:P.d});
+const mat=r=>`<span class='mx' style='grid-template-columns:repeat(${r[0].length},auto)'>${r.flat().map(x=>`<i>${typeof x==='number'?f(x):x}</i>`).join('')}</span>`;
+const mm=P=>mat([[P.a,P.b],[P.c,P.d]]),col=(x,y)=>mat([[x],[y]]);
+function extra(g,st){const R=$('#res'),w=T(v.x,v.y),bv=T(v.x,v.y,B),V=g('--v'),A=g('--av'),I=g('--i'),J=g('--j'),E=g('--eig');
+ if(mode===4){const p=T(1,0),q=T(0,1);arrow(p[0],p[1],I);arrow(q[0],q[1],J);arrow(v.x,v.y,V,2);arrow(w[0],w[1],A);lab('v',v.x,v.y,V);lab('Av',w[0],w[1],A);
+  st.innerHTML=`Drag v. Av = x·(column 1) + y·(column 2).`;
+  R.innerHTML=`<p>A is <b>2×2</b>, v is <b>2×1</b>. Entry aᵢⱼ = row i, column j.</p><p>A = ${mat([['a₁₁','a₁₂'],['a₂₁','a₂₂']])} = ${mm(M)}</p><p>Av = ${mm(M)}${col(v.x,v.y)} = ${f(v.x)}·${col(M.a,M.c)} + ${f(v.y)}·${col(M.b,M.d)} = ${col(w[0],w[1])}</p><p>Aᵀ (rows ↔ columns) = ${mm(tp(M))} &nbsp; I = ${mat([['1','0'],['0','1']])} leaves every vector unchanged.</p>`}
+ else if(mode===5){const s=[w[0]+bv[0],w[1]+bv[1]],k=+$('#kr').value,S2=add(M,B),K=sc(k,M);
+  line(w[0],w[1],s[0],s[1],J,1.5,[5,5]);line(bv[0],bv[1],s[0],s[1],I,1.5,[5,5]);
+  arrow(v.x,v.y,V,2);arrow(w[0],w[1],I);arrow(bv[0],bv[1],J);arrow(s[0],s[1],A,4);arrow(k*w[0],k*w[1],E,2);
+  lab('Av',w[0],w[1],I);lab('Bv',bv[0],bv[1],J);lab('(A+B)v',s[0],s[1],A);lab('k·Av',k*w[0],k*w[1],E);
+  st.innerHTML=`(A+B)v = Av + Bv = <b>(${f(s[0])}, ${f(s[1])})</b>. The grid shown is A + B.`;
+  R.innerHTML=`<p>A + B = ${mm(M)} + ${mm(B)} = ${mm(S2)}</p><p>kA with k = ${k.toFixed(1)}: ${mm(K)}. The purple arrow is k·Av.</p>`}
+ else if(mode===6){const P=mul(M,B),Q=mul(B,M),ab=T(bv[0],bv[1]),ba=T(w[0],w[1],B),same=Math.hypot(ab[0]-ba[0],ab[1]-ba[1])<1e-6;
+  line(bv[0],bv[1],ab[0],ab[1],A,1.5,[5,5]);ctx.globalAlpha=.75;arrow(ba[0],ba[1],E,2);ctx.globalAlpha=1;
+  arrow(v.x,v.y,V,2);arrow(bv[0],bv[1],J);arrow(ab[0],ab[1],A,4);
+  lab('v',v.x,v.y,V);lab('Bv',bv[0],bv[1],J);lab('ABv',ab[0],ab[1],A);lab('BAv',ba[0],ba[1],E);
+  st.innerHTML=same?`ABv and BAv coincide here, which is unusual.`:`ABv = A(Bv) = <b>(${f(ab[0])}, ${f(ab[1])})</b>, but BAv = (${f(ba[0])}, ${f(ba[1])}). Order matters.`;
+  R.innerHTML=`<p>AB = ${mm(M)}${mm(B)} = ${mm(P)}</p><p>Top-left entry = row 1 of A · column 1 of B = ${f(M.a)}·${f(B.a)} + ${f(M.b)}·${f(B.c)} = ${f(P.a)}</p><p>BA = ${mm(Q)}</p><p>det(AB) = det A · det B: ${f(dt(P))} = ${f(dt(M))} × ${f(dt(B))}</p>`}
+ else{const Ai=inv(M);arrow(v.x,v.y,V,2);arrow(w[0],w[1],A);lab('v',v.x,v.y,V);lab('Av',w[0],w[1],A);
+  if(Ai)line(w[0],w[1],v.x,v.y,E,2,[6,5]);
+  st.innerHTML=Ai?`A⁻¹ sends Av back to v (purple dashed path).`:`det A = 0: A squashes the plane, so nothing can undo it. No inverse.`;
+  R.innerHTML=(Ai?`<p>A⁻¹ = (1/det A)·${mat([['d','−b'],['−c','a']])} = ${mm(Ai)}</p><p>Check: A·A⁻¹ = ${mm(mul(M,Ai))} = I</p>`:`<p>A⁻¹ does not exist when det A = 0.</p>`)+`<p>Aᵀ = ${mm(tp(M))}</p><p>Reverse-order rules: (AB)⁻¹ = B⁻¹A⁻¹ and (AB)ᵀ = BᵀAᵀ.</p>`}}
+function resize(){const r=cv.getBoundingClientRect(),p=devicePixelRatio||1;cv.width=r.width*p;cv.height=r.height*p;ctx.setTransform(p,0,0,p,0,0);W=r.width;H=r.height;S=Math.min(W,H)/9;draw()}
+const X=x=>W/2+x*S,Y=y=>H/2-y*S;
+function line(x1,y1,x2,y2,c,w,d){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(d||[]);ctx.beginPath();ctx.moveTo(X(x1),Y(y1));ctx.lineTo(X(x2),Y(y2));ctx.stroke();ctx.setLineDash([])}
+function arrow(x2,y2,c,w){w=w||3;line(0,0,x2,y2,c,w);const a=Math.atan2(Y(y2)-Y(0),X(x2)-X(0)),h=11;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(X(x2),Y(y2));ctx.lineTo(X(x2)-h*Math.cos(a-.4),Y(y2)-h*Math.sin(a-.4));ctx.lineTo(X(x2)-h*Math.cos(a+.4),Y(y2)-h*Math.sin(a+.4));ctx.fill()}
+function lab(t,x,y,c){ctx.fillStyle=c;ctx.font='600 14px system-ui,sans-serif';ctx.fillText(t,X(x)+7,Y(y)-7)}
+function draw(){if(!W)return;
+ const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim(),E=eig();
+ ctx.clearRect(0,0,W,H);
+ for(let k=-10;k<=10;k++){line(k,-10,k,10,g('--grid'),k?1:2);line(-10,k,10,k,g('--grid'),k?1:2)}
+ const GM=mode===5?add(M,B):mode===6?mul(M,B):M;
+ for(let k=-10;k<=10;k++){line(...T(k,-10,GM),...T(k,10,GM),g('--tg'),k?1:2);line(...T(-10,k,GM),...T(10,k,GM),g('--tg'),k?1:2)}
+ const st=$('#status');
+ if(mode>=4)extra(g,st);else if(mode<2){const p=T(1,0),q=T(0,1);
+  if(mode===1){const d=E.det;ctx.fillStyle=d<0?'rgba(231,135,15,.35)':'rgba(37,87,214,.28)';ctx.beginPath();[[0,0],[1,0],[1,1],[0,1]].forEach(([x,y],i)=>{const t=T(x,y);i?ctx.lineTo(X(t[0]),Y(t[1])):ctx.moveTo(X(t[0]),Y(t[1]))});ctx.closePath();ctx.fill();ctx.strokeStyle=d<0?g('--av'):g('--v');ctx.lineWidth=2;ctx.stroke();
+   st.innerHTML=`Unit square area 1 → <b>${f(Math.abs(d))}</b>. det A = ${f(d)}${d<0?' (flipped)':''}${Math.abs(d)<.01?' (squashed flat)':''}.`}
+  else st.innerHTML=`<span class="i">î → (${f(p[0])}, ${f(p[1])})</span> &nbsp; <span class="j">ĵ → (${f(q[0])}, ${f(q[1])})</span>`;
+  arrow(p[0],p[1],g('--i'));arrow(q[0],q[1],g('--j'))}
+ else{
+  if(!E.cx)E.vecs.forEach((e,i)=>{line(-12*e[0],-12*e[1],12*e[0],12*e[1],g('--eig'),2,[7,6]);lab('λ='+f(E.vals[i]),3.3*e[0],3.3*e[1],g('--eig'))});
+  if(mode===2){const w=T(v.x,v.y),cr=v.x*w[1]-v.y*w[0],nn=Math.hypot(...w)*Math.hypot(v.x,v.y),par=nn>1e-6&&Math.abs(cr/nn)<.04;
+   arrow(w[0],w[1],g('--av'));arrow(v.x,v.y,g('--v'));lab('v',v.x,v.y,g('--v'));lab('Av',w[0],w[1],g('--av'));
+   const L=(v.x*w[0]+v.y*w[1])/(v.x*v.x+v.y*v.y||1);
+   st.innerHTML=par?`<span class="e">Eigenvector!</span> Av lies on v’s line: stretch factor λ ≈ <b>${f(L)}</b>`:`Av is turned off v’s line by <b>${Math.abs(Math.asin(Math.max(-1,Math.min(1,cr/(nn||1))))*180/Math.PI).toFixed(0)}°</b>. Drag v to find a direction where it stays on the line.`}
+  else{pw.forEach((p,i)=>{ctx.globalAlpha=.15+.85*(i+1)/pw.length;arrow(p[0],p[1],g('--v'),i===pw.length-1?4:2)});ctx.globalAlpha=1;
+   st.innerHTML=lam===null?'Tap “Apply A once” to start.':`After <b>${pw.length-1}</b> steps the stretch per step is ≈ <b>${f(lam)}</b>${!E.cx&&E.vals.length?` (largest |λ| is ${f(Math.max(Math.abs(E.vals[0]),Math.abs(E.vals[1])))})`:''}.`}}
+ info(E)}
+function info(E){const rows=[['Matrix',`<span class="m">[ ${f(M.a)} &nbsp;${f(M.b)} ; ${f(M.c)} &nbsp;${f(M.d)} ]</span>`],
+ ['Trace · det',`<span class="m">${f(E.tr)} · ${f(E.det)}</span>`],
+ ['Characteristic equation',`<span class="m">λ² ${E.tr<0?'+':'−'} ${f(Math.abs(E.tr))}λ ${E.det<0?'−':'+'} ${f(Math.abs(E.det))} = 0</span>`]];
+ if(E.cx)rows.push(['Eigenvalues',`<span class="m e">${f(E.re)} ± ${f(E.im)}i</span> (complex)`],['Eigenvectors','None real: every vector gets rotated. A is a rotation-like map.']);
+ else{rows.push(['Eigenvalues',`<span class="m e">λ₁ = ${f(E.vals[0])}, λ₂ = ${f(E.vals[1])}</span>`]);
+  rows.push(['Eigenvectors',E.vecs.map((e,i)=>`<div class="m">v${i+1} = (${f(e[0])}, ${f(e[1])}) for λ=${f(E.vals[i])}</div>`).join('')+(Math.abs(E.vals[0]-E.vals[1])<1e-6?'<div>Repeated λ: there may be just one direction.</div>':'')])}
+ $('#info').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}
+function setMode(m){mode=m;[...$('#tabs').children].forEach((b,i)=>b.setAttribute('aria-selected',i===TAB.indexOf(m)));
+ $('#lesson').innerHTML=`<h2>${LESSONS[m][0]}</h2><p>${LESSONS[m][1]}</p>`;
+ $('#pw').hidden=m!==3;$('#bcard').hidden=!(m===5||m===6);$('#kl').hidden=m!==5;$('#res').hidden=m<4;cv.style.touchAction=m>1?'none':'auto';cv.style.cursor=m>1?'crosshair':'default';
+ if(m===3)resetPw();draw()}
+function resetPw(){const n=Math.hypot(v.x,v.y)||1;pw=[[v.x/n*3,v.y/n*3]];lam=null;draw()}
+function stepPw(){const p=pw[pw.length-1],n=T(p[0],p[1]),len=Math.hypot(...n);lam=(p[0]*n[0]+p[1]*n[1])/(p[0]*p[0]+p[1]*p[1]);
+ if(len<1e-6){$('#status').textContent='The vector collapsed to 0: A squashes it away.';return}
+ pw.push([n[0]/len*3,n[1]/len*3]);if(pw.length>25)pw.shift();draw()}
+function setM(arr){[M.a,M.b,M.c,M.d]=arr;['a','b','c','d'].forEach(k=>{$('#r'+k).value=M[k];$('#o'+k).textContent=f(M[k])});if(mode===3)resetPw();else draw()}
+function build(){$('#tabs').innerHTML=TAB.map(i=>`<button role="tab" aria-selected="false">${TL[i]}</button>`).join('');
+ [...$('#tabs').children].forEach((b,i)=>b.onclick=()=>setMode(TAB[i]));
+ $('#sl').innerHTML=['a','b','c','d'].map(k=>`<label>${k} = <b id="o${k}">${f(M[k])}</b><input type="range" id="r${k}" min="-3" max="3" step="0.05" value="${M[k]}"></label>`).join('');
+ ['a','b','c','d'].forEach(k=>$('#r'+k).oninput=e=>{M[k]=+e.target.value;$('#o'+k).textContent=f(M[k]);if(mode===3)resetPw();else draw()});
+ $('#pre').innerHTML=Object.keys(PRE).map(n=>`<button>${n}</button>`).join('');
+ [...$('#pre').children].forEach(b=>b.onclick=()=>setM(PRE[b.textContent]));
+ $('#step').onclick=stepPw;$('#reset').onclick=resetPw;
+ $('#bsl').innerHTML=[['a','e'],['b','f'],['c','g'],['d','h']].map(([k,l])=>`<label>${l} = <b id='bo${k}'>${f(B[k])}</b><input type='range' id='br${k}' min='-3' max='3' step='0.05' value='${B[k]}'></label>`).join('')+`<label id='kl'>k = <b id='ko'>0.5</b><input type='range' id='kr' min='-2' max='2' step='0.1' value='0.5'></label>`;
+ ['a','b','c','d'].forEach(k=>$('#br'+k).oninput=e=>{B[k]=+e.target.value;$('#bo'+k).textContent=f(B[k]);draw()});
+ $('#kr').oninput=e=>{$('#ko').textContent=(+e.target.value).toFixed(1);draw()};
+ $('#bpre').innerHTML=Object.keys(BP).map(n=>`<button>${n}</button>`).join('');
+ [...$('#bpre').children].forEach(b=>b.onclick=()=>{[B.a,B.b,B.c,B.d]=BP[b.textContent];['a','b','c','d'].forEach(k=>{$('#br'+k).value=B[k];$('#bo'+k).textContent=f(B[k])});draw()});
+ const pos=e=>{const r=cv.getBoundingClientRect();return{x:((e.clientX-r.left)/r.width*W-W/2)/S,y:-((e.clientY-r.top)/r.height*H-H/2)/S}};
+ let drag=false;const mv=e=>{if(mode<2||!drag)return;const p=pos(e),n=Math.hypot(p.x,p.y),k=n>4?4/n:1;v={x:p.x*k,y:p.y*k};if(mode===3)resetPw();else draw()};
+ cv.addEventListener('pointerdown',e=>{drag=true;cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv);cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false)}
+build();setM(PRE.Symmetric);setMode(4);addEventListener('resize',resize);resize();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+</script></body></html>

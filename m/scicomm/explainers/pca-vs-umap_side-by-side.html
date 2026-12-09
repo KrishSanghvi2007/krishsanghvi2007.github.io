@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCA vs. UMAP: Side-by-Side Visual Guide for Biologists</title>
+  <style>
+    /* ==========================================================================
+       EDITORIAL SCIENTIFIC NOTEBOOK DESIGN SYSTEM
+       Warm off-white (#FAF9F6), crisp white cards (#FFFFFF), subtle borders
+       ========================================================================== */
+    :root {
+      --bg-page: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3F1EC;
+      --ink-primary: #1E293B;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --border: #E5E7EB;
+      --border-strong: #CBD5E1;
+
+      /* Panel Accents */
+      --pca: #2563EB;
+      --pca-soft: rgba(37, 99, 235, 0.08);
+      --pca-border: rgba(37, 99, 235, 0.28);
+
+      --umap: #0D9488;
+      --umap-coral: #EA580C;
+      --umap-soft: rgba(13, 148, 136, 0.08);
+      --umap-border: rgba(13, 148, 136, 0.28);
+
+      /* Consistent Biological Cell-Type Palette */
+      --c-prog: #0D9488;    /* Progenitor (SOX2+) */
+      --c-trans: #D97706;   /* Transitional (NEUROG2+) */
+      --c-neur: #2563EB;    /* Neuron (TUBB3+) */
+      --c-glia: #E11D48;    /* Glia (GFAP+) */
+      --c-custom: #7C3AED;  /* Custom Test Cell (★) */
+
+      --emerald: #059669;
+      --crimson: #DC2626;
+      --amber: #D97706;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 20px rgba(30, 41, 59, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 10px 16px 16px;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       TOP BAR & 7-STEP COMPACT STEPPER
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand .pca-txt { color: var(--pca); }
+    .brand .umap-txt { color: var(--umap); }
+    .brand span.sub { font-size: 0.76rem; color: var(--ink-muted); font-weight: 500; }
+
+    .stepper-scroll {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 0;
+      max-width: 100%;
+    }
+    .stepper-scroll::-webkit-scrollbar { display: none; }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+
+    .step-pill:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+    .step-pill.active {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-pill .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+    }
+
+    .step-pill.active .num { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+
+    .nav-btns { display: inline-flex; gap: 6px; flex-shrink: 0; }
+
+    /* ==========================================================================
+       STEP HEADER (TITLE + 1-2 SENTENCE CAPTION + LEGEND + FORMULA CHIP)
+       ========================================================================== */
+    .step-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-title-wrap { flex: 1; min-width: 240px; }
+
+    .step-title-wrap h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+    }
+
+    .step-title-wrap p {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    /* Collapsible Formula Drawer */
+    .formula-drawer {
+      background: #1E293B;
+      color: #F8FAFC;
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.55;
+      display: none;
+      box-shadow: var(--shadow-sm);
+    }
+    .formula-drawer.open { display: block; }
+    .formula-drawer .f-pca { color: #93C5FD; font-weight: 700; }
+    .formula-drawer .f-umap { color: #5EEAD4; font-weight: 700; }
+
+    /* ==========================================================================
+       STEP 1 TOP GENE EXPRESSION COUNT TABLE CARD
+       ========================================================================== */
+    .gene-table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 14px 12px;
+      display: none;
+    }
+    .gene-table-card.visible { display: block; }
+
+    .gt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .gt-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+    }
+
+    .gt-badge {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .gt-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .gt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    .gene-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      min-width: 310px;
+    }
+
+    .gene-table th {
+      text-align: left;
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gene-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid #F3F4F6;
+      vertical-align: middle;
+    }
+
+    .gene-table tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    .gene-table tbody tr:hover,
+    .gene-table tbody tr.hi { background: #F1F5F9; }
+    .gene-table tbody tr.custom-row { background: #F5F3FF; font-weight: 700; }
+
+    .bar-wrap { display: flex; align-items: center; gap: 5px; }
+    .bar-track {
+      flex: 1;
+      height: 7px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 34px;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-num {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--ink-secondary);
+      width: 24px;
+      text-align: right;
+    }
+
+    .custom-controls-box {
+      background: #FAF8FF;
+      border: 1px solid #DDD6FE;
+      border-radius: var(--r-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-controls-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--c-custom);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .slider-row label { width: 46px; font-family: var(--font-mono); font-size: 0.71rem; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--c-custom); cursor: pointer; }
+
+    /* ==========================================================================
+       MAIN SIDE-BY-SIDE STAGE CARD
+       ========================================================================== */
+    .stage-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      min-height: 430px;
+    }
+
+    .split-stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 360px;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+    }
+
+    .panel-left { border-right: 1px solid var(--border); }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-left .panel-header { background: linear-gradient(90deg, var(--pca-soft), transparent); }
+    .panel-right .panel-header { background: linear-gradient(90deg, var(--umap-soft), transparent); }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .panel-left .panel-title { color: var(--pca); }
+    .panel-right .panel-title { color: var(--umap); }
+
+    .panel-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 320px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Clean Non-Overlapping HUD Overlays */
+    .hud-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .pill-badge {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(4px);
+    }
+
+    .pill-badge.pca { border-color: var(--pca-border); color: var(--pca); background: #EFF6FF; }
+    .pill-badge.umap { border-color: var(--umap-border); color: var(--umap); background: #F0FDFA; }
+    .pill-badge.success { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .pill-badge.warning { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .pill-badge.danger { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+
+    .micro-note {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 3px 8px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Variance Bar (Step 5 Left) */
+    .var-bar-box {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 6px 10px;
+      z-index: 12;
+      display: none;
+      box-shadow: var(--shadow-sm);
+    }
+    .var-bar-box.visible { display: block; }
+    .var-labels {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .var-track {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #E5E7EB;
+      margin-top: 4px;
+    }
+
+    /* Flash Badge (Step 6 Left) */
+    .flash-badge {
+      position: absolute;
+      top: 42px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.95);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 15;
+      white-space: nowrap;
+    }
+    .flash-badge.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+    /* ==========================================================================
+       BOTTOM CONTROL DOCK & PRO TIP BANNER
+       ========================================================================== */
+    .control-dock {
+      border-top: 1px solid var(--border);
+      background: #FCFBF9;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 5px 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--ink-primary); border-color: var(--ink-primary); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: #334155; }
+    .btn-danger { background: #FEF2F2; border-color: #FCA5A5; color: #B91C1C; }
+    .btn-danger:hover { background: #FEE2E2; }
+    .btn-pca { background: var(--pca); border-color: var(--pca); color: #FFFFFF; }
+    .btn-umap { background: var(--umap); border-color: var(--umap); color: #FFFFFF; }
+
+    .pill-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .pill-opt {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .pill-opt.active {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .slider-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .slider-inline input[type="range"] { width: 96px; accent-color: var(--ink-primary); cursor: pointer; }
+    .mono-val {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .chk-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-inline input { accent-color: var(--ink-primary); width: 14px; height: 14px; cursor: pointer; }
+
+    /* Step 7 Pro Tip Pipeline Card */
+    .pro-tip {
+      border-top: 1px solid #A7F3D0;
+      background: linear-gradient(90deg, #ECFDF5 0%, #EFF6FF 100%);
+      padding: 9px 14px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #065F46;
+    }
+    .pro-tip.visible { display: flex; }
+    .pipe-step {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (MOBILE PORTRAIT TO 1600PX DESKTOP)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .app { padding: 8px 10px 14px; gap: 8px; }
+      .gt-grid { grid-template-columns: 1fr; }
+      .split-stage { grid-template-columns: 1fr; }
+      .panel-left { border-right: none; border-bottom: 1px solid var(--border); }
+      .canvas-wrap { min-height: 310px; height: 320px; }
+      .step-title-wrap h2 { font-size: 1.08rem; }
+      .step-title-wrap p { font-size: 0.8rem; }
+      .brand span.sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR & 7-STEP STEPPER -->
+    <header class="topbar">
+      <div class="brand">
+        <h1><span class="pca-txt">PCA</span> vs. <span class="umap-txt">UMAP</span></h1>
+        <span class="sub">Side-by-Side Visual Guide for Biologists</span>
+      </div>
+
+      <nav class="stepper-scroll" id="stepper" aria-label="7 Steps">
+        <button class="step-pill active" data-step="1"><span class="num">1</span>Gene Table</button>
+        <button class="step-pill" data-step="2"><span class="num">2</span>Manifold Ribbon</button>
+        <button class="step-pill" data-step="3"><span class="num">3</span>Distance</button>
+        <button class="step-pill" data-step="4"><span class="num">4</span>Uneven Sampling</button>
+        <button class="step-pill" data-step="5"><span class="num">5</span>Building Map</button>
+        <button class="step-pill" data-step="6"><span class="num">6</span>2D Plot</button>
+        <button class="step-pill" data-step="7"><span class="num">7</span>Biological Audit</button>
+      </nav>
+
+      <div class="nav-btns">
+        <button class="btn" id="btnPrev">← Prev</button>
+        <button class="btn btn-primary" id="btnNext">Next →</button>
+      </div>
+    </header>
+
+    <!-- CRISP STEP HEADER -->
+    <section class="step-header">
+      <div class="step-title-wrap">
+        <h2 id="stepTitle"></h2>
+        <p id="stepCaption"></p>
+      </div>
+      <div class="header-right">
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:var(--c-prog)"></span>Progenitor (SOX2+)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--c-trans)"></span>Transitional (NEUROG2+)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--c-neur)"></span>Neuron (TUBB3+)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--c-glia)"></span>Glia (GFAP+)</span>
+        </div>
+        <button class="btn" id="btnFormula">∑ Formula</button>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE FORMULA DRAWER -->
+    <div class="formula-drawer" id="formulaDrawer"></div>
+
+    <!-- STEP 1 INTERACTIVE GENE EXPRESSION COUNT TABLE CARD -->
+    <section class="gene-table-card" id="geneTableCard">
+      <div class="gt-header">
+        <span class="gt-title">Gene Expression Count Table</span>
+        <span class="gt-badge">Hover a cell or drag ★ Custom sliders</span>
+      </div>
+      <div class="gt-grid">
+        <div class="gt-scroll">
+          <table class="gene-table">
+            <thead>
+              <tr><th>Cell</th><th>SOX2</th><th>TUBB3</th><th>GFAP</th></tr>
+            </thead>
+            <tbody id="geneTableBody"></tbody>
+          </table>
+        </div>
+        <div class="custom-controls-box">
+          <div class="custom-controls-title">
+            <span>★ Custom Test Cell</span>
+            <button class="btn" id="btnResetCustom" style="padding:2px 8px;font-size:0.7rem;">Reset</button>
+          </div>
+          <div class="slider-row">
+            <label style="color:var(--c-prog)">SOX2</label>
+            <input type="range" id="slSox2" min="0" max="10" step="0.2" value="5.5" />
+            <span class="mono-val" id="valSox2">5.5</span>
+          </div>
+          <div class="slider-row">
+            <label style="color:var(--c-neur)">TUBB3</label>
+            <input type="range" id="slTubb3" min="0" max="10" step="0.2" value="5.2" />
+            <span class="mono-val" id="valTubb3">5.2</span>
+          </div>
+          <div class="slider-row">
+            <label style="color:var(--c-glia)">GFAP</label>
+            <input type="range" id="slGfap" min="0" max="10" step="0.2" value="3.2" />
+            <span class="mono-val" id="valGfap">3.2</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN SIDE-BY-SIDE VISUAL STAGE -->
+    <main class="stage-card">
+      <div class="split-stage">
+        <!-- LEFT PANEL: PCA -->
+        <section class="panel panel-left">
+          <div class="panel-header">
+            <div class="panel-title">📐 PCA · Global Euclidean</div>
+            <span class="panel-sub" id="pcaSub">Reads Global Spread</span>
+          </div>
+          <div class="canvas-wrap" id="pcaWrap">
+            <div class="hud-top" id="pcaHudTop"></div>
+            <div class="var-bar-box" id="varBarBox">
+              <div class="var-labels" id="varLabels"></div>
+              <div class="var-track" id="varTrack"></div>
+            </div>
+            <div class="flash-badge" id="pcaFlash">✓ Identical every run (Deterministic math)</div>
+            <canvas id="pcaCanvas"></canvas>
+            <div class="hud-bottom" id="pcaHudBot"></div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL: UMAP -->
+        <section class="panel panel-right">
+          <div class="panel-header">
+            <div class="panel-title">🕸️ UMAP · Local Topology</div>
+            <span class="panel-sub" id="umapSub">Reads Local Neighbors</span>
+          </div>
+          <div class="canvas-wrap" id="umapWrap">
+            <div class="hud-top" id="umapHudTop"></div>
+            <canvas id="umapCanvas"></canvas>
+            <div class="hud-bottom" id="umapHudBot"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- BOTTOM CONTROL DOCK -->
+      <div class="control-dock" id="controlDock"></div>
+
+      <!-- STEP 7 PRO TIP PIPELINE BANNER -->
+      <div class="pro-tip" id="proTip">
+        <span>💡 <strong>Real-World Single-Cell Pipeline (Why Biologists Use Both):</strong></span>
+        <span class="pipe-step">20,000 Genes</span>
+        <span>→</span>
+        <span class="pipe-step" style="border-color:var(--pca-border);color:var(--pca);">PCA (Top 30–50 PCs to denoise)</span>
+        <span>→</span>
+        <span class="pipe-step" style="border-color:var(--umap-border);color:var(--umap);">UMAP (2D Visualization)</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. DETERMINISTIC PRNG & CELL TYPE DEFINITIONS
+         ======================================================================== */
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function randn(rng) {
+        let u = 0, v = 0;
+        while (u === 0) u = rng();
+        while (v === 0) v = rng();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      const TYPES = {
+        PROG:   { id: 'PROG',   name: 'Progenitor',   color: '#0D9488', rgb: '13,148,136' },
+        TRANS:  { id: 'TRANS',  name: 'Transitional', color: '#D97706', rgb: '217,119,6' },
+        NEUR:   { id: 'NEUR',   name: 'Neuron',       color: '#2563EB', rgb: '37,99,235' },
+        GLIA:   { id: 'GLIA',   name: 'Glia',         color: '#E11D48', rgb: '225,29,72' },
+        CUSTOM: { id: 'CUSTOM', name: '★ Custom',     color: '#7C3AED', rgb: '124,58,237' }
+      };
+
+      /* ========================================================================
+         2. DATASETS: STEP 1 (8 CELLS) & STEPS 2–7 (~65-CELL 3D C-RIBBON MANIFOLD)
+         ======================================================================== */
+      const STEP1_CELLS = [
+        { id: 0, label: 'Prog-1',  type: TYPES.PROG,  x: 9.1, y: 0.8, z: 0.9 },
+        { id: 1, label: 'Prog-2',  type: TYPES.PROG,  x: 8.2, y: 1.4, z: 1.2 },
+        { id: 2, label: 'Trans-1', type: TYPES.TRANS, x: 5.2, y: 4.5, z: 2.0 },
+        { id: 3, label: 'Trans-2', type: TYPES.TRANS, x: 4.6, y: 2.3, z: 4.8 },
+        { id: 4, label: 'Neur-1',  type: TYPES.NEUR,  x: 1.1, y: 9.2, z: 0.7 },
+        { id: 5, label: 'Neur-2',  type: TYPES.NEUR,  x: 1.6, y: 8.4, z: 1.3 },
+        { id: 6, label: 'Glia-1',  type: TYPES.GLIA,  x: 1.0, y: 0.9, z: 9.0 },
+        { id: 7, label: 'Glia-2',  type: TYPES.GLIA,  x: 1.7, y: 1.5, z: 8.1 }
+      ];
+
+      // 3D C-Shaped Arching Developmental Ribbon + Glia Side Branch
+      // Coordinates in [-1, 1] 3D space:
+      // Progenitors at bottom-left (-0.42, -0.56, 0)
+      // Transitional arches right (+x) and upward (+y), bending back directly ABOVE Progenitors!
+      // Neurons sit directly ABOVE Progenitors at (-0.42, +0.56, 0) so flat top-down shadow crushes them!
+      // Glia branches off to right-middle (+0.52, +0.16, +0.44)
+      function buildRibbonPools() {
+        const rng = mulberry32(2026);
+        const prog = [], trans = [], neurPool = [], glia = [];
+
+        for (let i = 0; i < 18; i++) {
+          prog.push({
+            x: -0.42 + randn(rng) * 0.085,
+            y: -0.54 + randn(rng) * 0.065,
+            z:  0.00 + randn(rng) * 0.085,
+            u: -0.78 + randn(rng) * 0.08, // unrolled 2D x
+            v: -0.05 + randn(rng) * 0.12, // unrolled 2D y
+            type: TYPES.PROG
+          });
+        }
+
+        // 11 sparse Transitional bridge cells along C-arch + Glia fork
+        for (let i = 0; i < 9; i++) {
+          const t = (i + 1) / 10;
+          const x = -0.42 + Math.sin(t * Math.PI) * 0.78;
+          const y = -0.54 + t * 1.08;
+          const z = (t - 0.5) * 0.10 + randn(rng) * 0.025;
+          trans.push({
+            x, y, z,
+            u: -0.68 + t * 1.36,
+            v: -0.05 + Math.sin(t * Math.PI) * 0.06,
+            type: TYPES.TRANS
+          });
+        }
+        // 2 Transitional fork cells toward Glia
+        trans.push({ x: 0.40, y: 0.06, z: 0.22, u: 0.05, v: 0.25, type: TYPES.TRANS });
+        trans.push({ x: 0.47, y: 0.14, z: 0.36, u: 0.18, v: 0.45, type: TYPES.TRANS });
+
+        // 45 Neuron pool (default 18 used; Step 4 slider scales 6..45)
+        for (let i = 0; i < 45; i++) {
+          neurPool.push({
+            x: -0.42 + randn(rng) * 0.085,
+            y:  0.54 + randn(rng) * 0.065,
+            z: -0.02 + randn(rng) * 0.085,
+            u:  0.76 + randn(rng) * 0.08,
+            v: -0.05 + randn(rng) * 0.12,
+            type: TYPES.NEUR
+          });
+        }
+
+        // 18 Glia cluster
+        for (let i = 0; i < 18; i++) {
+          glia.push({
+            x:  0.54 + randn(rng) * 0.085,
+            y:  0.22 + randn(rng) * 0.070,
+            z:  0.48 + randn(rng) * 0.085,
+            u:  0.34 + randn(rng) * 0.09,
+            v:  0.66 + randn(rng) * 0.09,
+            type: TYPES.GLIA
+          });
+        }
+
+        return { prog, trans, neurPool, glia };
+      }
+
+      const POOLS = buildRibbonPools();
+      function getRibbonDataset(neurCount = 18) {
+        const arr = [...POOLS.prog, ...POOLS.trans, ...POOLS.neurPool.slice(0, neurCount), ...POOLS.glia];
+        return arr.map((p, idx) => ({ ...p, idx }));
+      }
+      const RIBBON_65 = getRibbonDataset(18); // 18 + 11 + 18 + 18 = 65 cells
+
+      /* ========================================================================
+         3. EXACT 3D PCA MATH ENGINE (COVARIANCE + JACOBI EIGENDECOMPOSITION)
+         ======================================================================== */
+      function computeExactPCA(pts) {
+        const n = pts.length;
+        let mx = 0, my = 0, mz = 0;
+        for (const p of pts) { mx += p.x; my += p.y; mz += p.z; }
+        mx /= n; my /= n; mz /= n;
+
+        const C = [[0,0,0],[0,0,0],[0,0,0]];
+        for (const p of pts) {
+          const dx = p.x - mx, dy = p.y - my, dz = p.z - mz;
+          C[0][0] += dx*dx; C[0][1] += dx*dy; C[0][2] += dx*dz;
+          C[1][1] += dy*dy; C[1][2] += dy*dz; C[2][2] += dz*dz;
+        }
+        const inv = 1 / Math.max(1, n - 1);
+        C[0][0]*=inv; C[0][1]*=inv; C[0][2]*=inv;
+        C[1][0]=C[0][1]; C[1][1]*=inv; C[1][2]*=inv;
+        C[2][0]=C[0][2]; C[2][1]=C[1][2]; C[2][2]*=inv;
+
+        const A = C.map((r) => r.slice());
+        const V = [[1,0,0],[0,1,0],[0,0,1]];
+        for (let iter = 0; iter < 32; iter++) {
+          let p = 0, q = 1, maxOff = Math.abs(A[0][1]);
+          if (Math.abs(A[0][2]) > maxOff) { p = 0; q = 2; maxOff = Math.abs(A[0][2]); }
+          if (Math.abs(A[1][2]) > maxOff) { p = 1; q = 2; maxOff = Math.abs(A[1][2]); }
+          if (maxOff < 1e-10) break;
+          const th = 0.5 * Math.atan2(2 * A[p][q], A[q][q] - A[p][p]);
+          const c = Math.cos(th), s = Math.sin(th);
+          const app = A[p][p], aqq = A[q][q], apq = A[p][q];
+          A[p][p] = c*c*app - 2*s*c*apq + s*s*aqq;
+          A[q][q] = s*s*app + 2*s*c*apq + c*c*aqq;
+          A[p][q] = 0; A[q][p] = 0;
+          for (let r = 0; r < 3; r++) {
+            if (r !== p && r !== q) {
+              const arp = A[r][p], arq = A[r][q];
+              A[r][p] = c*arp - s*arq; A[p][r] = A[r][p];
+              A[r][q] = s*arp + c*arq; A[q][r] = A[r][q];
+            }
+            const vrp = V[r][p], vrq = V[r][q];
+            V[r][p] = c*vrp - s*vrq;
+            V[r][q] = s*vrp + c*vrq;
+          }
+        }
+
+        const pairs = [0,1,2].map((i) => ({ val: Math.max(0, A[i][i]), vec: [V[0][i], V[1][i], V[2][i]] }));
+        pairs.sort((a, b) => b.val - a.val);
+        if (pairs[0].vec[0] < 0) pairs[0].vec = pairs[0].vec.map((v) => -v);
+        if (pairs[1].vec[1] < 0) pairs[1].vec = pairs[1].vec.map((v) => -v);
+        const v1 = pairs[0].vec, v2 = pairs[1].vec;
+        pairs[2].vec = [v1[1]*v2[2] - v1[2]*v2[1], v1[2]*v2[0] - v1[0]*v2[2], v1[0]*v2[1] - v1[1]*v2[0]];
+
+        const tot = pairs[0].val + pairs[1].val + pairs[2].val || 1;
+        const varPct = pairs.map((p) => (p.val / tot) * 100);
+        const projected = pts.map((p) => {
+          const dx = p.x - mx, dy = p.y - my, dz = p.z - mz;
+          return {
+            pc1: dx*pairs[0].vec[0] + dy*pairs[0].vec[1] + dz*pairs[0].vec[2],
+            pc2: dx*pairs[1].vec[0] + dy*pairs[1].vec[1] + dz*pairs[1].vec[2],
+            pc3: dx*pairs[2].vec[0] + dy*pairs[2].vec[1] + dz*pairs[2].vec[2]
+          };
+        });
+        return { mean: { x: mx, y: my, z: mz }, eigVals: pairs.map((p) => p.val), eigVecs: pairs.map((p) => p.vec), varPct, projected };
+      }
+
+      /* ========================================================================
+         4. REAL UMAP ENGINE (k-NN, SIGMA BINARY SEARCH, FUZZY UNION, DIJKSTRA, SGD)
+         ======================================================================== */
+      function computeDist3D(pts) {
+        const n = pts.length;
+        const D = Array.from({ length: n }, () => new Float64Array(n));
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y, pts[i].z - pts[j].z);
+            D[i][j] = d; D[j][i] = d;
+          }
+        }
+        return D;
+      }
+
+      function computeUMAPGraph(pts, D, k, mergeRule = 'union') {
+        const n = pts.length;
+        const target = Math.log2(Math.max(2, k));
+        const rhos = new Float64Array(n);
+        const sigmas = new Float64Array(n);
+        const knn = new Array(n);
+        const P = Array.from({ length: n }, () => new Float64Array(n));
+
+        for (let i = 0; i < n; i++) {
+          const nbs = [];
+          for (let j = 0; j < n; j++) if (i !== j) nbs.push({ j, d: D[i][j] });
+          nbs.sort((a, b) => a.d - b.d);
+          const topK = nbs.slice(0, k);
+          knn[i] = topK;
+          const rho = topK[0].d;
+          rhos[i] = rho;
+
+          let lo = 1e-5, hi = 10.0, mid = 0.2;
+          for (let it = 0; it < 44; it++) {
+            mid = 0.5 * (lo + hi);
+            let sum = 0;
+            for (let m = 0; m < k; m++) sum += Math.exp(-Math.max(0, topK[m].d - rho) / mid);
+            if (Math.abs(sum - target) < 1e-5) break;
+            if (sum > target) hi = mid; else lo = mid;
+          }
+          sigmas[i] = mid;
+          for (let m = 0; m < k; m++) P[i][topK[m].j] = Math.exp(-Math.max(0, topK[m].d - rho) / mid);
+        }
+
+        const W = Array.from({ length: n }, () => new Float64Array(n));
+        const edges = [];
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const a = P[i][j], b = P[j][i];
+            if (a === 0 && b === 0) continue;
+            let w = mergeRule === 'union' ? (a + b - a*b) : mergeRule === 'intersection' ? (a*b) : 0.5*(a+b);
+            if (w > 1e-4) {
+              W[i][j] = w; W[j][i] = w;
+              edges.push({ i, j, w });
+            }
+          }
+        }
+        return { rhos, sigmas, knn, P, W, edges };
+      }
+
+      function dijkstraPath(n, D, edges, start, end) {
+        const adj = Array.from({ length: n }, () => []);
+        for (const e of edges) {
+          adj[e.i].push({ to: e.j, d: D[e.i][e.j] });
+          adj[e.j].push({ to: e.i, d: D[e.i][e.j] });
+        }
+        const dist = new Float64Array(n).fill(Infinity);
+        const prev = new Int32Array(n).fill(-1);
+        const vis = new Uint8Array(n);
+        dist[start] = 0;
+        for (let iter = 0; iter < n; iter++) {
+          let u = -1, best = Infinity;
+          for (let i = 0; i < n; i++) if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+          if (u === -1 || u === end) break;
+          vis[u] = 1;
+          for (const nb of adj[u]) {
+            if (dist[u] + nb.d < dist[nb.to]) { dist[nb.to] = dist[u] + nb.d; prev[nb.to] = u; }
+          }
+        }
+        const path = [];
+        let cur = end;
+        if (prev[cur] !== -1 || cur === start) {
+          while (cur !== -1) { path.push(cur); cur = prev[cur]; }
+          path.reverse();
+        }
+        return { path, totalDist: dist[end] };
+      }
+
+      function countComponents(n, edges) {
+        const adj = Array.from({ length: n }, () => []);
+        for (const e of edges) { adj[e.i].push(e.j); adj[e.j].push(e.i); }
+        const vis = new Uint8Array(n);
+        let c = 0;
+        for (let i = 0; i < n; i++) {
+          if (!vis[i]) {
+            c++;
+            const q = [i]; vis[i] = 1;
+            while (q.length) {
+              const u = q.shift();
+              for (const v of adj[u]) if (!vis[v]) { vis[v] = 1; q.push(v); }
+            }
+          }
+        }
+        return c;
+      }
+
+      function fitAB(minDist) {
+        return { b: 0.8 + (1.0 - minDist) * 0.42, a: 1.9 * Math.pow(Math.max(0.05, minDist), -0.45) };
+      }
+
+      const D_RIBBON_65 = computeDist3D(RIBBON_65);
+      const PCA_RIBBON_65 = computeExactPCA(RIBBON_65);
+
+      /* ========================================================================
+         5. APPLICATION STATE & 7-STEP METADATA
+         ======================================================================== */
+      const STEP_META = {
+        1: {
+          title: '1. The Gene Table → Dots in Space (1 Cell = 1 Dot, 1 Gene = 1 Axis)',
+          caption: 'Single-cell data starts as a gene count table. PCA reads global spread from the average cell (x̄), while UMAP ignores the center and links each cell to its closest twins.',
+          pcaSub: 'Reads Global Spread',
+          umapSub: 'Reads Local Neighbors',
+          formula: `<span class="f-pca">PCA:</span> Centers at mean x̄, computes covariance Σ = (X−x̄)ᵀ(X−x̄)/(n−1) to find global variance axes.<br/><span class="f-umap">UMAP:</span> Skips x̄; builds a local k-nearest-neighbor graph directly from pairwise cell distances.`
+        },
+        2: {
+          title: '2. Manifold Geometry: The Curved 3D Biological Ribbon',
+          caption: 'Developmental trajectories curve through gene space like a ribbon. Flat linear shadows (PCA) can crush curved branches together, while UMAP traces the surface to unroll it.',
+          pcaSub: 'Flat 2D Linear Shadow',
+          umapSub: 'Surface Patches & Unrolled Ribbon',
+          formula: `<span class="f-pca">PCA:</span> Orthogonal projection Y = (X − x̄)W casts a rigid flat shadow onto a 2D plane.<br/><span class="f-umap">UMAP:</span> Assumes data lies uniformly on a curved Riemannian manifold and unrolls local patches.`
+        },
+        3: {
+          title: '3. Distance: Straight Shortcut vs. Walking the Tissue',
+          caption: 'Click any two cells (e.g., Progenitor & Neuron). PCA measures a straight Euclidean shortcut through empty air, while UMAP walks step-by-step along the developmental bridge.',
+          pcaSub: 'Euclidean Shortcut',
+          umapSub: 'Geodesic Tissue Path',
+          formula: `<span class="f-pca">PCA:</span> Straight-line chord d_Euclid(i,j) = ‖xᵢ − xⱼ‖₂ ignores whether intermediate cell states exist.<br/><span class="f-umap">UMAP:</span> Approximates geodesic distance along the manifold via shortest hops on the k-NN web.`
+        },
+        4: {
+          title: '4. Uneven Sampling: Dense Crowds vs. Rare Bridges',
+          caption: 'Drag the Neuron Sample Size slider: dense crowds tilt PCA’s global axes, while UMAP shrinks bubbles inside dense clusters and stretches them across sparse bridges.',
+          pcaSub: 'Global Variance Tilts',
+          umapSub: 'Elastic Morphogen Bubbles',
+          formula: `<span class="f-pca">PCA:</span> Maximizes Σ(xᵢ·v)² — oversampled clusters dominate total variance and rotate PC1/PC2.<br/><span class="f-umap">UMAP:</span> Local ρᵢ (1-NN = 1.0) &amp; σᵢ tuned so Σ exp(−max(0, d−ρᵢ)/σᵢ) = log₂(k).`
+        },
+        5: {
+          title: '5. Building the Map: Flat Projection vs. Gluing One-Sided Views',
+          caption: 'PCA flattens 3D by dropping PC3 completely. UMAP reconciles asymmetric local bubbles (sparse cell sees cluster, cluster barely sees sparse cell) using Fuzzy Union.',
+          pcaSub: 'Perpendicular Projection',
+          umapSub: 'Gluing Asymmetric Bubbles',
+          formula: `<span class="f-pca">PCA:</span> Drops PC3 variance permanently when projecting onto PC1–PC2.<br/><span class="f-umap">UMAP:</span> Fuzzy Union wᵢⱼ = pⱼ|ᵢ + pᵢ|ⱼ − pⱼ|ᵢ·pᵢ|ⱼ (probability at least one cell sees a link).`
+        },
+        6: {
+          title: '6. Making the 2D Plot: Deterministic Biplot vs. Live Spring Relaxation',
+          caption: 'PCA computes one exact, reproducible biplot with gene arrows. UMAP iteratively relaxes its fuzzy spring web from a random start—orientation varies, neighborhoods stay.',
+          pcaSub: 'Instant Deterministic Biplot',
+          umapSub: 'Live Iterative Relaxation',
+          formula: `<span class="f-pca">PCA:</span> Closed-form eigendecomposition — 100% deterministic every run.<br/><span class="f-umap">UMAP:</span> Minimizes fuzzy cross-entropy via SGD with qᵢⱼ = (1 + a‖yᵢ − yⱼ‖²ᵇ)⁻¹.`
+        },
+        7: {
+          title: '7. Biological Audit: What Can You Trust on Your Plot?',
+          caption: 'Click the 4 audit checks below to compare what is safe—and unsafe—to interpret on a PCA biplot versus a UMAP embedding.',
+          pcaSub: 'Linear Euclidean Fidelity',
+          umapSub: 'Local Topological Fidelity',
+          formula: `<span class="f-pca">PCA:</span> Trust global distances, cluster variance, &amp; gene loadings; watch out for folded curves.<br/><span class="f-umap">UMAP:</span> Trust local neighborhoods &amp; branches; never over-interpret empty gaps or cluster widths.`
+        }
+      };
+
+      const state = {
+        step: 1,
+        showFormula: false,
+        hoveredIdx: -1,
+
+        // Shared 3D camera
+        rotX: 0.34, rotY: -0.68,
+        targetRotX: 0.34, targetRotY: -0.68,
+        dragging3D: false, lastMX: 0, lastMY: 0,
+
+        // Step 1
+        dimMode: '3D', // '1D' | '2D' | '3D' | '20K'
+        customCell: { x: 5.5, y: 5.2, z: 3.2 },
+        s1HiRow: -1,
+
+        // Step 2
+        showRibbon: true,
+        unrollT: 0.0,
+
+        // Step 3
+        selA: 4,  // Progenitor
+        selB: 32, // Neuron directly above
+
+        // Step 4
+        neurCount: 18,
+        s4K: 5,
+        s4CompareFixed: false,
+        s4FixedR: 0.36,
+
+        // Step 5
+        flattenT: 0.0,
+        flattenAnim: false,
+        s5MergeRule: 'union', // 'union' | 'intersection' | 'average'
+        s5BridgeX: 0.28,
+        s5ClusterX: 0.72,
+        s5DragNode: null,
+
+        // Step 6 & 7
+        s6K: 6,
+        s6MinDist: 0.25,
+        s6Seed: 101,
+        s6Playing: true,
+        s6Iter: 0,
+        s6Coords: [],
+        s6Graph: null,
+        auditMode: 'distances' // 'distances' | 'size' | 'branches' | 'axes'
+      };
+
+      /* ========================================================================
+         6. DOM REFS & CANVAS SETUP
+         ======================================================================== */
+      const pcaCanvas = document.getElementById('pcaCanvas');
+      const pcaCtx = pcaCanvas.getContext('2d');
+      const umapCanvas = document.getElementById('umapCanvas');
+      const umapCtx = umapCanvas.getContext('2d');
+      const pcaWrap = document.getElementById('pcaWrap');
+      const umapWrap = document.getElementById('umapWrap');
+      const geneTableCard = document.getElementById('geneTableCard');
+      const formulaDrawer = document.getElementById('formulaDrawer');
+      const controlDock = document.getElementById('controlDock');
+      const proTip = document.getElementById('proTip');
+      const varBarBox = document.getElementById('varBarBox');
+      const pcaFlash = document.getElementById('pcaFlash');
+
+      let pcaW = 480, pcaH = 340, umapW = 480, umapH = 340;
+      let pcaPts2D = [], umapPts2D = [];
+
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = pcaWrap.getBoundingClientRect();
+        pcaW = Math.max(240, r1.width); pcaH = Math.max(240, r1.height);
+        pcaCanvas.width = Math.round(pcaW * dpr); pcaCanvas.height = Math.round(pcaH * dpr);
+        pcaCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = umapWrap.getBoundingClientRect();
+        umapW = Math.max(240, r2.width); umapH = Math.max(240, r2.height);
+        umapCanvas.width = Math.round(umapW * dpr); umapCanvas.height = Math.round(umapH * dpr);
+        umapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      /* ========================================================================
+         7. STEP 6/7 LIVE UMAP RELAXATION ENGINE
+         ======================================================================== */
+      function initUMAPSim() {
+        const rng = mulberry32(state.s6Seed);
+        state.s6Graph = computeUMAPGraph(RIBBON_65, D_RIBBON_65, state.s6K, 'union');
+        state.s6Coords = RIBBON_65.map((p) => ({
+          x: p.u * 0.4 + randn(rng) * 0.7,
+          y: p.v * 0.4 + randn(rng) * 0.7
+        }));
+        state.s6Iter = 0;
+      }
+
+      function stepUMAPSim() {
+        const coords = state.s6Coords;
+        const { W, edges } = state.s6Graph;
+        const n = coords.length;
+        const { a, b } = fitAB(state.s6MinDist);
+        const lr = Math.max(0.015, 0.085 * (1 - state.s6Iter / 260));
+        const gx = new Float64Array(n), gy = new Float64Array(n);
+
+        for (let e = 0; e < edges.length; e++) {
+          const { i, j, w } = edges[e];
+          const dx = coords[i].x - coords[j].x, dy = coords[i].y - coords[j].y;
+          const d2 = dx*dx + dy*dy + 1e-4;
+          const c = (-2*a*b*Math.pow(d2, b - 1)) / (1 + a*Math.pow(d2, b));
+          const fx = Math.max(-4, Math.min(4, c*dx*w));
+          const fy = Math.max(-4, Math.min(4, c*dy*w));
+          gx[i] += fx; gy[i] += fy; gx[j] -= fx; gy[j] -= fy;
+        }
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const w = W[i][j];
+            if (w > 0.5) continue;
+            const dx = coords[i].x - coords[j].x, dy = coords[i].y - coords[j].y;
+            const d2 = dx*dx + dy*dy + 1e-3;
+            const rep = (2*b) / ((0.004 + d2) * (1 + a*Math.pow(d2, b)));
+            const wr = (1 - w) * 0.085;
+            const fx = Math.max(-3, Math.min(3, rep*dx*wr));
+            const fy = Math.max(-3, Math.min(3, rep*dy*wr));
+            gx[i] += fx; gy[i] += fy; gx[j] -= fx; gy[j] -= fy;
+          }
+        }
+        let cx = 0, cy = 0;
+        for (let i = 0; i < n; i++) { coords[i].x += gx[i]*lr; coords[i].y += gy[i]*lr; cx += coords[i].x; cy += coords[i].y; }
+        cx /= n; cy /= n;
+        for (let i = 0; i < n; i++) { coords[i].x -= cx; coords[i].y -= cy; }
+        state.s6Iter++;
+      }
+
+      /* ========================================================================
+         8. 3D PROJECTION & SHARED DRAWING HELPERS
+         ======================================================================== */
+      function proj3D(x, y, z, rotX, rotY, cx, cy, scale) {
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const x1 = x*cosY - z*sinY;
+        const z1 = x*sinY + z*cosY;
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const y2 = y*cosX - z1*sinX;
+        const z2 = y*sinX + z1*cosX;
+        const persp = 3.2 / (3.2 - z2);
+        return { sx: cx + x1*scale*persp, sy: cy - y2*scale*persp, z: z2 };
+      }
+
+      function drawGrid(ctx, w, h) {
+        ctx.save();
+        ctx.strokeStyle = '#F3F4F6'; ctx.lineWidth = 1;
+        for (let x = 32; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 32; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.restore();
+      }
+
+      function drawDots(ctx, list, hiIdx = -1, extraHi = []) {
+        const sorted = list.slice().sort((a, b) => (a.z || 0) - (b.z || 0));
+        for (const p of sorted) {
+          const isH = p.idx === hiIdx || extraHi.includes(p.idx);
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, isH ? 7.0 : 4.8, 0, Math.PI * 2);
+          ctx.fillStyle = p.type.color;
+          ctx.fill();
+          ctx.strokeStyle = isH ? '#1E293B' : '#FFFFFF';
+          ctx.lineWidth = isH ? 2.3 : 1.3;
+          ctx.stroke();
+        }
+      }
+
+      /* ========================================================================
+         9. RENDERERS FOR ALL 7 SIDE-BY-SIDE STEPS
+         ======================================================================== */
+      function renderStep1() {
+        const all = [
+          ...STEP1_CELLS.map((c, idx) => ({ ...c, idx })),
+          { idx: 8, label: '★ Custom', type: TYPES.CUSTOM, ...state.customCell, isCustom: true }
+        ];
+        const dm = state.dimMode;
+
+        if (dm === '20K') {
+          // Left: 20,000-gene linear weighted combination into PCs
+          drawGrid(pcaCtx, pcaW, pcaH);
+          const midY = pcaH * 0.5;
+          pcaCtx.save();
+          // 20,000-column gene bar on left
+          for (let i = 0; i < 28; i++) {
+            const gy = 48 + i * ((pcaH - 96) / 28);
+            pcaCtx.fillStyle = i % 3 === 0 ? '#0D9488' : i % 3 === 1 ? '#2563EB' : '#E11D48';
+            pcaCtx.fillRect(28, gy, 18 + (i * 7 % 26), 4);
+            // Weighted linear lines converging to PC1/PC2
+            pcaCtx.strokeStyle = 'rgba(37,99,235,0.16)';
+            pcaCtx.beginPath(); pcaCtx.moveTo(74, gy + 2); pcaCtx.lineTo(pcaW * 0.65, midY - 34); pcaCtx.stroke();
+            pcaCtx.beginPath(); pcaCtx.moveTo(74, gy + 2); pcaCtx.lineTo(pcaW * 0.65, midY + 34); pcaCtx.stroke();
+          }
+          pcaCtx.fillStyle = '#1E293B'; pcaCtx.font = '700 11px monospace'; pcaCtx.textAlign = 'left';
+          pcaCtx.fillText('20,000 Genes', 24, 36);
+          // PC boxes
+          const drawPCBox = (y, lbl) => {
+            pcaCtx.fillStyle = '#EFF6FF'; pcaCtx.strokeStyle = '#2563EB'; pcaCtx.lineWidth = 1.6;
+            pcaCtx.beginPath(); pcaCtx.roundRect(pcaW * 0.65, y - 16, 118, 32, 8); pcaCtx.fill(); pcaCtx.stroke();
+            pcaCtx.fillStyle = '#2563EB'; pcaCtx.font = '700 11px monospace'; pcaCtx.textAlign = 'center';
+            pcaCtx.fillText(lbl, pcaW * 0.65 + 59, y + 4);
+          };
+          drawPCBox(midY - 34, 'PC1 = Σ wᵢ·Geneᵢ');
+          drawPCBox(midY + 34, 'PC2 = Σ vᵢ·Geneᵢ');
+          pcaCtx.restore();
+
+          // Right: 20,000-gene pairwise cell-to-cell neighbor web
+          drawGrid(umapCtx, umapW, umapH);
+          const cx = umapW * 0.5, cy = umapH * 0.5, rad = Math.min(umapW, umapH) * 0.30;
+          const nodes = all.map((c, i) => {
+            const a = (i / all.length) * Math.PI * 2 - Math.PI / 2;
+            return { ...c, sx: cx + Math.cos(a) * rad, sy: cy + Math.sin(a) * rad };
+          });
+          // Connect similar types directly
+          umapCtx.save();
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y, nodes[i].z - nodes[j].z);
+              if (d < 4.5) {
+                umapCtx.beginPath(); umapCtx.moveTo(nodes[i].sx, nodes[i].sy); umapCtx.lineTo(nodes[j].sx, nodes[j].sy);
+                umapCtx.strokeStyle = (i === 8 || j === 8) ? '#7C3AED' : 'rgba(13,148,136,0.45)';
+                umapCtx.lineWidth = (i === 8 || j === 8) ? 2.4 : 1.5;
+                umapCtx.stroke();
+              }
+            }
+          }
+          umapCtx.restore();
+          drawDots(umapCtx, nodes, state.s1HiRow);
+          document.getElementById('pcaHudBot').innerHTML = `<span class="micro-note">Compresses 20,000 genes into rigid weighted sums (PC1, PC2).</span>`;
+          document.getElementById('umapHudBot').innerHTML = `<span class="micro-note">Compares 20,000-gene profiles directly to link nearest cell twins.</span>`;
+          return;
+        }
+
+        const mapS1 = (p, w, h) => {
+          if (dm === '1D') return { sx: 46 + (p.x / 10) * (w - 92), sy: h * 0.52, z: 0 };
+          if (dm === '2D') return { sx: 50 + (p.x / 10) * (w - 86), sy: h - 46 - (p.y / 10) * (h - 86), z: 0 };
+          return proj3D((p.x - 5) / 5, (p.y - 5) / 5, (p.z - 5) / 5, state.rotX, state.rotY, w * 0.5, h * 0.52, Math.min(w, h) * 0.32);
+        };
+
+        const drawAxes = (ctx, w, h) => {
+          ctx.save();
+          if (dm === '1D') {
+            const y = h * 0.52;
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(46, y); ctx.lineTo(w - 46, y); ctx.stroke();
+            ctx.fillStyle = '#0D9488'; ctx.font = '700 10.5px monospace'; ctx.textAlign = 'center';
+            ctx.fillText('SOX2 (0 → 10)', w * 0.5, y + 28);
+          } else if (dm === '2D') {
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(50, 40); ctx.lineTo(50, h - 46); ctx.lineTo(w - 36, h - 46); ctx.stroke();
+            ctx.fillStyle = '#0D9488'; ctx.font = '700 10.5px monospace'; ctx.textAlign = 'center';
+            ctx.fillText('SOX2 →', w * 0.5, h - 18);
+            ctx.save(); ctx.translate(18, h * 0.5); ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = '#2563EB'; ctx.fillText('TUBB3 →', 0, 0); ctx.restore();
+          } else {
+            const cx = w * 0.5, cy = h * 0.52, sc = Math.min(w, h) * 0.32;
+            const o = proj3D(-1, -1, -1, state.rotX, state.rotY, cx, cy, sc);
+            const ax = proj3D(1, -1, -1, state.rotX, state.rotY, cx, cy, sc);
+            const ay = proj3D(-1, 1, -1, state.rotX, state.rotY, cx, cy, sc);
+            const az = proj3D(-1, -1, 1, state.rotX, state.rotY, cx, cy, sc);
+            const line = (p2, col, lbl) => {
+              ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(p2.sx, p2.sy);
+              ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+              ctx.fillStyle = col; ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+              ctx.fillText(lbl, p2.sx, p2.sy - 6);
+            };
+            line(ax, '#0D9488', 'SOX2'); line(ay, '#2563EB', 'TUBB3'); line(az, '#E11D48', 'GFAP');
+          }
+          ctx.restore();
+        };
+
+        // --- LEFT: PCA ---
+        drawGrid(pcaCtx, pcaW, pcaH);
+        drawAxes(pcaCtx, pcaW, pcaH);
+        const pca1 = computeExactPCA(all);
+        pcaPts2D = all.map((p) => ({ ...p, ...mapS1(p, pcaW, pcaH) }));
+        const mP = mapS1(pca1.mean, pcaW, pcaH);
+
+        pcaCtx.save();
+        pcaCtx.setLineDash([3, 3]); pcaCtx.strokeStyle = 'rgba(37,99,235,0.28)';
+        for (const p of pcaPts2D) { pcaCtx.beginPath(); pcaCtx.moveTo(mP.sx, mP.sy); pcaCtx.lineTo(p.sx, p.sy); pcaCtx.stroke(); }
+        pcaCtx.setLineDash([]);
+        const v1 = pca1.eigVecs[0], s1 = Math.sqrt(pca1.eigVals[0]) * 1.1;
+        const pc1End = mapS1({ x: pca1.mean.x + v1[0]*s1, y: pca1.mean.y + v1[1]*s1, z: pca1.mean.z + v1[2]*s1 }, pcaW, pcaH);
+        pcaCtx.strokeStyle = '#2563EB'; pcaCtx.lineWidth = 2.6;
+        pcaCtx.beginPath(); pcaCtx.moveTo(mP.sx, mP.sy); pcaCtx.lineTo(pc1End.sx, pc1End.sy); pcaCtx.stroke();
+        pcaCtx.fillStyle = '#2563EB'; pcaCtx.font = '700 10px monospace'; pcaCtx.fillText('PC1', pc1End.sx + 6, pc1End.sy);
+        pcaCtx.restore();
+
+        drawDots(pcaCtx, pcaPts2D, state.s1HiRow, [8]);
+        pcaCtx.beginPath(); pcaCtx.arc(mP.sx, mP.sy, 5.5, 0, Math.PI * 2);
+        pcaCtx.fillStyle = '#2563EB'; pcaCtx.fill(); pcaCtx.strokeStyle = '#FFF'; pcaCtx.lineWidth = 1.6; pcaCtx.stroke();
+        pcaCtx.fillStyle = '#1E293B'; pcaCtx.font = '700 10px sans-serif'; pcaCtx.textAlign = 'center';
+        pcaCtx.fillText('x̄', mP.sx, mP.sy - 9);
+
+        // --- RIGHT: UMAP ---
+        drawGrid(umapCtx, umapW, umapH);
+        drawAxes(umapCtx, umapW, umapH);
+        umapPts2D = all.map((p) => ({ ...p, ...mapS1(p, umapW, umapH) }));
+        const focusIdx = state.s1HiRow >= 0 ? state.s1HiRow : 8;
+        const fp = all[focusIdx];
+        const dists = all.map((p, idx) => ({
+          idx, d: Math.hypot(p.x - fp.x, p.y - fp.y, p.z - fp.z)
+        })).filter((o) => o.idx !== focusIdx).sort((a, b) => a.d - b.d).slice(0, 3);
+
+        umapCtx.save();
+        for (const nb of dists) {
+          umapCtx.beginPath();
+          umapCtx.moveTo(umapPts2D[focusIdx].sx, umapPts2D[focusIdx].sy);
+          umapCtx.lineTo(umapPts2D[nb.idx].sx, umapPts2D[nb.idx].sy);
+          umapCtx.strokeStyle = '#0D9488'; umapCtx.lineWidth = 2.4; umapCtx.stroke();
+        }
+        umapCtx.restore();
+        drawDots(umapCtx, umapPts2D, state.s1HiRow, [8]);
+
+        document.getElementById('pcaHudBot').innerHTML = `<span class="micro-note">Finds average cell x̄ &amp; global variance direction (PC1).</span>`;
+        document.getElementById('umapHudBot').innerHTML = `<span class="micro-note">Ignores x̄ — links ${fp.label} to its 3 closest biological twins.</span>`;
+      }
+
+      function renderStep2() {
+        const pts = RIBBON_65;
+        const floorY = -0.84;
+
+        // Smooth camera interpolation
+        state.rotX += (state.targetRotX - state.rotX) * 0.14;
+        state.rotY += (state.targetRotY - state.rotY) * 0.14;
+
+        const drawFloor = (ctx, w, h, label, fillCol) => {
+          const cx = w * 0.5, cy = h * 0.48, sc = Math.min(w, h) * 0.34;
+          const fl = [[-0.95, floorY, -0.82], [0.95, floorY, -0.82], [0.95, floorY, 0.82], [-0.95, floorY, 0.82]]
+            .map(([x,y,z]) => proj3D(x,y,z, state.rotX, state.rotY, cx, cy, sc));
+          ctx.save();
+          ctx.beginPath(); ctx.moveTo(fl[0].sx, fl[0].sy);
+          for (let i = 1; i < 4; i++) ctx.lineTo(fl[i].sx, fl[i].sy);
+          ctx.closePath(); ctx.fillStyle = fillCol; ctx.fill();
+          ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = '#64748B'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(label, (fl[0].sx + fl[2].sx) * 0.5, fl[2].sy - 8);
+          ctx.restore();
+          return { cx, cy, sc };
+        };
+
+        const draw3DRibbonBand = (ctx, cx, cy, sc) => {
+          if (!state.showRibbon) return;
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i <= 24; i++) {
+            const t = i / 24;
+            const x = -0.42 + Math.sin(t * Math.PI) * 0.78;
+            const y = -0.54 + t * 1.08;
+            const z = (t - 0.5) * 0.10;
+            const p = proj3D(x, y, z, state.rotX, state.rotY, cx, cy, sc);
+            if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.24)'; ctx.lineWidth = 20; ctx.lineCap = 'round'; ctx.stroke();
+          ctx.restore();
+        };
+
+        // --- LEFT: PCA Flat 2D Linear Shadow ---
+        drawGrid(pcaCtx, pcaW, pcaH);
+        const fL = drawFloor(pcaCtx, pcaW, pcaH, '2D FLAT SHADOW (LINEAR PROJECTION)', 'rgba(239, 246, 255, 0.85)');
+        // Shadow dots crushed onto floor (Progenitors & Neurons overlap!)
+        for (const p of pts) {
+          const sp = proj3D(p.x, floorY, p.z, state.rotX, state.rotY, fL.cx, fL.cy, fL.sc);
+          pcaCtx.beginPath(); pcaCtx.arc(sp.sx, sp.sy, 4.0, 0, Math.PI * 2);
+          pcaCtx.fillStyle = `rgba(${p.type.rgb}, 0.36)`; pcaCtx.fill();
+        }
+        draw3DRibbonBand(pcaCtx, fL.cx, fL.cy, fL.sc);
+        pcaPts2D = pts.map((p) => ({ ...p, ...proj3D(p.x, p.y, p.z, state.rotX, state.rotY, fL.cx, fL.cy, fL.sc) }));
+        drawDots(pcaCtx, pcaPts2D, state.hoveredIdx);
+
+        const isBadAngle = Math.abs(state.rotX) > 0.72 || Math.abs(state.rotY) < 0.28;
+        document.getElementById('pcaHudTop').innerHTML = isBadAngle
+          ? `<span class="pill-badge danger">⚠ Overlap in Flat Shadow! (Neurons &amp; Progenitors crushed)</span>`
+          : `<span class="pill-badge success">✓ True 3D Separation Visible (Neurons arch high above Progenitors)</span>`;
+
+        // --- RIGHT: UMAP Surface Patches & Unrolling Carpet ---
+        drawGrid(umapCtx, umapW, umapH);
+        const fR = drawFloor(umapCtx, umapW, umapH, 'UMAP UNROLLED 2D MANIFOLD CARPET', 'rgba(240, 253, 250, 0.88)');
+        const uT = state.unrollT;
+
+        // Unrolled carpet dots on floor
+        for (const p of pts) {
+          const sp = proj3D(p.u * 0.85, floorY, p.v * 0.75, state.rotX, state.rotY, fR.cx, fR.cy, fR.sc);
+          umapCtx.beginPath(); umapCtx.arc(sp.sx, sp.sy, 4.0, 0, Math.PI * 2);
+          umapCtx.fillStyle = `rgba(${p.type.rgb}, 0.55)`; umapCtx.fill();
+        }
+
+        // Interpolate 3D ribbon smoothly toward unrolled flat carpet as unrollT goes 0 -> 1
+        const interpPts = pts.map((p) => ({
+          ...p,
+          ix: p.x * (1 - uT) + (p.u * 0.85) * uT,
+          iy: p.y * (1 - uT) + (floorY + 0.04) * uT,
+          iz: p.z * (1 - uT) + (p.v * 0.75) * uT
+        }));
+        umapPts2D = interpPts.map((p) => ({ ...p, ...proj3D(p.ix, p.iy, p.iz, state.rotX, state.rotY, fR.cx, fR.cy, fR.sc) }));
+
+        // Surface-hugging k-NN links along the curved manifold
+        const g = computeUMAPGraph(pts, D_RIBBON_65, 5, 'union');
+        umapCtx.strokeStyle = 'rgba(13, 148, 136, 0.35)'; umapCtx.lineWidth = 1.2;
+        for (const e of g.edges) {
+          umapCtx.beginPath();
+          umapCtx.moveTo(umapPts2D[e.i].sx, umapPts2D[e.i].sy);
+          umapCtx.lineTo(umapPts2D[e.j].sx, umapPts2D[e.j].sy);
+          umapCtx.stroke();
+        }
+        drawDots(umapCtx, umapPts2D, state.hoveredIdx);
+
+        document.getElementById('umapHudTop').innerHTML = `<span class="pill-badge success">✓ Ribbon Unrolled — Zero Overlap (Topology follows the surface)</span>`;
+        document.getElementById('pcaHudBot').innerHTML = `<span class="micro-note">Drag to rotate 3D · Flat shadow crushes the C-arch.</span>`;
+        document.getElementById('umapHudBot').innerHTML = `<span class="micro-note">Drag Unroll slider to lay the curved ribbon flat.</span>`;
+      }
+
+      function renderStep3() {
+        const pts = RIBBON_65;
+        const g = computeUMAPGraph(pts, D_RIBBON_65, 5, 'union');
+        const geo = dijkstraPath(pts.length, D_RIBBON_65, g.edges, state.selA, state.selB);
+        const euclid = D_RIBBON_65[state.selA][state.selB];
+
+        // --- LEFT: PCA Straight Euclidean Shortcut ---
+        drawGrid(pcaCtx, pcaW, pcaH);
+        const scL = Math.min(pcaW, pcaH) * 0.36;
+        pcaPts2D = pts.map((p) => ({ ...p, ...proj3D(p.x, p.y, p.z, state.rotX, state.rotY, pcaW * 0.5, pcaH * 0.52, scL) }));
+        const pA = pcaPts2D[state.selA], pB = pcaPts2D[state.selB];
+        pcaCtx.save();
+        pcaCtx.beginPath(); pcaCtx.moveTo(pA.sx, pA.sy); pcaCtx.lineTo(pB.sx, pB.sy);
+        pcaCtx.strokeStyle = '#2563EB'; pcaCtx.lineWidth = 3.2; pcaCtx.setLineDash([6, 4]); pcaCtx.stroke();
+        pcaCtx.restore();
+        drawDots(pcaCtx, pcaPts2D, state.hoveredIdx, [state.selA, state.selB]);
+
+        // --- RIGHT: UMAP Geodesic Path ---
+        drawGrid(umapCtx, umapW, umapH);
+        const scR = Math.min(umapW, umapH) * 0.36;
+        umapPts2D = pts.map((p) => ({ ...p, ...proj3D(p.x, p.y, p.z, state.rotX, state.rotY, umapW * 0.5, umapH * 0.52, scR) }));
+        umapCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; umapCtx.lineWidth = 1;
+        for (const e of g.edges) {
+          umapCtx.beginPath(); umapCtx.moveTo(umapPts2D[e.i].sx, umapPts2D[e.i].sy); umapCtx.lineTo(umapPts2D[e.j].sx, umapPts2D[e.j].sy); umapCtx.stroke();
+        }
+        if (geo.path.length > 1) {
+          umapCtx.save();
+          umapCtx.beginPath(); umapCtx.moveTo(umapPts2D[geo.path[0]].sx, umapPts2D[geo.path[0]].sy);
+          for (let i = 1; i < geo.path.length; i++) umapCtx.lineTo(umapPts2D[geo.path[i]].sx, umapPts2D[geo.path[i]].sy);
+          umapCtx.strokeStyle = '#EA580C'; umapCtx.lineWidth = 3.5; umapCtx.lineJoin = 'round'; umapCtx.stroke();
+          umapCtx.restore();
+        }
+        drawDots(umapCtx, umapPts2D, state.hoveredIdx, [state.selA, state.selB]);
+
+        document.getElementById('pcaHudTop').innerHTML = `<span class="pill-badge pca">d_Euclid = <strong>${(euclid * 1.5).toFixed(2)}</strong> (cuts empty air)</span>`;
+        document.getElementById('umapHudTop').innerHTML = `<span class="pill-badge umap">d_Geodesic = <strong>${isFinite(geo.totalDist) ? (geo.totalDist * 1.5).toFixed(2) : '—'}</strong> (${Math.max(0, geo.path.length - 1)} steps)</span>`;
+        document.getElementById('pcaHudBot').innerHTML = `<span class="micro-note">Click any two cells to measure straight-line distance.</span>`;
+        document.getElementById('umapHudBot').innerHTML = `<span class="micro-note">Walks stepping-stone Transitional cells along the ribbon.</span>`;
+      }
+
+      function renderStep4() {
+        const pts = getRibbonDataset(state.neurCount);
+        const D = computeDist3D(pts);
+        const pca = computeExactPCA(pts);
+
+        // --- LEFT: PCA Axes Tilting Toward Dense Neuron Crowd ---
+        drawGrid(pcaCtx, pcaW, pcaH);
+        const scL = Math.min(pcaW, pcaH) * 0.36;
+        pcaPts2D = pts.map((p) => ({ ...p, ...proj3D(p.x, p.y, p.z, state.rotX, state.rotY, pcaW * 0.5, pcaH * 0.52, scL) }));
+        const drawPC = (vec, val, col, lbl) => {
+          const s = Math.sqrt(val) * 1.5;
+          const p1 = proj3D(pca.mean.x - vec[0]*s, pca.mean.y - vec[1]*s, pca.mean.z - vec[2]*s, state.rotX, state.rotY, pcaW * 0.5, pcaH * 0.52, scL);
+          const p2 = proj3D(pca.mean.x + vec[0]*s, pca.mean.y + vec[1]*s, pca.mean.z + vec[2]*s, state.rotX, state.rotY, pcaW * 0.5, pcaH * 0.52, scL);
+          pcaCtx.save();
+          pcaCtx.beginPath(); pcaCtx.moveTo(p1.sx, p1.sy); pcaCtx.lineTo(p2.sx, p2.sy);
+          pcaCtx.strokeStyle = col; pcaCtx.lineWidth = 3; pcaCtx.stroke();
+          pcaCtx.fillStyle = col; pcaCtx.font = '700 10.5px monospace'; pcaCtx.textAlign = 'center';
+          pcaCtx.fillText(lbl, p2.sx, p2.sy - 6);
+          pcaCtx.restore();
+        };
+        drawPC(pca.eigVecs[0], pca.eigVals[0], '#2563EB', `PC1 (${pca.varPct[0].toFixed(0)}%)`);
+        drawPC(pca.eigVecs[1], pca.eigVals[1], '#60A5FA', `PC2 (${pca.varPct[1].toFixed(0)}%)`);
+        drawDots(pcaCtx, pcaPts2D, state.hoveredIdx);
+
+        const skewed = state.neurCount >= 30;
+        document.getElementById('pcaHudTop').innerHTML = `
+          <span class="pill-badge pca">PC1 Var: <strong>${pca.varPct[0].toFixed(1)}%</strong></span>
+          ${skewed ? `<span class="pill-badge warning">⚠ Dense crowd skews PC axes</span>` : ''}
+        `;
+
+        // --- RIGHT: UMAP Elastic Morphogen Bubbles vs Fixed Ruler ---
+        drawGrid(umapCtx, umapW, umapH);
+        const scR = Math.min(umapW, umapH) * 0.36;
+        umapPts2D = pts.map((p) => ({ ...p, ...proj3D(p.x, p.y, p.z, state.rotX, state.rotY, umapW * 0.5, umapH * 0.52, scR) }));
+
+        let edges = [], falseLinks = 0;
+        if (state.s4CompareFixed) {
+          const r = state.s4FixedR;
+          for (let i = 0; i < pts.length; i++) {
+            for (let j = i + 1; j < pts.length; j++) {
+              if (D[i][j] <= r) {
+                const isFalse = (pts[i].type === TYPES.PROG && pts[j].type === TYPES.NEUR) || (pts[i].type === TYPES.NEUR && pts[j].type === TYPES.PROG);
+                if (isFalse) falseLinks++;
+                edges.push({ i, j, w: 1, isFalse });
+              }
+            }
+          }
+          for (const p of umapPts2D) {
+            umapCtx.beginPath(); umapCtx.arc(p.sx, p.sy, r * scR * 0.5, 0, Math.PI * 2);
+            umapCtx.fillStyle = 'rgba(148,163,184,0.06)'; umapCtx.fill();
+            umapCtx.strokeStyle = 'rgba(148,163,184,0.28)'; umapCtx.lineWidth = 1; umapCtx.stroke();
+          }
+          for (const e of edges) {
+            umapCtx.beginPath(); umapCtx.moveTo(umapPts2D[e.i].sx, umapPts2D[e.i].sy); umapCtx.lineTo(umapPts2D[e.j].sx, umapPts2D[e.j].sy);
+            umapCtx.strokeStyle = e.isFalse ? '#DC2626' : 'rgba(51,65,85,0.35)';
+            umapCtx.lineWidth = e.isFalse ? 2 : 1; umapCtx.stroke();
+          }
+        } else {
+          const g = computeUMAPGraph(pts, D, state.s4K, 'union');
+          edges = g.edges;
+          for (let i = 0; i < umapPts2D.length; i++) {
+            const p = umapPts2D[i];
+            const isH = i === state.hoveredIdx;
+            const rPx = Math.max(7, (g.rhos[i] + g.sigmas[i] * 1.5) * scR);
+            const grad = umapCtx.createRadialGradient(p.sx, p.sy, g.rhos[i] * scR * 0.4, p.sx, p.sy, rPx);
+            grad.addColorStop(0, isH ? `rgba(${p.type.rgb}, 0.42)` : `rgba(${p.type.rgb}, 0.14)`);
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            umapCtx.beginPath(); umapCtx.arc(p.sx, p.sy, rPx, 0, Math.PI * 2); umapCtx.fillStyle = grad; umapCtx.fill();
+            if (isH) {
+              umapCtx.strokeStyle = '#1E293B'; umapCtx.lineWidth = 1.6;
+              umapCtx.beginPath(); umapCtx.arc(p.sx, p.sy, Math.max(5, g.rhos[i] * scR), 0, Math.PI * 2); umapCtx.stroke();
+            }
+          }
+        }
+        drawDots(umapCtx, umapPts2D, state.hoveredIdx);
+        const comps = countComponents(pts.length, edges);
+
+        document.getElementById('umapHudTop').innerHTML = `
+          <span class="pill-badge ${comps === 1 ? 'success' : 'warning'}">Islands: <strong>${comps}</strong></span>
+          <span class="pill-badge ${falseLinks > 0 ? 'danger' : 'success'}">False Cross-Fate Links: <strong>${falseLinks}</strong></span>
+        `;
+        document.getElementById('pcaHudBot').innerHTML = `<span class="micro-note">Dense Neuron crowd pulls global PC1/PC2 axes.</span>`;
+        document.getElementById('umapHudBot').innerHTML = `<span class="micro-note">${state.s4CompareFixed ? 'Fixed ruler snaps bridge or short-circuits fates.' : 'Elastic bubbles shrink in crowds &amp; stretch on bridges.'}</span>`;
+      }
+
+      function renderStep5() {
+        const pts = RIBBON_65;
+        const pca = PCA_RIBBON_65;
+        const t = state.flattenT;
+
+        // --- LEFT: PCA Perpendicular Drop onto PC1–PC2 Plane ---
+        drawGrid(pcaCtx, pcaW, pcaH);
+        const cx = pcaW * 0.5, cy = pcaH * 0.55, sc = Math.min(pcaW, pcaH) * 0.36;
+        const tilt = (1 - t) * 0.56;
+        pcaPts2D = pts.map((p, i) => {
+          const pr = pca.projected[i];
+          const zVal = pr.pc3 * (1 - t);
+          return {
+            ...p,
+            sx: cx + pr.pc1 * sc,
+            sy: cy - (pr.pc2 * Math.cos(tilt) - zVal * Math.sin(tilt)) * sc,
+            shadowY: cy - pr.pc2 * Math.cos(tilt) * sc,
+            z: zVal
+          };
+        });
+        if (t < 0.98) {
+          pcaCtx.save(); pcaCtx.strokeStyle = 'rgba(37,99,235,0.32)'; pcaCtx.setLineDash([3, 3]);
+          for (const p of pcaPts2D) { pcaCtx.beginPath(); pcaCtx.moveTo(p.sx, p.sy); pcaCtx.lineTo(p.sx, p.shadowY); pcaCtx.stroke(); }
+          pcaCtx.restore();
+        }
+        drawDots(pcaCtx, pcaPts2D, state.hoveredIdx);
+
+        // Live Stacked Variance Bar
+        varBarBox.classList.add('visible');
+        const [v1, v2, v3] = pca.varPct;
+        document.getElementById('varLabels').innerHTML =
+          `<span style="color:#2563EB">PC1: ${v1.toFixed(1)}%</span>` +
+          `<span style="color:#60A5FA">PC2: ${v2.toFixed(1)}%</span>` +
+          `<span style="color:#DC2626">Lost in PC3: ${v3.toFixed(1)}%</span>`;
+        document.getElementById('varTrack').innerHTML =
+          `<div style="width:${v1}%;background:#2563EB"></div>` +
+          `<div style="width:${v2}%;background:#60A5FA"></div>` +
+          `<div style="width:${v3}%;background:#FCA5A5"></div>`;
+
+        // --- RIGHT: UMAP Top 2-Cell Draggable Asymmetric Diagram + Bottom 65-Cell Web ---
+        drawGrid(umapCtx, umapW, umapH);
+        const topH = umapH * 0.38;
+        const bx = state.s5BridgeX * umapW, cx2 = state.s5ClusterX * umapW, midY = topH * 0.56;
+        const distNorm = Math.abs(cx2 - bx) / umapW;
+        const pBA = Math.max(0.05, Math.min(0.98, Math.exp(-Math.max(0, distNorm - 0.16) / 0.34)));
+        const pAB = Math.max(0.02, Math.min(0.92, Math.exp(-Math.max(0, distNorm - 0.10) / 0.10)));
+        const wAB = state.s5MergeRule === 'union' ? (pBA + pAB - pBA * pAB) : state.s5MergeRule === 'intersection' ? (pBA * pAB) : 0.5 * (pBA + pAB);
+
+        umapCtx.beginPath(); umapCtx.arc(bx, midY, 48, 0, Math.PI * 2); umapCtx.fillStyle = 'rgba(217,119,6,0.16)'; umapCtx.fill();
+        umapCtx.beginPath(); umapCtx.arc(cx2, midY, 20, 0, Math.PI * 2); umapCtx.fillStyle = 'rgba(37,99,235,0.22)'; umapCtx.fill();
+        umapCtx.beginPath(); umapCtx.moveTo(bx, midY); umapCtx.lineTo(cx2, midY);
+        umapCtx.strokeStyle = `rgba(13,148,136,${0.15 + wAB * 0.85})`; umapCtx.lineWidth = 2 + wAB * 8; umapCtx.stroke();
+
+        umapCtx.fillStyle = '#1E293B'; umapCtx.font = '700 10px monospace'; umapCtx.textAlign = 'center';
+        umapCtx.fillText(`p(B|A)=${Math.round(pBA*100)}%  |  p(A|B)=${Math.round(pAB*100)}%  →  w=${Math.round(wAB*100)}%`, umapW * 0.5, 18);
+        umapCtx.beginPath(); umapCtx.arc(bx, midY, 9, 0, Math.PI * 2); umapCtx.fillStyle = '#D97706'; umapCtx.fill();
+        umapCtx.beginPath(); umapCtx.arc(cx2, midY, 9, 0, Math.PI * 2); umapCtx.fillStyle = '#2563EB'; umapCtx.fill();
+
+        umapCtx.strokeStyle = '#E5E7EB'; umapCtx.lineWidth = 1;
+        umapCtx.beginPath(); umapCtx.moveTo(12, topH); umapCtx.lineTo(umapW - 12, topH); umapCtx.stroke();
+
+        // Bottom 65-cell web
+        const g = computeUMAPGraph(pts, D_RIBBON_65, 5, state.s5MergeRule);
+        const comps = countComponents(pts.length, g.edges);
+        const botY = topH + (umapH - topH) * 0.52, botSc = Math.min(umapW, umapH - topH) * 0.36;
+        umapPts2D = pts.map((p) => ({ ...p, ...proj3D(p.x, p.y, p.z, state.rotX, state.rotY, umapW * 0.5, botY, botSc) }));
+        for (const e of g.edges) {
+          umapCtx.beginPath(); umapCtx.moveTo(umapPts2D[e.i].sx, umapPts2D[e.i].sy); umapCtx.lineTo(umapPts2D[e.j].sx, umapPts2D[e.j].sy);
+          umapCtx.strokeStyle = `rgba(30,41,59,${0.12 + e.w * 0.65})`; umapCtx.lineWidth = 0.8 + e.w * 1.5; umapCtx.stroke();
+        }
+        drawDots(umapCtx, umapPts2D, state.hoveredIdx);
+
+        document.getElementById('umapHudBot').innerHTML = `<span class="pill-badge ${comps === 1 ? 'success' : 'danger'}">${comps === 1 ? '✓ Bridge Intact (1 Island)' : `✗ Bridge Snapped (${comps} Islands)`}</span>`;
+        document.getElementById('pcaHudBot').innerHTML = `<span class="micro-note">Drag Flatten slider to drop cells onto PC1–PC2.</span>`;
+      }
+
+      function renderStep6() {
+        const pts = RIBBON_65;
+        const pca = PCA_RIBBON_65;
+
+        // --- LEFT: Deterministic PCA Biplot ---
+        drawGrid(pcaCtx, pcaW, pcaH);
+        const cx = pcaW * 0.5, cy = pcaH * 0.52, sc = Math.min(pcaW, pcaH) * 0.36;
+        pcaPts2D = pts.map((p, i) => ({ ...p, sx: cx + pca.projected[i].pc1 * sc, sy: cy - pca.projected[i].pc2 * sc }));
+
+        const genes = [
+          { name: 'SOX2',  v: [-1, 0, 0], col: '#0D9488' },
+          { name: 'TUBB3', v: [0, 1, 0],  col: '#2563EB' },
+          { name: 'GFAP',  v: [0, 0, 1],  col: '#E11D48' }
+        ];
+        const v1 = pca.eigVecs[0], v2 = pca.eigVecs[1];
+        for (const g of genes) {
+          const lx = g.v[0]*v1[0] + g.v[1]*v1[1] + g.v[2]*v1[2];
+          const ly = g.v[0]*v2[0] + g.v[1]*v2[1] + g.v[2]*v2[2];
+          const ex = cx + lx * 72, ey = cy - ly * 72;
+          pcaCtx.save();
+          pcaCtx.beginPath(); pcaCtx.moveTo(cx, cy); pcaCtx.lineTo(ex, ey);
+          pcaCtx.strokeStyle = g.col; pcaCtx.lineWidth = 2.2; pcaCtx.stroke();
+          pcaCtx.fillStyle = g.col; pcaCtx.font = '700 10px monospace'; pcaCtx.textAlign = 'center';
+          pcaCtx.fillText(g.name, ex + (lx >= 0 ? 16 : -16), ey);
+          pcaCtx.restore();
+        }
+        drawDots(pcaCtx, pcaPts2D, state.hoveredIdx);
+
+        // --- RIGHT: Live UMAP Iterative Spring Relaxation ---
+        drawGrid(umapCtx, umapW, umapH);
+        const coords = state.s6Coords;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const c of coords) { if (c.x < minX) minX = c.x; if (c.x > maxX) maxX = c.x; if (c.y < minY) minY = c.y; if (c.y > maxY) maxY = c.y; }
+        const span = Math.max(0.8, maxX - minX, maxY - minY);
+        const mcx = (minX + maxX) * 0.5, mcy = (minY + maxY) * 0.5;
+        const size = Math.min(umapW - 80, umapH - 80);
+
+        umapPts2D = pts.map((p, i) => ({
+          ...p,
+          sx: umapW * 0.5 + ((coords[i].x - mcx) / span) * size,
+          sy: umapH * 0.52 + ((coords[i].y - mcy) / span) * size
+        }));
+        for (const e of state.s6Graph.edges) {
+          umapCtx.beginPath(); umapCtx.moveTo(umapPts2D[e.i].sx, umapPts2D[e.i].sy); umapCtx.lineTo(umapPts2D[e.j].sx, umapPts2D[e.j].sy);
+          umapCtx.strokeStyle = `rgba(148,163,184,${0.10 + e.w * 0.28})`; umapCtx.lineWidth = 1; umapCtx.stroke();
+        }
+        drawDots(umapCtx, umapPts2D, state.hoveredIdx);
+
+        document.getElementById('pcaHudTop').innerHTML = `<span class="pill-badge pca">PC1 (${pca.varPct[0].toFixed(0)}%) vs PC2 (${pca.varPct[1].toFixed(0)}%)</span>`;
+        document.getElementById('umapHudTop').innerHTML = `<span class="pill-badge umap">Seed #${state.s6Seed} · Iter <strong>${state.s6Iter}</strong></span>`;
+        document.getElementById('pcaHudBot').innerHTML = `<span class="micro-note">Identical every run (Deterministic math).</span>`;
+        document.getElementById('umapHudBot').innerHTML = `<span class="micro-note">Stochastic layout (Neighborhoods preserved, orientation varies).</span>`;
+      }
+
+      function renderStep7() {
+        renderStep6();
+        const mode = state.auditMode;
+        const getC = (list, type) => {
+          const a = list.filter((p) => p.type === type);
+          const cx = a.reduce((s, p) => s + p.sx, 0) / a.length;
+          const cy = a.reduce((s, p) => s + p.sy, 0) / a.length;
+          const rms = Math.sqrt(a.reduce((s, p) => s + (p.sx - cx) ** 2 + (p.sy - cy) ** 2, 0) / a.length);
+          return { cx, cy, rms };
+        };
+
+        if (mode === 'distances') {
+          const line = (ctx, list, col) => {
+            const c1 = getC(list, TYPES.PROG), c2 = getC(list, TYPES.GLIA);
+            ctx.save(); ctx.beginPath(); ctx.moveTo(c1.cx, c1.cy); ctx.lineTo(c2.cx, c2.cy);
+            ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.restore();
+          };
+          line(pcaCtx, pcaPts2D, '#059669');
+          line(umapCtx, umapPts2D, '#DC2626');
+          document.getElementById('pcaHudTop').innerHTML = `<span class="pill-badge success">✓ Global Euclidean distances are meaningful</span>`;
+          document.getElementById('umapHudTop').innerHTML = `<span class="pill-badge danger">✗ Empty gap distances are meaningless</span>`;
+        } else if (mode === 'size') {
+          const ring = (ctx, list, type, col) => {
+            const c = getC(list, type);
+            ctx.save(); ctx.beginPath(); ctx.arc(c.cx, c.cy, Math.max(16, c.rms * 1.45), 0, Math.PI * 2);
+            ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.restore();
+          };
+          ring(pcaCtx, pcaPts2D, TYPES.NEUR, '#2563EB'); ring(pcaCtx, pcaPts2D, TYPES.TRANS, '#D97706');
+          ring(umapCtx, umapPts2D, TYPES.NEUR, '#2563EB'); ring(umapCtx, umapPts2D, TYPES.TRANS, '#D97706');
+          document.getElementById('pcaHudTop').innerHTML = `<span class="pill-badge success">✓ Wider cloud = genuinely higher variance</span>`;
+          document.getElementById('umapHudTop').innerHTML = `<span class="pill-badge warning">⚠ Elastic bubbles equalize visual cluster area</span>`;
+        } else if (mode === 'branches') {
+          document.getElementById('pcaHudTop').innerHTML = `<span class="pill-badge warning">⚠ Curved trajectories can fold &amp; overlap</span>`;
+          document.getElementById('umapHudTop').innerHTML = `<span class="pill-badge success">✓ Cleanly unrolls curved lineages &amp; branches</span>`;
+        } else if (mode === 'axes') {
+          document.getElementById('pcaHudTop').innerHTML = `<span class="pill-badge success">✓ PC1/PC2 are exact interpretable gene loadings</span>`;
+          document.getElementById('umapHudTop').innerHTML = `<span class="pill-badge danger">✗ UMAP1/UMAP2 have no standalone units</span>`;
+        }
+      }
+
+      function renderAll() {
+        pcaCtx.clearRect(0, 0, pcaW, pcaH);
+        umapCtx.clearRect(0, 0, umapW, umapH);
+        varBarBox.classList.remove('visible');
+        if (state.step === 1) renderStep1();
+        else if (state.step === 2) renderStep2();
+        else if (state.step === 3) renderStep3();
+        else if (state.step === 4) renderStep4();
+        else if (state.step === 5) renderStep5();
+        else if (state.step === 6) renderStep6();
+        else if (state.step === 7) renderStep7();
+      }
+
+      /* ========================================================================
+         10. STEP 1 TABLE BUILDER & STEP CONTROLS
+         ======================================================================== */
+      function populateGeneTable() {
+        const tbody = document.getElementById('geneTableBody');
+        const bar = (v, col) => `<div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:${v*10}%;background:${col}"></div></div><span class="bar-num">${v.toFixed(1)}</span></div>`;
+        let html = STEP1_CELLS.map((c) => `
+          <tr data-row="${c.id}">
+            <td><span class="legend-item"><span class="dot" style="background:${c.type.color}"></span>${c.label}</span></td>
+            <td>${bar(c.x, '#0D9488')}</td>
+            <td>${bar(c.y, '#2563EB')}</td>
+            <td>${bar(c.z, '#E11D48')}</td>
+          </tr>
+        `).join('');
+        html += `
+          <tr class="custom-row" data-row="8">
+            <td><span class="legend-item"><span class="dot" style="background:var(--c-custom)"></span>★ Custom</span></td>
+            <td id="tdCx">${bar(state.customCell.x, '#7C3AED')}</td>
+            <td id="tdCy">${bar(state.customCell.y, '#7C3AED')}</td>
+            <td id="tdCz">${bar(state.customCell.z, '#7C3AED')}</td>
+          </tr>
+        `;
+        tbody.innerHTML = html;
+        tbody.querySelectorAll('tr').forEach((tr) => {
+          const r = parseInt(tr.dataset.row, 10);
+          tr.onmouseenter = () => { state.s1HiRow = r; tr.classList.add('hi'); };
+          tr.onmouseleave = () => { state.s1HiRow = -1; tr.classList.remove('hi'); };
+        });
+      }
+
+      function buildControls(step) {
+        geneTableCard.classList.toggle('visible', step === 1);
+        proTip.classList.toggle('visible', step === 7);
+
+        if (step === 1) {
+          controlDock.innerHTML = `
+            <div class="dock-group">
+              <div class="pill-switch" id="dimSwitch">
+                <button class="pill-opt ${state.dimMode==='1D'?'active':''}" data-dim="1D">1 Gene (1D)</button>
+                <button class="pill-opt ${state.dimMode==='2D'?'active':''}" data-dim="2D">2 Genes (2D)</button>
+                <button class="pill-opt ${state.dimMode==='3D'?'active':''}" data-dim="3D">3 Genes (3D Cube)</button>
+                <button class="pill-opt ${state.dimMode==='20K'?'active':''}" data-dim="20K">20,000 Genes</button>
+              </div>
+            </div>
+            <div class="dock-group"><span style="font-size:0.73rem;color:var(--ink-muted);font-weight:600;">Drag 3D Cube to rotate both views in lockstep</span></div>
+          `;
+          document.querySelectorAll('#dimSwitch .pill-opt').forEach((b) => {
+            b.onclick = () => {
+              state.dimMode = b.dataset.dim;
+              document.querySelectorAll('#dimSwitch .pill-opt').forEach((x) => x.classList.remove('active'));
+              b.classList.add('active');
+            };
+          });
+        } else if (step === 2) {
+          controlDock.innerHTML = `
+            <div class="dock-group">
+              <button class="btn btn-danger" id="btnBadAngle">⚠ Bad Angle (Overlap!)</button>
+              <button class="btn" id="btnSideView">Side View (True 3D)</button>
+              <label class="chk-inline"><input type="checkbox" id="chkRibbon" ${state.showRibbon?'checked':''}/> Show Biological Manifold (Ribbon)</label>
+            </div>
+            <div class="dock-group">
+              <label class="slider-inline">Unroll Manifold Ribbon: <input type="range" id="slUnroll" min="0" max="1" step="0.02" value="${state.unrollT}" /><span class="mono-val" id="valUnroll">${Math.round(state.unrollT*100)}%</span></label>
+            </div>
+          `;
+          document.getElementById('btnBadAngle').onclick = () => { state.targetRotX = 0.86; state.targetRotY = 0.05; };
+          document.getElementById('btnSideView').onclick = () => { state.targetRotX = 0.34; state.targetRotY = -0.68; };
+          document.getElementById('chkRibbon').onchange = (e) => { state.showRibbon = e.target.checked; };
+          document.getElementById('slUnroll').oninput = (e) => { state.unrollT = parseFloat(e.target.value); document.getElementById('valUnroll').textContent = `${Math.round(state.unrollT*100)}%`; };
+        } else if (step === 3) {
+          controlDock.innerHTML = `
+            <div class="dock-group">
+              <button class="btn btn-pca" id="btnPN">Progenitor ↔ Neuron (Across Gap)</button>
+              <button class="btn" id="btnPG">Progenitor ↔ Glia</button>
+            </div>
+            <div class="dock-group"><span style="font-size:0.73rem;color:var(--ink-muted);font-weight:600;">Click any two cells on either canvas · Drag to rotate 3D</span></div>
+          `;
+          document.getElementById('btnPN').onclick = () => { state.selA = 4; state.selB = 32; };
+          document.getElementById('btnPG').onclick = () => { state.selA = 4; state.selB = 56; };
+        } else if (step === 4) {
+          controlDock.innerHTML = `
+            <div class="dock-group">
+              <label class="slider-inline">Neuron Sample Size: <input type="range" id="slNeur" min="6" max="45" step="1" value="${state.neurCount}" /><span class="mono-val" id="valNeur">${state.neurCount}</span></label>
+              <label class="slider-inline">${state.s4CompareFixed ? 'Fixed Radius:' : 'UMAP k:'}
+                <input type="range" id="slS4Scale" min="${state.s4CompareFixed?0.15:2}" max="${state.s4CompareFixed?0.85:10}" step="${state.s4CompareFixed?0.02:1}" value="${state.s4CompareFixed?state.s4FixedR:state.s4K}" />
+                <span class="mono-val" id="valS4Scale">${state.s4CompareFixed?state.s4FixedR.toFixed(2):state.s4K}</span>
+              </label>
+            </div>
+            <div class="dock-group">
+              <label class="chk-inline"><input type="checkbox" id="chkFixed" ${state.s4CompareFixed?'checked':''}/> Compare Fixed Ruler</label>
+            </div>
+          `;
+          document.getElementById('slNeur').oninput = (e) => { state.neurCount = parseInt(e.target.value, 10); document.getElementById('valNeur').textContent = state.neurCount; };
+          document.getElementById('slS4Scale').oninput = (e) => {
+            if (state.s4CompareFixed) { state.s4FixedR = parseFloat(e.target.value); document.getElementById('valS4Scale').textContent = state.s4FixedR.toFixed(2); }
+            else { state.s4K = parseInt(e.target.value, 10); document.getElementById('valS4Scale').textContent = state.s4K; }
+          };
+          document.getElementById('chkFixed').onchange = (e) => { state.s4CompareFixed = e.target.checked; buildControls(4); };
+        } else if (step === 5) {
+          controlDock.innerHTML = `
+            <div class="dock-group">
+              <label class="slider-inline">Flatten 3D → 2D: <input type="range" id="slFlat" min="0" max="1" step="0.02" value="${state.flattenT}" /><span class="mono-val" id="valFlat">${Math.round(state.flattenT*100)}%</span></label>
+              <button class="btn btn-pca" id="btnAnimFlat">▶ Animate</button>
+            </div>
+            <div class="dock-group">
+              <div class="pill-switch" id="ruleSw">
+                <button class="pill-opt ${state.s5MergeRule==='union'?'active':''}" data-r="union">Fuzzy Union (a+b−ab)</button>
+                <button class="pill-opt ${state.s5MergeRule==='intersection'?'active':''}" data-r="intersection">Intersection (a·b)</button>
+                <button class="pill-opt ${state.s5MergeRule==='average'?'active':''}" data-r="average">Average</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('slFlat').oninput = (e) => { state.flattenAnim = false; state.flattenT = parseFloat(e.target.value); document.getElementById('valFlat').textContent = `${Math.round(state.flattenT*100)}%`; };
+          document.getElementById('btnAnimFlat').onclick = () => { state.flattenT = 0; state.flattenAnim = true; };
+          document.querySelectorAll('#ruleSw .pill-opt').forEach((b) => {
+            b.onclick = () => { state.s5MergeRule = b.dataset.r; document.querySelectorAll('#ruleSw .pill-opt').forEach((x) => x.classList.remove('active')); b.classList.add('active'); };
+          });
+        } else if (step === 6) {
+          controlDock.innerHTML = `
+            <div class="dock-group">
+              <button class="btn btn-primary" id="btnRerun6">↻ Re-run Both (New Random Seed)</button>
+              <label class="slider-inline">n_neighbors: <input type="range" id="slK6" min="3" max="15" step="1" value="${state.s6K}" /><span class="mono-val" id="valK6">${state.s6K}</span></label>
+              <label class="slider-inline">min_dist: <input type="range" id="slM6" min="0.05" max="0.80" step="0.05" value="${state.s6MinDist}" /><span class="mono-val" id="valM6">${state.s6MinDist.toFixed(2)}</span></label>
+            </div>
+          `;
+          document.getElementById('btnRerun6').onclick = () => {
+            state.s6Seed += 17; initUMAPSim(); state.s6Playing = true;
+            pcaFlash.classList.add('show'); setTimeout(() => pcaFlash.classList.remove('show'), 1800);
+          };
+          document.getElementById('slK6').oninput = (e) => { state.s6K = parseInt(e.target.value, 10); document.getElementById('valK6').textContent = state.s6K; initUMAPSim(); state.s6Playing = true; };
+          document.getElementById('slM6').oninput = (e) => { state.s6MinDist = parseFloat(e.target.value); document.getElementById('valM6').textContent = state.s6MinDist.toFixed(2); state.s6Iter = Math.min(state.s6Iter, 150); state.s6Playing = true; };
+        } else if (step === 7) {
+          controlDock.innerHTML = `
+            <div class="dock-group">
+              <div class="pill-switch" id="auditSw">
+                <button class="pill-opt ${state.auditMode==='distances'?'active':''}" data-a="distances">Cluster Distances</button>
+                <button class="pill-opt ${state.auditMode==='size'?'active':''}" data-a="size">Cluster Size / Spread</button>
+                <button class="pill-opt ${state.auditMode==='branches'?'active':''}" data-a="branches">Nonlinear Branches</button>
+                <button class="pill-opt ${state.auditMode==='axes'?'active':''}" data-a="axes">Axis Meaning</button>
+              </div>
+            </div>
+          `;
+          document.querySelectorAll('#auditSw .pill-opt').forEach((b) => {
+            b.onclick = () => { state.auditMode = b.dataset.a; document.querySelectorAll('#auditSw .pill-opt').forEach((x) => x.classList.remove('active')); b.classList.add('active'); };
+          });
+        }
+      }
+
+      function goToStep(n) {
+        if (n < 1 || n > 7) return;
+        state.step = n;
+        state.hoveredIdx = -1;
+        document.querySelectorAll('.step-pill').forEach((p) => p.classList.toggle('active', parseInt(p.dataset.step, 10) === n));
+        document.getElementById('btnPrev').disabled = n === 1;
+        document.getElementById('btnNext').disabled = n === 7;
+        document.getElementById('stepTitle').textContent = STEP_META[n].title;
+        document.getElementById('stepCaption').textContent = STEP_META[n].caption;
+        document.getElementById('pcaSub').textContent = STEP_META[n].pcaSub;
+        document.getElementById('umapSub').textContent = STEP_META[n].umapSub;
+        formulaDrawer.innerHTML = STEP_META[n].formula;
+        document.getElementById('pcaHudTop').innerHTML = '';
+        document.getElementById('umapHudTop').innerHTML = '';
+        document.getElementById('pcaHudBot').innerHTML = '';
+        document.getElementById('umapHudBot').innerHTML = '';
+
+        if ((n === 6 || n === 7) && state.s6Coords.length === 0) initUMAPSim();
+        buildControls(n);
+        resizeCanvases();
+        renderAll();
+      }
+
+      /* ========================================================================
+         11. SYNCHRONIZED MOUSE + TOUCH INTERACTIONS & ANIMATION LOOP
+         ======================================================================== */
+      function bindPointerEvents(canvas, getPts, isUmap) {
+        const startDrag = (x, y) => {
+          if (state.step === 5 && isUmap && y < umapH * 0.38) {
+            if (Math.abs(x - state.s5BridgeX * umapW) < 28) { state.s5DragNode = 'b'; return; }
+            if (Math.abs(x - state.s5ClusterX * umapW) < 28) { state.s5DragNode = 'c'; return; }
+          }
+          if (state.step <= 5) { state.dragging3D = true; state.lastMX = x; state.lastMY = y; }
+        };
+        const moveDrag = (x, y) => {
+          if (state.s5DragNode && isUmap) {
+            const nx = Math.max(0.14, Math.min(0.86, x / umapW));
+            if (state.s5DragNode === 'b') state.s5BridgeX = nx; else state.s5ClusterX = nx;
+            return;
+          }
+          if (state.dragging3D) {
+            state.targetRotY += (x - state.lastMX) * 0.01;
+            state.targetRotX = Math.max(-1.1, Math.min(1.1, state.targetRotX + (y - state.lastMY) * 0.01));
+            state.rotY = state.targetRotY; state.rotX = state.targetRotX;
+            state.lastMX = x; state.lastMY = y;
+            return;
+          }
+          let best = -1, bestD = 16;
+          for (const p of getPts()) {
+            const d = Math.hypot(p.sx - x, p.sy - y);
+            if (d < bestD) { bestD = d; best = p.idx; }
+          }
+          state.hoveredIdx = best;
+        };
+
+        canvas.addEventListener('mousedown', (e) => { const r = canvas.getBoundingClientRect(); startDrag(e.clientX - r.left, e.clientY - r.top); });
+        canvas.addEventListener('mousemove', (e) => { const r = canvas.getBoundingClientRect(); moveDrag(e.clientX - r.left, e.clientY - r.top); });
+        canvas.addEventListener('mouseleave', () => { state.hoveredIdx = -1; });
+        canvas.addEventListener('click', () => {
+          if (state.step === 3 && state.hoveredIdx >= 0) { state.selB = state.selA; state.selA = state.hoveredIdx; }
+        });
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) { const r = canvas.getBoundingClientRect(); startDrag(e.touches[0].clientX - r.left, e.touches[0].clientY - r.top); }
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && (state.dragging3D || state.s5DragNode)) {
+            e.preventDefault();
+            const r = canvas.getBoundingClientRect();
+            moveDrag(e.touches[0].clientX - r.left, e.touches[0].clientY - r.top);
+          }
+        }, { passive: false });
+      }
+
+      bindPointerEvents(pcaCanvas, () => pcaPts2D, false);
+      bindPointerEvents(umapCanvas, () => umapPts2D, true);
+      window.addEventListener('mouseup', () => { state.dragging3D = false; state.s5DragNode = null; });
+      window.addEventListener('touchend', () => { state.dragging3D = false; state.s5DragNode = null; });
+
+      // Step 1 Custom Cell sliders
+      const updateCustom = () => {
+        document.getElementById('valSox2').textContent = state.customCell.x.toFixed(1);
+        document.getElementById('valTubb3').textContent = state.customCell.y.toFixed(1);
+        document.getElementById('valGfap').textContent = state.customCell.z.toFixed(1);
+        populateGeneTable();
+      };
+      document.getElementById('slSox2').oninput = (e) => { state.customCell.x = parseFloat(e.target.value); updateCustom(); };
+      document.getElementById('slTubb3').oninput = (e) => { state.customCell.y = parseFloat(e.target.value); updateCustom(); };
+      document.getElementById('slGfap').oninput = (e) => { state.customCell.z = parseFloat(e.target.value); updateCustom(); };
+      document.getElementById('btnResetCustom').onclick = () => {
+        state.customCell = { x: 5.5, y: 5.2, z: 3.2 };
+        document.getElementById('slSox2').value = 5.5;
+        document.getElementById('slTubb3').value = 5.2;
+        document.getElementById('slGfap').value = 3.2;
+        updateCustom();
+      };
+
+      document.getElementById('btnFormula').onclick = (e) => {
+        state.showFormula = !state.showFormula;
+        formulaDrawer.classList.toggle('open', state.showFormula);
+        e.target.textContent = state.showFormula ? '✕ Formula' : '∑ Formula';
+      };
+
+      document.querySelectorAll('.step-pill').forEach((p) => p.addEventListener('click', () => goToStep(parseInt(p.dataset.step, 10))));
+      document.getElementById('btnPrev').onclick = () => goToStep(state.step - 1);
+      document.getElementById('btnNext').onclick = () => goToStep(state.step + 1);
+      window.addEventListener('resize', resizeCanvases);
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.key === 'ArrowRight') goToStep(state.step + 1);
+        if (e.key === 'ArrowLeft') goToStep(state.step - 1);
+      });
+
+      function tick() {
+        if (state.step === 5 && state.flattenAnim) {
+          state.flattenT = Math.min(1, state.flattenT + 0.02);
+          const sl = document.getElementById('slFlat'), vl = document.getElementById('valFlat');
+          if (sl) sl.value = state.flattenT;
+          if (vl) vl.textContent = `${Math.round(state.flattenT * 100)}%`;
+          if (state.flattenT >= 1) state.flattenAnim = false;
+        }
+        if ((state.step === 6 || state.step === 7) && state.s6Playing && state.s6Iter < 220) {
+          stepUMAPSim();
+        }
+        renderAll();
+        requestAnimationFrame(tick);
+      }
+
+      populateGeneTable();
+      goToStep(1);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

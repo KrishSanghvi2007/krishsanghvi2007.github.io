@@ -1,0 +1,1114 @@
+[
+ {
+  "id": "d01",
+  "n": 1,
+  "media": [
+   "gouache",
+   "charcoal",
+   "pastel toned"
+  ],
+  "aspect": 1.4972,
+  "cuts": [
+   0.0,
+   0.267,
+   0.524,
+   0.838,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d02",
+  "n": 2,
+  "media": [
+   "pen",
+   "gouache",
+   "watercolour"
+  ],
+  "aspect": 1.5125,
+  "cuts": [
+   0.0,
+   0.224,
+   0.487,
+   0.789,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d03",
+  "n": 3,
+  "media": [
+   "collage",
+   "graphite",
+   "coloured pencil"
+  ],
+  "aspect": 1.5722,
+  "cuts": [
+   0.0,
+   0.3515,
+   0.636,
+   0.7295,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d04",
+  "n": 4,
+  "media": [
+   "oil pastel",
+   "ink wash",
+   "pastel toned"
+  ],
+  "aspect": 1.5194,
+  "cuts": [
+   0.0,
+   0.3085,
+   0.734,
+   0.9055,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d05",
+  "n": 5,
+  "media": [
+   "riso",
+   "pen",
+   "watercolour"
+  ],
+  "aspect": 1.4375,
+  "cuts": [
+   0.0,
+   0.1935,
+   0.4865,
+   0.884,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d06",
+  "n": 6,
+  "media": [
+   "coloured pencil",
+   "riso",
+   "charcoal"
+  ],
+  "aspect": 1.3875,
+  "cuts": [
+   0.0,
+   0.2505,
+   0.685,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d07",
+  "n": 7,
+  "media": [
+   "ink wash",
+   "collage",
+   "coloured pencil"
+  ],
+  "aspect": 1.4125,
+  "cuts": [
+   0.0,
+   0.343,
+   0.658,
+   0.9025,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d08",
+  "n": 8,
+  "media": [
+   "charcoal",
+   "oil pastel",
+   "watercolour"
+  ],
+  "aspect": 1.4472,
+  "cuts": [
+   0.0,
+   0.2405,
+   0.5545,
+   0.809,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d09",
+  "n": 9,
+  "media": [
+   "graphite",
+   "gouache",
+   "coloured pencil"
+  ],
+  "aspect": 1.4306,
+  "cuts": [
+   0.0,
+   0.283,
+   0.5225,
+   0.816,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d10",
+  "n": 10,
+  "media": [
+   "graphite",
+   "riso",
+   "watercolour"
+  ],
+  "aspect": 1.4333,
+  "cuts": [
+   0.0,
+   0.364,
+   0.682,
+   0.8895,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d11",
+  "n": 11,
+  "media": [
+   "gouache",
+   "graphite",
+   "pastel toned"
+  ],
+  "aspect": 1.4194,
+  "cuts": [
+   0.0,
+   0.316,
+   0.702,
+   0.932,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d12",
+  "n": 12,
+  "media": [
+   "coloured pencil",
+   "collage",
+   "ink wash"
+  ],
+  "aspect": 1.3944,
+  "cuts": [
+   0.0,
+   0.178,
+   0.422,
+   0.715,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d13",
+  "n": 13,
+  "media": [
+   "riso",
+   "pastel toned",
+   "watercolour"
+  ],
+  "aspect": 1.4403,
+  "cuts": [
+   0.0,
+   0.3545,
+   0.6165,
+   0.901,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d14",
+  "n": 14,
+  "media": [
+   "oil pastel",
+   "pen",
+   "pastel toned"
+  ],
+  "aspect": 1.4167,
+  "cuts": [
+   0.0,
+   0.27,
+   0.6675,
+   0.867,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d15",
+  "n": 15,
+  "media": [
+   "pastel toned",
+   "oil pastel",
+   "charcoal"
+  ],
+  "aspect": 1.3736,
+  "cuts": [
+   0.0,
+   0.334,
+   0.7675,
+   0.9045,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d16",
+  "n": 16,
+  "media": [
+   "graphite",
+   "gouache",
+   "coloured pencil"
+  ],
+  "aspect": 1.3583,
+  "cuts": [
+   0.0,
+   0.266,
+   0.842,
+   0.9225,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d17",
+  "n": 17,
+  "media": [
+   "charcoal",
+   "riso",
+   "coloured pencil"
+  ],
+  "aspect": 1.4194,
+  "cuts": [
+   0.0,
+   0.2665,
+   0.616,
+   0.854,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d18",
+  "n": 18,
+  "media": [
+   "collage",
+   "graphite",
+   "watercolour"
+  ],
+  "aspect": 1.3583,
+  "cuts": [
+   0.0,
+   0.194,
+   0.488,
+   0.735,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d19",
+  "n": 19,
+  "media": [
+   "pen",
+   "collage",
+   "coloured pencil"
+  ],
+  "aspect": 1.3958,
+  "cuts": [
+   0.0,
+   0.187,
+   0.505,
+   0.823,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d20",
+  "n": 20,
+  "media": [
+   "coloured pencil",
+   "oil pastel",
+   "ink wash"
+  ],
+  "aspect": 1.4792,
+  "cuts": [
+   0.0,
+   0.287,
+   0.5965,
+   0.841,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d21",
+  "n": 21,
+  "media": [
+   "charcoal",
+   "gouache",
+   "watercolour"
+  ],
+  "aspect": 1.4292,
+  "cuts": [
+   0.0,
+   0.244,
+   0.5995,
+   0.8495,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d22",
+  "n": 22,
+  "media": [
+   "gouache",
+   "pen",
+   "pastel toned"
+  ],
+  "aspect": 1.4764,
+  "cuts": [
+   0.0,
+   0.181,
+   0.441,
+   0.768,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d23",
+  "n": 23,
+  "media": [
+   "coloured pencil",
+   "riso",
+   "charcoal"
+  ],
+  "aspect": 1.45,
+  "cuts": [
+   0.0,
+   0.2225,
+   0.5565,
+   0.909,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d24",
+  "n": 24,
+  "media": [
+   "collage",
+   "graphite",
+   "coloured pencil"
+  ],
+  "aspect": 1.4222,
+  "cuts": [
+   0.0,
+   0.2525,
+   0.58,
+   0.831,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d25",
+  "n": 25,
+  "media": [
+   "pen",
+   "collage",
+   "watercolour"
+  ],
+  "aspect": 1.4639,
+  "cuts": [
+   0.0,
+   0.2,
+   0.372,
+   0.877,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d26",
+  "n": 26,
+  "media": [
+   "black and white",
+   "coloured pencil",
+   "oil pastel"
+  ],
+  "aspect": 1.3806,
+  "cuts": [
+   0.0,
+   0.283,
+   0.605,
+   0.827,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d27",
+  "n": 27,
+  "media": [
+   "watercolour",
+   "gouache",
+   "ink wash"
+  ],
+  "aspect": 1.4208,
+  "cuts": [
+   0.0,
+   0.262,
+   0.666,
+   0.859,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d28",
+  "n": 28,
+  "media": [
+   "charcoal",
+   "riso",
+   "watercolour"
+  ],
+  "aspect": 1.4681,
+  "cuts": [
+   0.0,
+   0.34,
+   0.649,
+   0.885,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d29",
+  "n": 29,
+  "media": [
+   "ink wash",
+   "collage",
+   "coloured pencil"
+  ],
+  "aspect": 1.4181,
+  "cuts": [
+   0.0,
+   0.245,
+   0.659,
+   0.916,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d30",
+  "n": 30,
+  "media": [
+   "pastel toned",
+   "oil pastel",
+   "pen"
+  ],
+  "aspect": 1.3597,
+  "cuts": [
+   0.0,
+   0.242,
+   0.6835,
+   0.908,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d31",
+  "n": 31,
+  "media": [
+   "pastel toned",
+   "gouache",
+   "charcoal"
+  ],
+  "aspect": 1.4,
+  "cuts": [
+   0.0,
+   0.157,
+   0.485,
+   0.765,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d32",
+  "n": 32,
+  "media": [
+   "watercolour",
+   "riso",
+   "graphite"
+  ],
+  "aspect": 1.4333,
+  "cuts": [
+   0.0,
+   0.2085,
+   0.4215,
+   0.775,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d33",
+  "n": 33,
+  "media": [
+   "ink wash",
+   "collage",
+   "watercolour"
+  ],
+  "aspect": 1.3875,
+  "cuts": [
+   0.0,
+   0.426,
+   0.7595,
+   0.9465,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d34",
+  "n": 34,
+  "media": [
+   "graphite",
+   "oil pastel",
+   "coloured pencil"
+  ],
+  "aspect": 1.4208,
+  "cuts": [
+   0.0,
+   0.249,
+   0.612,
+   0.881,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d35",
+  "n": 35,
+  "media": [
+   "collage",
+   "ink wash",
+   "pastel toned"
+  ],
+  "aspect": 1.4292,
+  "cuts": [
+   0.0,
+   0.396,
+   0.655,
+   0.889,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d36",
+  "n": 36,
+  "media": [
+   "pastel toned",
+   "gouache",
+   "pen"
+  ],
+  "aspect": 1.4097,
+  "cuts": [
+   0.0,
+   0.304,
+   0.609,
+   0.789,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d37",
+  "n": 37,
+  "media": [
+   "black and white",
+   "watercolour",
+   "riso"
+  ],
+  "aspect": 1.4194,
+  "cuts": [
+   0.0,
+   0.3375,
+   0.578,
+   0.9275,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d38",
+  "n": 38,
+  "media": [
+   "riso",
+   "charcoal",
+   "coloured pencil"
+  ],
+  "aspect": 1.4403,
+  "cuts": [
+   0.0,
+   0.2355,
+   0.7395,
+   0.863,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d39",
+  "n": 39,
+  "media": [
+   "watercolour",
+   "collage",
+   "graphite"
+  ],
+  "aspect": 1.3444,
+  "cuts": [
+   0.0,
+   0.207,
+   0.526,
+   0.737,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d40",
+  "n": 40,
+  "media": [
+   "pastel toned",
+   "oil pastel",
+   "ink wash"
+  ],
+  "aspect": 1.3764,
+  "cuts": [
+   0.0,
+   0.221,
+   0.496,
+   0.8775,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d41",
+  "n": 41,
+  "media": [
+   "gouache",
+   "pen",
+   "pastel toned"
+  ],
+  "aspect": 1.4083,
+  "cuts": [
+   0.0,
+   0.207,
+   0.654,
+   0.887,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d42",
+  "n": 42,
+  "media": [
+   "coloured pencil",
+   "gouache",
+   "charcoal"
+  ],
+  "aspect": 1.4778,
+  "cuts": [
+   0.0,
+   0.314,
+   0.6265,
+   0.8315,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d43",
+  "n": 43,
+  "media": [
+   "charcoal",
+   "riso",
+   "watercolour"
+  ],
+  "aspect": 1.4014,
+  "cuts": [
+   0.0,
+   0.2645,
+   0.55,
+   0.7665,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d44",
+  "n": 44,
+  "media": [
+   "oil pastel",
+   "graphite",
+   "coloured pencil"
+  ],
+  "aspect": 1.3931,
+  "cuts": [
+   0.0,
+   0.1705,
+   0.4085,
+   0.76,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d45",
+  "n": 45,
+  "media": [
+   "watercolour",
+   "collage",
+   "ink wash"
+  ],
+  "aspect": 1.4417,
+  "cuts": [
+   0.0,
+   0.3355,
+   0.6465,
+   0.93,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d46",
+  "n": 46,
+  "media": [
+   "riso",
+   "pen",
+   "pastel toned"
+  ],
+  "aspect": 1.4431,
+  "cuts": [
+   0.0,
+   0.323,
+   0.596,
+   0.8825,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d47",
+  "n": 47,
+  "media": [
+   "ink wash",
+   "oil pastel",
+   "watercolour"
+  ],
+  "aspect": 1.45,
+  "cuts": [
+   0.0,
+   0.267,
+   0.5555,
+   0.764,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d48",
+  "n": 48,
+  "media": [
+   "graphite",
+   "gouache",
+   "coloured pencil"
+  ],
+  "aspect": 1.4069,
+  "cuts": [
+   0.0,
+   0.203,
+   0.5255,
+   0.884,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d49",
+  "n": 49,
+  "media": [
+   "pen",
+   "riso",
+   "watercolour"
+  ],
+  "aspect": 1.4292,
+  "cuts": [
+   0.0,
+   0.3065,
+   0.769,
+   0.866,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d50",
+  "n": 50,
+  "media": [
+   "black and white",
+   "coloured pencil",
+   "collage"
+  ],
+  "aspect": 4.15,
+  "cuts": [
+   0.0,
+   0.1435,
+   0.451,
+   0.759,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d51",
+  "n": 51,
+  "media": [
+   "riso",
+   "charcoal",
+   "watercolour"
+  ],
+  "aspect": 1.425,
+  "cuts": [
+   0.0,
+   0.348,
+   0.555,
+   0.834,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d52",
+  "n": 52,
+  "media": [
+   "pastel toned",
+   "oil pastel",
+   "graphite"
+  ],
+  "aspect": 1.3889,
+  "cuts": [
+   0.0,
+   0.208,
+   0.571,
+   0.907,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d53",
+  "n": 53,
+  "media": [
+   "watercolour",
+   "gouache",
+   "ink wash"
+  ],
+  "aspect": 1.4514,
+  "cuts": [
+   0.0,
+   0.3085,
+   0.7395,
+   0.863,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d54",
+  "n": 54,
+  "media": [
+   "coloured pencil",
+   "riso",
+   "pen"
+  ],
+  "aspect": 1.4264,
+  "cuts": [
+   0.0,
+   0.428,
+   0.6825,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d55",
+  "n": 55,
+  "media": [
+   "pastel toned",
+   "collage",
+   "charcoal"
+  ],
+  "aspect": 1.4222,
+  "cuts": [
+   0.0,
+   0.234,
+   0.6765,
+   0.886,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d56",
+  "n": 56,
+  "media": [
+   "gouache",
+   "graphite",
+   "pastel toned"
+  ],
+  "aspect": 1.3778,
+  "cuts": [
+   0.0,
+   0.2995,
+   0.728,
+   0.9325,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d57",
+  "n": 57,
+  "media": [
+   "pen",
+   "oil pastel",
+   "coloured pencil"
+  ],
+  "aspect": 1.4208,
+  "cuts": [
+   0.0,
+   0.344,
+   0.626,
+   0.905,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d58",
+  "n": 58,
+  "media": [
+   "oil pastel",
+   "ink wash",
+   "watercolour"
+  ],
+  "aspect": 1.4111,
+  "cuts": [
+   0.0,
+   0.3065,
+   0.649,
+   0.93,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d59",
+  "n": 59,
+  "media": [
+   "oil pastel",
+   "pen",
+   "pastel toned"
+  ],
+  "aspect": 1.3931,
+  "cuts": [
+   0.0,
+   0.2345,
+   0.6345,
+   0.9155,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d60",
+  "n": 60,
+  "media": [
+   "collage",
+   "charcoal",
+   "coloured pencil"
+  ],
+  "aspect": 1.4097,
+  "cuts": [
+   0.0,
+   0.214,
+   0.6265,
+   0.7575,
+   1.0
+  ],
+  "calm": true
+ },
+ {
+  "id": "d61",
+  "n": 61,
+  "media": [
+   "charcoal",
+   "gouache",
+   "watercolour"
+  ],
+  "aspect": 1.4069,
+  "cuts": [
+   0.0,
+   0.186,
+   0.461,
+   0.718,
+   1.0
+  ],
+  "calm": false
+ },
+ {
+  "id": "d62",
+  "n": 62,
+  "media": [
+   "ink line on coloured paper"
+  ],
+  "aspect": 1.425,
+  "cuts": [
+   0.0,
+   0.184,
+   0.559,
+   0.784,
+   1.0
+  ],
+  "calm": true
+ }
+]

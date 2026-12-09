@@ -1,0 +1,29 @@
+// Made by site/build.mjs (CORPSE_GAME=1). The Worker in front of the site: see _worker/index.js.
+// Secrets are set in the Cloudflare dashboard: ADMIN_PASSWORD, and optionally TURNSTILE_SECRET and IP_SALT.
+{
+  "name": "krishsanghvi",
+  "main": "_worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/admin/*",
+      "/m/*"
+    ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "CORPSE",
+      "id": "617816c6bc6248f084fd7fde47f2f2c1"
+    }
+  ],
+  "vars": {
+    "TURNSTILE_SITEKEY": "0x4AAAAAAGn7QzP7UIMF6TAh"
+  },
+  "keep_vars": true,
+  "observability": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reproductive senescence — seminal fluid, not sperm number</title>
+<style>
+  :root{ --ink:#1c1a17; --paper:#f3ede1; --sperm:#2e8b57; --sfpGood:#d99a2b; --sfpBad:#9a9087;
+    --egg:#ece6d6; --yolk:#d99a36; --organ:#6b6258; --female:#b23b4e; --male:#2f6690;
+    --good:#4e7834; --bad:#9e3131; --grid:rgba(28,26,23,.06);}
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;}
+  .wrap{max-width:1280px;margin:0 auto;padding:22px 20px 56px;}
+  header{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:10px;}
+  .eyebrow{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:11px;
+    letter-spacing:.22em;text-transform:uppercase;opacity:.6;}
+  h1{font-size:23px;margin:5px 0 0;letter-spacing:-.01em;}
+  .sub{font-size:13.5px;opacity:.72;max-width:940px;line-height:1.5;margin:8px 0 0;}
+  .stagewrap{position:relative;margin-top:14px;border:1px solid rgba(28,26,23,.25);border-radius:3px;overflow:hidden;
+    background:linear-gradient(0deg,var(--grid) 1px,transparent 1px) 0 0/100% 30px,
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/30px 100%,#f7f2e8;}
+  canvas{display:block;width:100%;height:auto;}
+  .controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px;}
+  .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;}
+  .seg button{font-family:"IBM Plex Mono",monospace;font-size:12px;padding:8px 12px;border:0;background:transparent;
+    color:var(--ink);cursor:pointer;transition:background .15s;}
+  .seg button+button{border-left:1.5px solid var(--ink);}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);}
+  .toggle{display:inline-flex;align-items:center;gap:9px;font-family:"IBM Plex Mono",monospace;font-size:12px;
+    cursor:pointer;user-select:none;}
+  .toggle input{appearance:none;width:38px;height:20px;border:1.5px solid var(--ink);border-radius:20px;position:relative;
+    cursor:pointer;transition:background .15s;}
+  .toggle input:checked{background:var(--ink);}
+  .toggle input::after{content:"";position:absolute;top:1.5px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:var(--ink);transition:transform .18s,background .15s;}
+  .toggle input:checked::after{transform:translateX(17px);background:var(--paper);}
+  .scrub{flex:1;min-width:240px;display:flex;align-items:center;gap:10px;}
+  .scrub input[type=range]{flex:1;accent-color:var(--ink);}
+  .legend{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(28,26,23,.18);
+    font-family:"IBM Plex Mono",monospace;font-size:11px;}
+  .legend b{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.55;width:100%;margin-bottom:2px;}
+  .legend span{display:inline-flex;align-items:center;gap:7px;opacity:.85;}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block;}
+  footer{margin-top:20px;font-size:12px;opacity:.62;line-height:1.55;max-width:940px;}
+  @media(max-width:640px){h1{font-size:18px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Drosophila melanogaster · male reproductive senescence · young vs old</span>
+    <h1>Old males are limited by seminal fluid, not sperm number</h1>
+    <p class="sub">Old males hold and transfer far <i>more</i> sperm and seminal fluid than young males — but their
+    seminal-fluid proteins are degraded. Poor-quality fluid means the female stores very few of his sperm and ejects the
+    rest, so old males sire far fewer offspring. Flip <b>SINGLE → DOUBLE mating</b> to prime the female with a young male's
+    good seminal fluid first — which rescues the old male to the same output as a young one.</p>
+  </header>
+
+  <div class="stagewrap">
+    <canvas id="c" width="1240" height="860" aria-label="Sperm and seminal fluid transfer animation"></canvas>
+  </div>
+
+  <div class="controls">
+    <label class="toggle"><input type="checkbox" id="dbl">
+      <span id="dbllabel">SINGLE mating — female mates once</span></label>
+    <div class="scrub">
+      <button class="seg" id="playbtn" style="border-radius:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:0 6px" id="playtxt">❚❚</span></button>
+      <input type="range" id="scrubber" min="0" max="1000" value="0" aria-label="Timeline">
+    </div>
+    <div class="seg"><button id="restart" style="border-radius:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:0 6px">↺ restart</span></button></div>
+  </div>
+
+  <div class="legend">
+    <b>How to read it</b>
+    <span><svg width="20" height="10"><circle cx="4" cy="5" r="3" fill="#2e8b57"/><path d="M4 5 Q10 8 18 5" stroke="#2e8b57" fill="none" stroke-width="1.2"/></svg>sperm</span>
+    <span><i class="dot" style="background:var(--sfpGood)"></i>young seminal fluid (high quality)</span>
+    <span><i class="dot" style="background:var(--sfpBad)"></i>old seminal fluid (degraded)</span>
+    <span><i class="dot" style="background:var(--yolk);border:1px solid #6b6258"></i>fertilised egg / offspring</span>
+    <span><i class="dot" style="background:var(--male)"></i>male tract</span>
+    <span><i class="dot" style="background:var(--female)"></i>female tract</span>
+    <span>more dots = greater quantity</span>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const W=1240,H=860;
+function fit(){const w=cv.clientWidth||W,h=w*(H/W);cv.width=w*DPR;cv.height=h*DPR;cv.style.height=h+'px';
+  ctx.setTransform(DPR*w/W,0,0,DPR*w/W,0,0);}
+addEventListener('resize',fit);
+
+const C={ink:'#1c1a17',sperm:'#2e8b57',sfpGood:'#d99a2b',sfpBad:'#9a9087',egg:'#ece6d6',yolk:'#d99a36',
+  organ:'#6b6258',female:'#b23b4e',male:'#2f6690',good:'#4e7834',bad:'#9e3131',paper:'#f7f2e8'};
+
+let S={dbl:false,playing:true,t:0};
+const DUR=72;
+
+/* helpers */
+function lerp(a,b,t){return a+(b-a)*t;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+function rnd(s){const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function lab(x,y,t,s=11,c=C.ink,al='left',w='400'){ctx.font=`${w} ${s}px "IBM Plex Mono",monospace`;
+  ctx.fillStyle=c;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(t,x,y);}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function oval(x,y,rx,ry,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);ctx.scale(1,ry/rx);
+  ctx.beginPath();ctx.arc(0,0,rx,0,7);ctx.restore();}
+
+/* ---- STEPS (verified vs Sanghvi et al. 2025 Evol Lett) ---- */
+const STEPS=[
+ {key:'1 · Accumulation (virgin males)', t0:0,t1:11,
+  bio:'Before mating, old virgin males have accumulated FAR more sperm in their seminal vesicles and a much LARGER accessory gland (more seminal fluid) than young males. Sperm is made throughout life, so old males are not sperm-limited \u2014 they hold a far bigger reserve.',
+  yng:'Young: modest sperm reserve & gland; seminal-fluid proteins intact (gold).',
+  old:'Old: several times more sperm AND a much bigger gland \u2014 but its proteins are degraded (grey).'},
+
+ {key:'2 · Ejaculate transfer (copulation)', t0:11,t1:23,
+  bio:'Each male transfers sperm and seminal fluid into the female\u2019s bursa, then a mating plug seals it. Old males transfer as many or MORE sperm than young, and MORE seminal fluid \u2014 so transfer is not where they fall short. After copulation the male departs.',
+  yng:'Young: transfers sperm + high-quality fluid, then leaves.',
+  old:'Old: transfers MORE sperm + MORE fluid (degraded), then leaves.'},
+
+ {key:'3 · Mating plug & ejection', t0:23,t1:36,
+  bio:'With the male gone, the female processes the ejaculate. She expels the mating plug and ejects the sperm that good-quality fluid failed to secure. Young males\u2019 good fluid means little is ejected; old males\u2019 degraded fluid means most of the sperm is dumped.',
+  yng:'Young: plug shed; very little sperm ejected.',
+  old:'Old (single): plug shed; the female EJECTS most of his sperm.'},
+
+ {key:'4 · Sperm storage', t0:36,t1:49,
+  bio:'The sperm the female retains is moved into long-term storage \u2014 the coiled seminal receptacle and the two spermathecae. Good fluid drives storage; this is the step that decides how many sperm are available to fertilise eggs.',
+  yng:'Young: the receptacle & spermathecae fill with sperm.',
+  old:'Old (single): very few sperm reach storage.'},
+
+ {key:'5 · Egg-laying & fertilisation', t0:49,t1:62,
+  bio:'Eggs released from the ovaries travel down the oviduct and are fertilised by STORED sperm as they pass the storage organs. The more sperm in storage, the more eggs are fertilised and laid. Output is set by stored sperm \u2014 not by how much was transferred.',
+  yng:'Young: large stored reserve \u2192 many fertilised eggs laid.',
+  old:'Old (single): tiny stored reserve \u2192 few fertilised eggs.'},
+
+ {key:'SUMMARY · the take-home', t0:62,t1:72, summary:true, bio:'',yng:'',old:''}
+];
+
+/* ---- layout ---- */
+const PAD=22, GAP=54, TOP=132;
+const COLW=(W-PAD*2-GAP)/2;
+const CXY=PAD+COLW/2, CXO=PAD+COLW+GAP+COLW/2;
+// vertical anatomy bands (extra separation between male and female)
+const MALEY=180;          // male organs
+const FEMTOP=300;         // female tract top (boundary)
+const BURSAY=400;
+const SRY=600;            // seminal receptacle low point
+const SPY=540;            // spermathecae
+const EJECTY=336;         // ejection exit — UP & to the side (opposite to downward entry)
+const OVARYY=336;         // ovaries (upper female, set apart from bursa)
+const EGGLAYY=688;        // egg-laying canal exit (bottom)
+const SVdx=-72, AGdx=72;
+
+/* ---- quantities: DRAMATIC differences ---- */
+const N={ svYoung:14, svOld:70, sfpYoung:16, sfpOld:80 };
+
+/* storage fraction: single -> young high / old very low; double -> both high (equal) */
+function storeFrac(isOld){
+  if(S.dbl) return 0.80;          // double mating: SAME (high) for both ages
+  return isOld ? 0.14 : 0.80;     // single: dramatic young>>old
+}
+/* transferred sperm count reaching the bursa (old transfers as many/more) */
+function transferN(isOld){ return isOld ? 64 : 40; }
+
+function curStep(){for(let i=0;i<STEPS.length;i++)if(S.t>=STEPS[i].t0&&S.t<STEPS[i].t1)return i;return STEPS.length-1;}
+function sp(i){const s=STEPS[i];return s&&!s.summary?clamp((S.t-s.t0)/(s.t1-s.t0),0,1):0;}
+
+/* ---- particle drawers ---- */
+function drawSperm(x,y,ang,scale,alpha){
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.translate(x,y);ctx.rotate(ang);
+  const s=scale||1;
+  ctx.fillStyle=C.sperm;ctx.beginPath();ctx.arc(0,0,2.6*s,0,7);ctx.fill();
+  ctx.strokeStyle=C.sperm;ctx.lineWidth=1.1*s;ctx.beginPath();ctx.moveTo(0,0);
+  const wig=Math.sin(S.t*8+x*0.1)*2.2;
+  ctx.quadraticCurveTo(-7*s,wig,-14*s,0);ctx.stroke();
+  ctx.restore();
+}
+function drawSFP(x,y,isOld,alpha){
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+  ctx.fillStyle=isOld?C.sfpBad:C.sfpGood;
+  ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();
+  if(isOld){ctx.strokeStyle='rgba(60,55,50,.5)';ctx.lineWidth=.8;ctx.stroke();}
+  ctx.restore();
+}
+function drawEgg(x,y,fertilised,alpha){
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.strokeStyle=C.organ;ctx.lineWidth=1.5;ctx.fillStyle=C.egg;
+  oval(x,y,9,13,0);ctx.fill();ctx.stroke();
+  if(fertilised){ctx.fillStyle=C.yolk;ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();}
+  ctx.restore();
+}
+
+/* ---- male tract (fades out after transfer) ---- */
+function drawMale(cx,isOld,si,pr){
+  // visible during steps 0-1; fade out as ejection (step 2) begins
+  let alpha=1;
+  if(si>2) return;
+  if(si===2) alpha=clamp(1-pr*1.4,0,1);
+  if(alpha<=0) return;
+  ctx.save();ctx.globalAlpha=alpha;
+  const svR=15*(isOld?1.9:1.0);
+  const agR=17*(isOld?2.0:1.0);
+  // small blue male box (just larger than the organs)
+  const boxT=MALEY-Math.max(svR*1.45,agR*1.7)-30, boxB=MALEY+Math.max(svR*1.45,agR*1.7)+44;
+  ctx.strokeStyle='rgba(47,102,144,.5)';ctx.lineWidth=1.4;ctx.fillStyle='rgba(47,102,144,.05)';
+  rr(cx-COLW/2+34, boxT, COLW-68, boxB-boxT, 12);ctx.fill();ctx.stroke();
+  lab(cx-COLW/2+42, boxT+10, (isOld?'\u2642 OLD male':'\u2642 YOUNG male'),9.5,C.male,'left','700');
+
+  // organs
+  ctx.strokeStyle=C.male;ctx.lineWidth=3;ctx.fillStyle='rgba(47,102,144,.10)';
+  oval(cx+SVdx,MALEY,svR,svR*1.45,0.25);ctx.fill();ctx.stroke();
+  oval(cx+AGdx,MALEY,agR,agR*1.7,-0.2);ctx.fill();ctx.stroke();
+  lab(cx+SVdx,MALEY-svR*1.5-8,'seminal vesicle',9,C.male,'center','700');
+  lab(cx+AGdx,MALEY-agR*1.85-8,'accessory gland',9,C.male,'center','700');
+  if(si===0){lab(cx+SVdx,MALEY+svR*1.55+9,isOld?'\u00d75 sperm':'baseline',8.5,isOld?C.bad:C.ink,'center','700');
+    lab(cx+AGdx,MALEY+agR*1.95+9,isOld?'\u00d75 fluid':'baseline',8.5,isOld?C.bad:C.ink,'center','700');}
+
+  // ejaculatory-duct CHAMBER: both organs feed a shared duct that the ejaculate passes through
+  const ductX=cx, ductTop=MALEY+Math.max(svR*1.45,agR*1.7)+6, ductBot=boxB-6;
+  ctx.strokeStyle=C.male;ctx.lineWidth=2.4;ctx.fillStyle='rgba(47,102,144,.08)';
+  // feeder ducts from each organ into the chamber
+  ctx.beginPath();ctx.moveTo(cx+SVdx,MALEY+svR*1.4);ctx.quadraticCurveTo(cx+SVdx*0.3,ductTop-4,ductX-7,ductTop);
+  ctx.moveTo(cx+AGdx,MALEY+agR*1.6);ctx.quadraticCurveTo(cx+AGdx*0.3,ductTop-4,ductX+7,ductTop);ctx.stroke();
+  // the chamber itself (a rounded tube)
+  rr(ductX-9,ductTop,18,ductBot-ductTop,9);ctx.fill();ctx.stroke();
+  lab(ductX+16,(ductTop+ductBot)/2,'ejaculatory duct',8.5,C.male,'left','700');
+
+  // exit of chamber heads toward the female bursa (enters from the TOP of the bursa)
+  ctx.strokeStyle='rgba(47,102,144,.4)';ctx.lineWidth=2;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(ductX,ductBot);ctx.lineTo(ductX,FEMTOP-4);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+}
+
+
+/* ---- female tract (red organs; small box) ---- */
+function drawFemale(cx,isOld,si,pr){
+  ctx.save();
+  const primed=S.dbl;
+  // small red female box, just enclosing the female organs (mirrors the male box)
+  const fboxT=OVARYY-34, fboxB=EGGLAYY+22;
+  ctx.strokeStyle='rgba(178,59,78,.5)';ctx.lineWidth=1.4;ctx.fillStyle='rgba(178,59,78,.04)';
+  rr(cx-COLW/2+34, fboxT, COLW-68, fboxB-fboxT, 12);ctx.fill();ctx.stroke();
+  lab(cx-COLW/2+42, fboxT+10, '\u2640 female',9.5,C.female,'left','700');
+
+  // ovaries (two ovals, set apart from the bursa, upper)
+  ctx.strokeStyle=C.female;ctx.lineWidth=2.4;ctx.fillStyle='rgba(178,59,78,.10)';
+  oval(cx-46,OVARYY,14,21,0.5);ctx.fill();ctx.stroke();
+  oval(cx+46,OVARYY,14,21,-0.5);ctx.fill();ctx.stroke();
+  lab(cx,OVARYY-26,'ovaries',9,C.female,'center','700');
+  // oviduct arms from ovaries converging toward the bursa
+  ctx.lineWidth=1.8;ctx.strokeStyle='rgba(178,59,78,.5)';
+  ctx.beginPath();ctx.moveTo(cx-46,OVARYY+21);ctx.quadraticCurveTo(cx-30,BURSAY-58,cx,BURSAY-44);
+  ctx.moveTo(cx+46,OVARYY+21);ctx.quadraticCurveTo(cx+30,BURSAY-58,cx,BURSAY-44);ctx.stroke();
+
+  // bursa (uterus) — ORANGE only here when primed (same colour/alpha as young SFP)
+  ctx.strokeStyle=C.female;ctx.lineWidth=3;
+  ctx.fillStyle=primed?'rgba(217,154,43,.55)':'rgba(178,59,78,.07)';
+  ctx.beginPath();ctx.arc(cx,BURSAY,42,0,7);ctx.fill();ctx.stroke();
+  lab(cx,BURSAY-2,'bursa',9,primed?'#7a5208':C.female,'center','700');
+  if(primed) lab(cx,BURSAY+12,'young SF',7.5,'#7a5208','center','700');
+
+  // seminal receptacle — SIMPLE single coil (lower-left)
+  ctx.strokeStyle=C.female;ctx.lineWidth=2.4;ctx.beginPath();
+  const rx0=cx-58, ry0=SRY;          // coil centre
+  let started=false;
+  for(let a=0;a<=Math.PI*4;a+=0.15){const rad=4+a*3.0;
+    const xx=rx0+Math.cos(a)*rad*0.55, yy=ry0+Math.sin(a)*rad*0.55;
+    if(!started){ctx.moveTo(xx,yy);started=true;}else ctx.lineTo(xx,yy);}
+  ctx.stroke();
+  // stalk from bursa to the coil
+  ctx.beginPath();ctx.moveTo(cx-16,BURSAY+34);ctx.quadraticCurveTo(cx-46,BURSAY+90,rx0,ry0-18);ctx.stroke();
+  lab(rx0,ry0+34,'seminal receptacle',8.5,C.female,'center','700');
+
+  // spermathecae (two capsules, right)
+  ctx.lineWidth=2.4;ctx.fillStyle='rgba(178,59,78,.10)';
+  ctx.beginPath();ctx.moveTo(cx+16,BURSAY+34);ctx.lineTo(cx+50,SPY-10);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx+56,SPY,12,0,7);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(cx+80,SPY-16,11,0,7);ctx.fill();ctx.stroke();
+  lab(cx+66,SPY+22,'spermathecae',8.5,C.female,'center','700');
+
+  // oviduct / egg-laying canal (bursa -> bottom exit)
+  ctx.strokeStyle=C.female;ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.moveTo(cx,BURSAY+42);ctx.lineTo(cx,EGGLAYY);ctx.stroke();
+  if(si>=4) lab(cx,EGGLAYY+12,'\u2193 eggs laid',8.5,C.female,'center','700');
+
+  // ejection exit — UP and to the LEFT (a different direction from the downward entry)
+  if(si>=2){ctx.strokeStyle='rgba(158,49,49,.55)';ctx.lineWidth=2.2;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(cx-30,BURSAY-8);ctx.lineTo(cx-104,EJECTY);ctx.stroke();ctx.setLineDash([]);
+    lab(cx-104,EJECTY-10,'ejected \u2191',8,C.bad,'center','700');}
+  ctx.restore();
+}
+
+
+/* ---- particles ---- */
+function drawParticles(cx,isOld,si){
+  const p1=sp(1),p2=sp(2),p3=sp(3),p4=sp(4);
+  const frac=storeFrac(isOld);
+  const svN=isOld?N.svOld:N.svYoung;
+  const sfpN=isOld?N.sfpOld:N.sfpYoung;
+  const tN=transferN(isOld);
+
+  // SFP: home in AG (step0-1), move to bursa (step1), disperse (step2+)
+  const agX=cx+AGdx, agY=MALEY;
+  for(let i=0;i<sfpN;i++){
+    const a=rnd(i+isOld*200+1)*7, rad=rnd(i*3+isOld*9+1)*(15*(isOld?2.0:1));
+    const homeX=agX+Math.cos(a)*rad, homeY=agY+Math.sin(a)*rad*1.5;
+    const bx=cx+(rnd(i*4+isOld*11)-0.5)*64, by=BURSAY+(rnd(i*6+isOld*19)-0.5)*54;
+    let x,y,al=1;
+    if(si<=0){x=homeX;y=homeY;}
+    else if(si===1){const e=ease(p1);x=lerp(homeX,bx,e);y=lerp(homeY,by,e);}
+    else {x=bx;y=by;al=clamp(1-0.5*(si-1),0.25,1);}
+    if(si>2) al*=clamp(1-p3,0,1); // fade fluid once processed
+    if(al>0.02) drawSFP(x,y,isOld,al);
+  }
+
+  // SPERM
+  const svX=cx+SVdx, svY=MALEY;
+  for(let i=0;i<svN;i++){
+    const a=rnd(i+isOld*100)*7, rad=rnd(i*3+isOld*7)*(11*(isOld?1.9:1));
+    const homeX=svX+Math.cos(a)*rad, homeY=svY+Math.sin(a)*rad*1.4;
+    // only the first tN sperm are actually transferred into the female
+    const transferred = i < tN;
+    const bx=cx+(rnd(i*5+isOld*13)-0.5)*58, by=BURSAY+(rnd(i*7+isOld*17)-0.5)*54;
+    const stored = transferred && (i/tN) < frac;
+    const toSp = stored && (i%5===0);
+    const destX = stored ? (toSp? cx+56 : cx-58) : cx-104;     // store right(Sp)/left(SR), eject up-left
+    const destY = stored ? (toSp? SPY : SRY) : EJECTY;
+    let x,y,ang,al=1;
+    if(si<=0){ if(!transferred && si<1){} x=homeX;y=homeY;ang=a+S.t;}
+    else if(si===1){ if(transferred){const e=ease(p1);x=lerp(homeX,bx,e);y=lerp(homeY,by,e);ang=Math.atan2(by-homeY,bx-homeX);}
+      else {x=homeX;y=homeY;ang=a+S.t;} }
+    else if(si===2){ // plug & ejection
+      if(!transferred){al=0;} 
+      else if(!stored){ const e=ease(p2); x=lerp(bx,destX,e);y=lerp(by,destY,e);ang=Math.atan2(destY-by,destX-bx); }
+      else { x=bx;y=by;ang=a+S.t; } // stored ones wait in bursa
+    }
+    else if(si===3){ // storage
+      if(!transferred){al=0;}
+      else if(!stored){ x=destX+(rnd(i)-.5)*20;y=destY+(rnd(i*2)-.5)*16;ang=a+S.t*.5; al=clamp(1-p3*1.2,0,1);}
+      else { const e=ease(p3); x=lerp(bx,destX,e);y=lerp(by,destY,e);ang=Math.atan2(destY-by,destX-bx);}
+    }
+    else { // step 4-5: stored stays in store, ejected gone
+      if(!transferred||!stored){al=0;}
+      else { x=destX+(rnd(i*2)-.5)*16;y=destY+(rnd(i*3)-.5)*16;ang=a+S.t*.5;}
+    }
+    if(al>0.02) drawSperm(x,y,ang,isOld?0.95:1,al);
+  }
+
+  // mating plug expelled at step 3
+  if(si===2){const e=ease(p2);
+    ctx.save();ctx.globalAlpha=clamp(1-e*0.3,0.4,1);
+    const plugY=lerp(BURSAY-8,EJECTY,e); const plugX=lerp(cx-30,cx-104,e);
+    ctx.fillStyle=isOld?'rgba(154,144,135,.9)':'rgba(217,154,43,.85)';
+    ctx.beginPath();ctx.ellipse(plugX,plugY,16,8,0.5,0,7);ctx.fill();ctx.restore();
+    lab(plugX,plugY-14,'plug expelled',7.5,C.bad,'center','700');
+  } else if(si<2){ // plug present, sealing the bursa entry (top) after transfer
+    if(si>=1 && sp(1)>0.6){ctx.save();ctx.fillStyle=isOld?'rgba(154,144,135,.85)':'rgba(180,120,30,.85)';
+      ctx.beginPath();ctx.ellipse(cx,BURSAY-40,15,7,0,0,7);ctx.fill();ctx.restore();
+      lab(cx+30,BURSAY-40,'mating plug',7.5,C.ink,'left','700');}
+  }
+}
+
+/* ---- egg-laying & fertilisation (step 5) ---- */
+function drawEggLaying(cx,isOld,si){
+  if(si<4) return;
+  const p4=sp(4);
+  const frac=storeFrac(isOld);
+  // eggs LAID scale with stored sperm: young/double lay many; old single lay few.
+  const maxEggs=10;
+  const nLaid=Math.max(2,Math.round(maxEggs*(frac/0.80)));  // young/double ->10 ; old single (.14)->~2
+  // (nearly) all laid eggs get fertilised when stored sperm is plentiful; when storage is
+  // almost empty (old single) even the few laid eggs are mostly unfertilised.
+  const nFert=Math.round(nLaid*(frac>=0.5?0.95:0.4));
+  for(let i=0;i<nLaid;i++){
+    const stagger=clamp(p4*1.3 - i*0.11,0,1);
+    if(stagger<=0) continue;
+    const ey=lerp(OVARYY+22, EGGLAYY-6, ease(stagger));
+    const ex=cx + Math.sin(stagger*3+i)*6;
+    const fert = i<nFert && ey>BURSAY;        // fertilised after passing storage region
+    drawEgg(ex,ey,fert,1);
+    if(fert) drawSperm(ex-7,ey+3,-0.6,0.8,0.9);
+  }
+  const msg = isOld ? (S.dbl?'RESCUED: many eggs laid & fertilised':'few eggs laid, few fertilised')
+                    : 'many eggs laid & fertilised';
+  lab(cx, EGGLAYY+30, msg, 9.5, isOld?(S.dbl?C.good:C.bad):C.good,'center','700');
+}
+
+/* ---- verdict banner ---- */
+function verdict(cx,isOld,si){
+  let txt=null,good=true;
+  if(si===2){ good=!isOld||S.dbl; txt=good?'\u25B2 little ejected':'\u25BC most sperm ejected'; }
+  else if(si===3){ good=!isOld||S.dbl; txt=good?'\u25B2 storage fills':'\u25BC storage nearly empty'; }
+  else if(si===4){ good=!isOld||S.dbl; txt=good?(isOld&&S.dbl?'\u25B2 RESCUED \u2248 young':'\u25B2 many offspring'):'\u25BC few offspring'; }
+  if(!txt) return;
+  ctx.save();const bw=210,bx=cx-bw/2,by=BURSAY+58;
+  ctx.fillStyle=good?C.good:C.bad;ctx.globalAlpha=.92;rr(bx,by,bw,22,3);ctx.fill();ctx.globalAlpha=1;
+  lab(cx,by+11,txt,9.5,'#fff','center','700');ctx.restore();
+}
+
+/* ---- headers & narration ---- */
+function colHeader(cx,isOld){
+  lab(cx,TOP-8,isOld?'OLD MALE × female':'YOUNG MALE × female',12.5,isOld?C.bad:C.good,'center','700');
+}
+function drawNarr(){
+  const si=curStep(),st=STEPS[si];ctx.save();
+  ctx.fillStyle=C.ink;ctx.font='700 15px "IBM Plex Mono",monospace';ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText(st.key,PAD,24);
+  for(let i=0;i<STEPS.length;i++){const dx=PAD+540+i*16;
+    ctx.beginPath();ctx.arc(dx,24,3.6,0,7);ctx.fillStyle=i===si?C.ink:'rgba(28,26,23,.22)';ctx.fill();}
+  ctx.fillStyle='rgba(28,26,23,.82)';ctx.font='12px "IBM Plex Mono",monospace';
+  wrap('WHAT HAPPENS: '+st.bio,PAD,46,W-PAD*2,15);
+  ctx.restore();
+}
+function wrap(t,x,y,maxw,lh){const words=t.split(' ');let line='',yy=y;
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  for(const wd of words){const test=line+wd+' ';
+    if(ctx.measureText(test).width>maxw){ctx.fillText(line,x,yy);line=wd+' ';yy+=lh;}else line=test;}
+  ctx.fillText(line,x,yy);return yy;}
+/* per-column notes pinned to a reserved strip at the very bottom (no overlap with anatomy) */
+function drawColNotes(){
+  const si=curStep(),st=STEPS[si];if(st.summary)return;
+  const y=H-44;
+  wrapC(st.yng,CXY,y,COLW-16,13,C.good);
+  wrapC(st.old,CXO,y,COLW-16,13,(S.dbl?C.good:C.bad));
+}
+function wrapC(t,cx,y,maxw,lh,col){const words=t.split(' ');const lines=[];let line='';
+  ctx.font='11px "IBM Plex Mono",monospace';
+  for(const wd of words){const test=line+wd+' ';
+    if(ctx.measureText(test).width>maxw){lines.push(line);line=wd+' ';}else line=test;}
+  lines.push(line);ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='top';
+  for(let i=0;i<lines.length;i++)ctx.fillText(lines[i].trim(),cx,y+i*lh);}
+
+/* ---- summary ---- */
+function drawSummary(){
+  ctx.fillStyle='#f7f2e8';ctx.fillRect(0,0,W,H);
+  lab(PAD,32,'THE TAKE-HOME \u2014 reproductive output is limited by seminal fluid, not sperm number',17,C.ink,'left','700');
+  ctx.strokeStyle='rgba(28,26,23,.25)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(PAD,46);ctx.lineTo(W-PAD,46);ctx.stroke();
+  const colW=(W-PAD*2-30)/2,x1=PAD,x2=PAD+colW+30,top=62;
+  panel(x1,top,colW,300,C.good,'YOUNG MALE',[
+    '\u2022 Smaller sperm reserve & accessory gland',
+    '\u2022 Transfers sperm + HIGH-QUALITY seminal fluid (gold)',
+    '\u2022 Good fluid \u2192 female stores his sperm; little ejected',
+    '\u2022 Full storage \u2192 many eggs fertilised & laid',
+    '',
+    'RESULT: high offspring number.'
+  ]);
+  panel(x2,top,colW,300,C.bad,'OLD MALE (single mating)',[
+    '\u2022 FAR larger sperm reserve & gland (not sperm-limited)',
+    '\u2022 Transfers as many/MORE sperm + MORE fluid \u2026',
+    '\u2022 \u2026 but the fluid is DEGRADED (grey)',
+    '\u2022 Poor fluid \u2192 female EJECTS most of his sperm',
+    '\u2022 Almost-empty storage \u2192 few eggs fertilised',
+    '',
+    'RESULT: far fewer offspring \u2014 despite more sperm transferred.'
+  ]);
+  band(PAD,top+312,W-PAD*2,46,C.sfpGood,
+    'THE RESCUE (double mating): if the female is first primed with a YOUNG male\u2019s good seminal fluid, her storage works '+
+    'normally for the next male. Then BOTH young and old second males store the same amount of sperm and sire the SAME number '+
+    'of offspring \u2014 the age difference disappears.');
+  band(PAD,top+366,W-PAD*2,46,C.female,
+    (S.dbl
+      ? 'CURRENTLY: DOUBLE mating. Female primed (orange) \u2014 storage and offspring are EQUAL for young and old. Toggle to SINGLE to see the deficit.'
+      : 'CURRENTLY: SINGLE mating. Old male\u2019s degraded fluid \u2192 sperm ejected \u2192 few offspring; young male succeeds. Toggle to DOUBLE to rescue the old male.'));
+  lab(W/2,H-18,'\u25C0 scrub back to replay \u2022 toggle SINGLE / DOUBLE mating to change the outcome',10,'rgba(28,26,23,.55)','center','400');
+}
+function panel(x,y,w,h,accent,title,lines){ctx.save();
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.strokeStyle=accent;ctx.lineWidth=2;rr(x,y,w,h,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle=accent;rr(x,y,w,26,5);ctx.fill();lab(x+12,y+13,title,12,'#f7f2e8','left','700');
+  let yy=y+46;for(const ln of lines){ctx.font=(ln.startsWith('\u2022')?'12px':'700 12px')+' "IBM Plex Mono",monospace';
+    ctx.fillStyle=ln.startsWith('\u2022')?'rgba(28,26,23,.8)':'rgba(28,26,23,.92)';
+    ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(ln,x+14,yy);yy+=ln===''?10:24;}
+  ctx.restore();}
+function band(x,y,w,h,accent,text){ctx.save();ctx.fillStyle='rgba(255,255,255,.5)';rr(x,y,w,h,4);ctx.fill();
+  ctx.fillStyle=accent;ctx.fillRect(x,y,4,h);ctx.fillStyle='rgba(28,26,23,.86)';ctx.font='12px "IBM Plex Mono",monospace';
+  wrap(text,x+14,y+15,w-26,15);ctx.restore();}
+
+/* ---- main ---- */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const si=curStep();
+  if(STEPS[si].summary){drawSummary();return;}
+  drawNarr();
+  colHeader(CXY,false);colHeader(CXO,true);
+  const pr=sp(si);
+  // female first (so male overlaps on top while present), then male, then particles
+  drawFemale(CXY,false,si,pr);drawFemale(CXO,true,si,pr);
+  drawMale(CXY,false,si,pr);drawMale(CXO,true,si,pr);
+  drawParticles(CXY,false,si);drawParticles(CXO,true,si);
+  drawEggLaying(CXY,false,si);drawEggLaying(CXO,true,si);
+  verdict(CXY,false,si);verdict(CXO,true,si);
+  // divider
+  ctx.save();ctx.strokeStyle='rgba(28,26,23,.16)';ctx.lineWidth=1;ctx.setLineDash([2,4]);
+  ctx.beginPath();ctx.moveTo(PAD+COLW+GAP/2,TOP);ctx.lineTo(PAD+COLW+GAP/2,H-58);ctx.stroke();ctx.restore();
+  drawColNotes();
+}
+
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(S.playing){S.t+=dt;if(S.t>=DUR)S.t=0;}
+  document.getElementById('scrubber').value=Math.round(S.t/DUR*1000);
+  draw();requestAnimationFrame(loop);}
+
+const dc=document.getElementById('dbl');
+dc.onchange=()=>{S.dbl=dc.checked;document.getElementById('dbllabel').textContent=
+  S.dbl?'DOUBLE mating — primed with young SF first':'SINGLE mating — female mates once';};
+const pb=document.getElementById('playbtn'),pt=document.getElementById('playtxt');
+pb.onclick=()=>{S.playing=!S.playing;pt.textContent=S.playing?'❚❚':'►';};
+const scb=document.getElementById('scrubber');
+scb.oninput=()=>{S.t=scb.value/1000*DUR;S.playing=false;pt.textContent='►';};
+document.getElementById('restart').onclick=()=>{S.t=0;S.playing=true;pt.textContent='❚❚';};
+
+document.getElementById('foot').innerHTML=
+  'Schematic, not to scale. Sperm (green, with tails) and seminal fluid (gold = young/high-quality, grey = old/degraded) '+
+  'pass from the male organs into the female bursa; the male then leaves. The female sheds the mating plug and ejects sperm '+
+  'that good fluid failed to secure, stores the rest in the coiled seminal receptacle and spermathecae, then lays eggs from '+
+  'the ovaries that are fertilised by STORED sperm. Old males transfer as much or MORE sperm and fluid, but their degraded '+
+  'fluid means the female stores far fewer of their sperm \u2014 so they sire far fewer offspring. The SINGLE/DOUBLE toggle is '+
+  'Experiment C: priming the female with a young male\u2019s good fluid first makes storage and offspring EQUAL for young and old. '+
+  'Relative quantities reflect the magnitudes in the paper\u2019s figures.';
+
+fit();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style type="text/css">
+.inline {
+  background-color: #f7f7f7;
+  border:solid 1px #B0B0B0;
+}
+.error {
+	font-weight: bold;
+	color: #FF0000;
+}
+.warning {
+	font-weight: bold;
+}
+.message {
+	font-style: italic;
+}
+.source, .output, .warning, .error, .message {
+	padding: 0 1em;
+  border:solid 1px #F7F7F7;
+}
+.source {
+  background-color: #f5f5f5;
+}
+.left {
+  text-align: left;
+}
+.right {
+  text-align: right;
+}
+.center {
+  text-align: center;
+}
+.hl.num {
+  color: #AF0F91;
+}
+.hl.sng {
+  color: #317ECC;
+}
+.hl.com {
+  color: #AD95AF;
+  font-style: italic;
+}
+.hl.opt {
+  color: #000000;
+}
+.hl.def {
+  color: #585858;
+}
+.hl.kwa {
+  color: #295F94;
+  font-weight: bold;
+}
+.hl.kwb {
+  color: #B05A65;
+}
+.hl.kwc {
+  color: #55aa55;
+}
+.hl.kwd {
+  color: #BC5A65;
+  font-weight: bold;
+}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ageing Accessory Gland — Multi-Omic Secretory Pathway</title>
+<style>
+  :root {
+    --ink: #1c1a17; --paper: #f5f2eb; --membrane: #6b4f8a; --er: #2f7d8f;
+    --golgi: #c97b3c; --sfp: #e0a92e; --sfp2: #f0c95a; --exosome: #3f8e7a;
+    --lyso: #a23a3a; --recycle: #7a8a3f; --mrna: #b8493f; --nuc: #4a4690;
+    --junction: #8a5a2a; --ribo: #5b6cb0; --aberrant: #a83285; --stress: #456b9c;
+    --grid: rgba(28, 26, 23, .05); --border: rgba(28, 26, 23, 0.15);
+    --good: #4e7834; --bad: #9e3131;
+  }
+  
+  * { box-sizing: border-box; }
+  body { 
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  
+  @keyframes agtabpulse{0%,100%{box-shadow:0 0 0 0 rgba(28,26,23,0)}50%{box-shadow:0 0 0 3px rgba(224,169,46,.22)}}
+</style>
+</head>
+<body>
+<div id="agroot" style="max-width:1340px;margin:0 auto;padding:24px 20px 64px;background:#f5f2eb;color:#1c1a17;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5;">
+  <header style="border-bottom:2px solid #1c1a17;padding-bottom:16px;margin-bottom:16px;">
+    <span style="font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.65;">Drosophila · male accessory gland · multi-omics · young vs old</span>
+    <h1 style="font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:28px;margin:6px 0 0;font-weight:700;letter-spacing:-.02em;">The secretory pathway, and how it ages</h1>
+  </header>
+  <div id="agtabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;"></div>
+  <div style="position:relative;border:1.5px solid #1c1a17;border-radius:6px;overflow:hidden;background:linear-gradient(0deg,rgba(28,26,23,.05) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,rgba(28,26,23,.05) 1px,transparent 1px) 0 0/28px 100%,#FAF6EE;box-shadow:0 4px 24px rgba(0,0,0,.06);">
+    <canvas id="agcanvas" width="1240" height="820" style="display:block;width:100%;height:auto;"></canvas>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px;background:rgba(255,255,255,.4);padding:12px 16px;border-radius:6px;border:1px solid rgba(28,26,23,.15);">
+    <div id="agview" style="display:inline-flex;border:1.5px solid #1c1a17;border-radius:4px;overflow:hidden;font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:11px;font-weight:600;">
+      <button data-v="young" style="padding:8px 12px;border:0;background:#fff;color:#1c1a17;cursor:pointer;transition:all 0.2s;">YOUNG</button>
+      <button data-v="compare" style="padding:8px 12px;border:0;border-left:1.5px solid #1c1a17;background:#1c1a17;color:#f5f2eb;cursor:pointer;transition:all 0.2s;">COMPARE</button>
+      <button data-v="old" style="padding:8px 12px;border:0;border-left:1.5px solid #1c1a17;background:#fff;color:#1c1a17;cursor:pointer;transition:all 0.2s;">OLD</button>
+      <button data-v="full" style="padding:8px 12px;border:0;border-left:1.5px solid #1c1a17;background:#fff;color:#1c1a17;cursor:pointer;transition:all 0.2s;">FULL VIEW</button>
+    </div>
+    <div id="agmatedwrap" style="display:inline-flex;align-items:center;gap:10px;font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:12px;font-weight:600;cursor:pointer;user-select:none;">
+      <div id="agmated" style="width:42px;height:22px;border:1.5px solid #1c1a17;border-radius:20px;position:relative;background:#1c1a17;transition:background .15s;">
+        <div id="agmatedknob" style="position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#f5f2eb;transition:transform .18s,background .15s;transform:translateX(20px);"></div>
+      </div>
+      <span id="agmatedlabel">MATED (MS) — frequent depletion</span>
+    </div>
+    <div style="flex:1;min-width:280px;display:flex;align-items:center;gap:12px;">
+      <button id="agplay" title="Play / Pause" style="font-family:monospace;font-size:12px;font-weight:600;padding:8px 12px;border:1.5px solid #1c1a17;border-radius:4px;background:#fff;color:#1c1a17;cursor:pointer;"><span id="agplaytxt">❚❚</span></button>
+      <input id="agscrub" type="range" min="0" max="1000" value="0" aria-label="Timeline" style="flex:1;accent-color:#1c1a17;cursor:pointer;">
+    </div>
+    <button id="agrestart" style="font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:12px;font-weight:600;padding:8px 14px;border:1.5px solid #1c1a17;border-radius:4px;background:#fff;color:#1c1a17;cursor:pointer;">↺ restart</button>
+  </div>
+  <div style="margin-top:16px;padding:16px 20px;background:rgba(255,255,255,.7);border:1px solid rgba(28,26,23,.15);border-radius:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;font-size:13px;">
+    <div>
+      <div style="font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase;">1 · Reading the dots (omic layers)</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><i style="width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25);background:#e0a92e;"></i><span><b>Big &amp; filled</b> = supported at PROTEIN level</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><i style="width:14px;height:14px;border-radius:50%;border:2px dashed #b8493f;display:inline-flex;align-items:center;justify-content:center;"></i><span><b>Small ring + core</b> = TRANSCRIPT ONLY <small style="opacity:.75;">(protein lags)</small></span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="display:inline-flex;gap:3px;"><i style="width:8px;height:8px;border-radius:50%;background:gray;"></i><i style="width:8px;height:8px;border-radius:50%;background:gray;"></i><i style="width:8px;height:8px;border-radius:50%;background:gray;"></i></span><span><b>Quantity of dots</b> = flux / transcriptome enrichment</span></div>
+    </div>
+    <div>
+      <div style="font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase;">2 · Color key (selected cargo)</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><i style="width:14px;height:14px;border-radius:50%;display:inline-block;background:#b8493f;"></i><span>Standard mRNA</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><i style="width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25);background:#e0a92e;"></i><span>SFP / secretory protein</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><i style="width:14px;height:14px;border-radius:50%;display:inline-block;background:#a83285;"></i><span>Other-tissue-annotated transcript <small style="opacity:.75;">(heart, brain, oocyte…)</small></span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><i style="width:14px;height:14px;border-radius:50%;display:inline-block;background:#2f8a6a;"></i><span>Genome defence: piRNA <small style="opacity:.75;">(methylation marks in orange)</small></span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><i style="width:14px;height:14px;border-radius:50%;display:inline-block;background:#b8862a;"></i><span>Steroid / pigment <small style="opacity:.75;">(provisional)</small></span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><i style="width:14px;height:14px;border-radius:50%;display:inline-block;background:#456b9c;"></i><span>Stress, repair &amp; immunity</span></div>
+    </div>
+    <div>
+      <div style="font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase;">3 · Omic-signature card</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="display:inline-flex;gap:3px;"><i style="width:14px;height:11px;border-radius:2px;background:#c97b3c;"></i><i style="width:14px;height:11px;border-radius:2px;background:#efe7d6;border:1px solid rgba(0,0,0,.12);"></i></span><span><b>Warm = enriched</b>, pale = depleted (per GSEA)</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><i style="width:14px;height:11px;border-radius:2px;border:1.8px solid #1c1a17;"></i><span><b>Black outline</b> = GSEA-enriched; <b>dashed + ?</b> = provisional</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:11px;">mR·V mR·M Pr·V Pr·M</span><span><small style="opacity:.75;">mRNA / protein × virgin / mated</small></span></div>
+    </div>
+  </div>
+  <footer id="agfoot" style="margin-top:24px;font-size:12.5px;opacity:.75;line-height:1.6;max-width:1060px;border-top:1px solid rgba(28,26,23,.15);padding-top:16px;"></footer>
+</div>
+
+<script>
+  const root = document.getElementById('agroot');
+  const $ = (id) => root.querySelector('#' + id);
+  const cv = $('agcanvas'); 
+  const ctx = cv.getContext('2d');
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  const W = 1240, H = 820;
+  const C = {
+    ink:'#1c1a17', membrane:'#6b4f8a', er:'#2f7d8f', golgi:'#c97b3c', sfp:'#c98415', sfp2:'#f0c95a',
+    exosome:'#3f8e7a', lyso:'#a23a3a', recycle:'#7a8a3f', mrna:'#b8493f', nuc:'#4a4690', junction:'#8a5a2a',
+    ribo:'#5b6cb0', paper:'#f7f2e8', good:'#5a7d3a', bad:'#a23a3a', aberrant:'#a83285', stress:'#456b9c',
+    te:'#2f8a6a', epi:'#c06a1e', rnap:'#7d4f9e', ster:'#b8862a', cilia:'#4f6f8f'
+  };
+
+  let S = { mated: true, playing: true, t: 0, view: 'compare' };
+
+  // Each step carries its own data, so adding/removing steps can no longer misalign rows.
+  // ly / lo = drawn intensity, young / old: [mRNA·virgin, mRNA·mated, protein·virgin, protein·mated]
+  // ey / eo = GSEA enrichment truth table (same column order), from the module heatmap / pipeline output.
+  // prov    = cells that are PROVISIONAL (drawn with a dashed outline and "?").
+  const F = [false,false,false,false];
+  const Q = [.10,.10,.10,.10];
+  const STEPS = [
+{id:'repair', key:'1 · Genetic Repair & Telomeres', organelle:'nuc',
+    func:'FUNCTION: DNA repair enzymes fix double-strand breaks and maintain telomeres, preserving the genome.',
+    bio:'Old transcriptomes in both groups are enriched for double-strand-break repair (Ku80, DNAlig4) and telomere maintenance (tefu, ver). Repair transcripts are drawn streaming back to the nucleus.',
+    age:'OLD ENRICHED (mRNA only, virgin and mated): a clear transcriptional repair response. No matching enrichment was detected in the proteome, but repair enzymes are low-abundance and mostly below mass-spectrometry detection (~1,300 proteins seen), so absence at the protein level is not evidence that repair fails.',
+    ly:Q, lo:[.90,.90,.20,.20], ey:F, eo:[true,true,false,false]},
+{id:'te', key:'2 · Transposon Silencing (piRNA)', organelle:'nuc',
+    func:'FUNCTION: the piRNA pathway silences transposable elements (‘jumping genes’) that would otherwise copy themselves through the genome.',
+    bio:'Old virgins’ transcripts are enriched for piRNA processing. Biogenesis genes AGO3, BoYb, vas and spn-E are individually up; piwi and aub drive the enrichment without being significant alone. AGO3 and BoYb rise in both groups, but the pathway is enriched only in virgins.',
+    age:'OLD ENRICHED, VIRGINS ONLY (mRNA only): most likely a defensive response to transposon activity in ageing tissue. Transposon transcripts themselves were not tested here, so derepression is inferred rather than shown. Toggle VIRGIN to see it.',
+    ly:Q, lo:[.85,.30,.10,.10], ey:F, eo:[true,false,false,false]},
+{id:'epi', key:'3 · Epigenetic Modification', organelle:'nuc',
+    func:'FUNCTION: methyltransferases add chemical marks to DNA, RNA and proteins that tune which genes are read and how their products behave.',
+    bio:'Macromolecule methylation is enriched in old virgins’ transcripts: Mettl4 (a DEG in both groups), with Art7, mt2 and Nsun5 in the leading edge. Methyl marks are drawn on the old chromatin.',
+    age:'OLD ENRICHED, VIRGINS ONLY (mRNA only). Alongside piRNA defence, this points to shifting epigenetic control in old unmated males; which marks actually change was not measured.',
+    ly:Q, lo:[.80,.30,.10,.10], ey:F, eo:[true,false,false,false]},
+{id:'rnap', key:'4 · RNA Processing', organelle:'nuc',
+    func:'FUNCTION: RNA processing cuts, splices, modifies and exports transcripts, including the ribosomal RNA made in the nucleolus.',
+    bio:'rRNA and mRNA processing, RNA localisation and chromosome puffing are enriched in old males’ transcripts in both groups (e.g. Arc1 in the leading edge).',
+    age:'OLD ENRICHED (mRNA only, virgin and mated): fits the overall surplus of genes rising with age (2.5–5.5× more up than down), and feeds into the ribosome-gene signal in the next step.',
+    ly:Q, lo:[.85,.85,.20,.20], ey:F, eo:[true,true,false,false]},
+{id:'transl', key:'5 · Translation: the Inversion', organelle:'ribo',
+    func:'FUNCTION: translation reads mRNA on ribosomes to build proteins — turning the cell’s instructions into working molecules.',
+    bio:'Translation machinery (ribosomal proteins and tRNA charging: RpL10, RpL13A, SerRS) is enriched in the young PROTEOME. In old glands, ribosome genes (RpS16, RpS28b) are enriched in the TRANSCRIPTOME instead. Same module, opposite layers, in both groups.',
+    age:'TWO READINGS, NOT YET DISTINGUISHED: old cells may over-transcribe ribosome genes to compensate for declining translation, or young glands may start with a protein stock that is used up and later re-transcribed. Baseline: RpLP2, CCT1 and eEF5 carry less protein than their mRNA predicts in every group.',
+    ly:[.30,.30,.92,.92], lo:[.85,.85,.20,.20], ey:[false,false,true,true], eo:[true,true,false,false]},
+{id:'ergolgi', key:'6 · ER–Golgi & Secretory Entry', organelle:'er',
+    func:'FUNCTION: the ER and Golgi fold, modify and package newly made secretory proteins, then ship them onward — the cell’s production-and-dispatch line.',
+    bio:'The secretory front end (vesicle transport, ER targeting, N-glycosylation) is young-enriched at the mRNA level in both groups. Leading-edge genes include βCOP, Bet1, p24-1 and Dpm1.',
+    age:'YOUNG ENRICHED (mRNA only): the biosynthetic front end is transcribed most in young glands, matching peak SFP production.',
+    ly:[.85,.85,.20,.20], lo:[.15,.15,.10,.10], ey:[true,true,false,false], eo:F},
+{id:'upr', key:'7 · Proteostasis: ER Quality Control', organelle:'er',
+    func:'FUNCTION: the unfolded-protein response (UPR) and ER-associated degradation (ERAD) check that secretory proteins fold correctly and destroy failures.',
+    bio:'UPR and ERAD (BiP/Hsc70-3, Atf6, Der-1, Edem1) are young-enriched at the mRNA level in both groups, matching the folding load of high secretory output.',
+    age:'YOUNG ENRICHED (mRNA only): the ER arm of quality control is lost with age. The cytosolic arm moves the other way: heat-shock chaperones (Hsp70Aa, Hsp23, Hsp68) rise in old transcripts (see Stress, Immunity & Tissue Repair).',
+    ly:[.80,.80,.20,.20], lo:[.15,.15,.10,.10], ey:[true,true,false,false], eo:F},
+{id:'mito', key:'8 · Mitochondria & ATP', organelle:'mito',
+    func:'FUNCTION: mitochondria burn fuel to make ATP — the energy currency that powers every other step of the pathway.',
+    bio:'Oxidative phosphorylation and ATP synthesis (COX4, mt:CoI) are enriched in young transcriptomes in both groups, and in the young proteome of mated males (COX4, ND-20).',
+    age:'YOUNG ENRICHED: mRNA in both groups, protein in MATED males only — a co-ordinated energy programme in young mated glands. Old glands show no energy enrichment in either layer.',
+    ly:[.85,.90,.20,.85], lo:[.15,.15,.10,.10], ey:[true,true,false,true], eo:F},
+{id:'ster', key:'9 · Ecdysteroid & Pigment (provisional)', organelle:'ster',
+    func:'FUNCTION: ecdysteroids are insect steroid hormones built by P450 enzymes such as shadow (sad); melanin pathways make cuticle pigment.',
+    bio:'Ecdysteroid biosynthesis and melanin metabolism terms sit in the ‘Lipid, hormone, steroid & pigment’ module (leading edge: sad, a mitochondrial P450; Ptth, normally a brain neuropeptide). The module was missing from earlier heatmaps because of a label bug.',
+    age:'PROVISIONAL: sad is listed among old-enriched DEGs, so this is drawn as OLD, mRNA only. Which mating groups carry it must be confirmed against the corrected module heatmap. Whether the gland makes ecdysteroids, or this is other-tissue expression like Ptth, is open.',
+    ly:Q, lo:[.75,.75,.15,.15], ey:F, eo:[true,true,false,false], prov:{old:[true,true,false,false]}},
+{id:'cyto', key:'10 · Cytoskeleton & Remodelling', organelle:'cyto',
+    func:'FUNCTION: actin and microtubules form the cell’s scaffold and transport rails — holding its shape and carrying vesicles between compartments.',
+    bio:'Actin and microtubule organisation terms dominate old transcriptomes (Arpc3B, Cortactin, Myo31DF), consistent with ongoing remodelling of cell shape.',
+    age:'OLD ENRICHED: mRNA in both groups; a few actin and structural terms also reach protein, in virgins only.',
+    ly:[.15,.15,.10,.10], lo:[.90,.90,.52,.20], ey:F, eo:[true,true,true,false]},
+{id:'sfp', key:'11 · SFP Storage & Mating', organelle:'gran',
+    func:'FUNCTION: mature seminal-fluid proteins (SFPs) are concentrated into storage granules and the lumen, ready to be released on mating.',
+    bio:'Young glands transcribe the SFP module in both groups. In old VIRGINS, SFP mRNA falls (≈×0.7) while SFP protein piles up (≈×1.7): the full tank. In MATED males, SFP protein tracks its mRNA (r = 0.43).',
+    age:'MODULATED BY MATING: 40 proteins aged differently with mating; 31 rose only in virgins, and 20 of those were SFPs (odds ratio 7.5). At one week the virgin and mated proteomes did not differ. mRNA–protein agreement with age: mated r = 0.33, virgin r ≈ 0.',
+    ly:[.80,.80,.45,.45], lo:[.25,.25,.95,.42], ey:[true,true,false,false], eo:[false,false,true,false]},
+{id:'cilia', key:'12 · Cilium & Flagellum', organelle:'cilia',
+    func:'FUNCTION: cilium and flagellum genes build microtubule axonemes — the same machinery that builds sperm tails.',
+    bio:'Cilium and flagellum assembly terms (Fam92, nompB, BBS5; Cep135, Dnaaf3, SAK in the leading edge) are enriched in young MATED males’ transcripts only.',
+    age:'YOUNG ENRICHED, MATED ONLY (mRNA only). Read cautiously: gland cells are not known to be ciliated, and the testis-specific gene kl-2 is present at low levels, so some testis contamination is possible. A real gland role in sperm interaction is the alternative.',
+    ly:[.10,.75,.10,.10], lo:Q, ey:[false,true,false,false], eo:F},
+{id:'exo', key:'13 · Exocytosis & Exosome Secretion', organelle:'gran',
+    func:'FUNCTION: exocytosis fuses storage granules with the apical membrane to release cargo; secondary cells also release exosomes from multivesicular bodies.',
+    bio:'Regulated exocytosis and SNARE-mediated fusion (nSyb, Snap25, Syt7) and exosome secretion (Syx1A, a secondary-cell hallmark) are old-enriched: broadly in mated males, as exocytic-process terms in virgins.',
+    age:'OLD ENRICHED (mRNA only): a shift from building cargo toward releasing and handling it. No matching protein enrichment was detected.',
+    ly:Q, lo:[.80,.95,.20,.20], ey:F, eo:[true,true,false,false]},
+{id:'degr', key:'14 · Degradation & Clearance', organelle:'lyso',
+    func:'FUNCTION: endosomes, lysosomes and crinophagy break down surplus or damaged cargo and recycle the parts — the cell’s waste-disposal system.',
+    bio:'Endosomal–lysosomal degradation, MVB sorting (shrb, Stam) and crinophagy — surplus granules sent to lysosomes (Vps4, Vamp7) — are enriched in old transcriptomes in both groups.',
+    age:'OLD ENRICHED (mRNA only): disposal of secretory material is transcribed at scale. No matching protein enrichment was detected; low-abundance trafficking proteins may sit below detection.',
+    ly:Q, lo:[.90,.90,.20,.20], ey:F, eo:[true,true,false,false]},
+{id:'stress', key:'15 · Stress, Immunity & Tissue Repair', organelle:'stress',
+    func:'FUNCTION: stress and immune responses defend tissue — killing microbes, refolding damaged proteins, neutralising reactive oxygen and repairing wounds.',
+    bio:'Old cells switch on antimicrobial peptides (DptA, AttA), heat-shock chaperones (Hsp70Aa, Hsp23), glutathione detox (GstE6, GstD2), wound and tissue repair (Mmp1, Idgf4) and stem-cell / somatic maintenance genes (fax, Socs36E, ote).',
+    age:'OLD ENRICHED (mRNA only): a broad damage response. More of these terms are enriched in MATED males, plausibly from mating wear and a richer microbial environment — but the mated dataset is also denser, so part of the difference may be detection power.',
+    ly:Q, lo:[.40,.97,.20,.20], ey:F, eo:[true,true,false,false]},
+{id:'junc', key:'16 · Septate Junctions & Barrier', organelle:'junction',
+    func:'FUNCTION: septate junctions seal neighbouring cells together, forming the barrier that keeps secretions in the lumen and stops leakage between cells.',
+    bio:'Cell and septate junction assembly is old-enriched at the mRNA level (Ssk, Tsp2A, Lac, Nrx-IV) and at the protein level (Nrg, cora, kune, Gαo), in both groups.',
+    age:'OLD ENRICHED IN ALL FOUR COLUMNS: the only module convergent across both layers and both mating groups — consistent with old glands working to maintain the epithelial seal between cells.',
+    ly:[.15,.15,.12,.12], lo:[.90,.90,.85,.92], ey:F, eo:[true,true,true,true]},
+{id:'other', key:'17 · Other-Tissue Transcripts', organelle:'nuc',
+    func:'FUNCTION: transcription decides which genes are read; a gland normally keeps genes for other tissues quiet.',
+    bio:'Old transcripts are enriched for GO terms named after other tissues: heart, brain, muscle, hindgut, eye and oocyte (loco, htl, Myo31DF, grk). Many leading-edge genes are general junction genes (cora, kune, Nrx-IV, Nrg), and neural terms partly reflect secretory genes such as nSyb.',
+    age:'OLD ENRICHED (mRNA only, both groups). Three readings, not exclusive: annotation shadow (genes named after their first-studied tissue), shared housekeeping genes, or loosening control over which genes are switched on. Contamination is unlikely (old-only, no protein signal) but not excluded.',
+    ly:[.50,.50,.15,.15], lo:[.90,.90,.20,.20], ey:F, eo:[true,true,false,false]},
+{id:'summary', key:'SUMMARY · The Take-Home', organelle:'summary', summary:true, bio:'', age:''}
+  ];
+  (function(){ let t = 0; for (const s of STEPS) { s.t0 = t; t += s.summary ? 9 : 5; s.t1 = t; } })();
+  const DUR = STEPS[STEPS.length - 1].t1;
+  const SID = (si) => STEPS[si].id;
+
+  const layers = (si, age) => (age === 'young' ? STEPS[si].ly : STEPS[si].lo) || [0,0,0,0];
+  const isEnriched = (si, age) => (age === 'young' ? STEPS[si].ey : STEPS[si].eo) || F;
+  const isProv = (si, age) => (STEPS[si].prov && STEPS[si].prov[age]) || F;
+
+  function getStepData(si, age, mated) {
+    const L4 = layers(si, age), id = SID(si);
+    let flux = mated ? L4[1] : L4[0];
+    const ps = mated ? L4[3] : L4[2];
+    let type = 'normal';
+    if (id === 'other' && age === 'old') type = 'aberrant';
+    if ((id === 'repair' || id === 'stress') && age === 'old') type = 'stress';
+    // immunity terms are more numerous in mated old males
+    if (id === 'stress' && age === 'old') flux = mated ? 1.0 : 0.4;
+    return { flux, ps, type, protein: ps > 0.5 ? 'follows' : 'lags' };
+  }
+  const getSFPStore = (age) => (age === 'old' ? (S.mated ? 0.4 : 0.95) : 0.5);
+
+  // ── layout (world coordinates)
+  const PAD = 22, GAP = 40, TOP = 182;
+  const CELLW = (W - PAD * 2 - GAP) / 2, CELLH = 560;
+  const ORIG = { young: PAD, old: PAD + CELLW + GAP };
+  const L = {
+    nuc:{x:118,y:150,r:50}, er:{x:88,y:244,w:118,h:92}, ribo:{x:150,y:212}, gol:{cx:250,cy:300},
+    mito:{x:118,y:392,rx:33,ry:19}, gran:{x:340,y:432}, mvb:{x:438,y:232,r:35}, lyso:{x:506,y:344,r:29},
+    rec:{x:470,y:436,r:25}, cyto:{x:300,y:392}, stress:{x:320,y:160}, apexY:CELLH-38,
+    ster:{x:218,y:468,r:20}, cilia:{x:96}, nucleolus:{dx:16,dy:-12,r:11}
+  };
+
+  // ── camera
+  const SCX = W / 2, SCY = 462;
+  let cam = { x: SCX, y: SCY, z: 1 };
+  const ZOOM = { nuc:1.55, ribo:1.7, er:1.5, mito:1.6, cyto:1.32, gran:1.5, lyso:1.6, stress:1.42, junction:1.12, ster:1.6, cilia:1.45 };
+  
+  function focusLocal(o) {
+    switch (o) {
+      case 'nuc': return { x:L.nuc.x, y:L.nuc.y };
+      case 'ribo': return { x:L.ribo.x, y:L.ribo.y };
+      case 'er': return { x:L.er.x+L.er.w/2, y:L.er.y+L.er.h/2 };
+      case 'mito': return { x:L.mito.x, y:L.mito.y };
+      case 'cyto': return { x:L.gol.cx+15, y:L.gol.cy+12 };
+      case 'gran': return { x:L.gran.x, y:L.gran.y+4 };
+      case 'lyso': return { x:(L.lyso.x+L.mvb.x)/2, y:(L.lyso.y+L.mvb.y)/2 };
+      case 'stress': return { x:L.stress.x, y:L.stress.y };
+      case 'junction': return { x:CELLW/2, y:TOP_apexMid() - TOP };
+      case 'ster': return { x:L.ster.x, y:L.ster.y };
+      case 'cilia': return { x:L.cilia.x+20, y:L.apexY-14 };
+      default: return { x:CELLW/2, y:CELLH/2 };
+    }
+  }
+  function TOP_apexMid() { return TOP + (94 + L.apexY) / 2; }
+  
+  function cameraTarget(si) {
+    const st = STEPS[si];
+    if (st.summary) return { x:SCX, y:SCY, z:1 };
+    
+    const p = focusLocal(st.organelle);
+    const idle = { x: Math.sin(S.t * 0.7) * 4, y: Math.cos(S.t * 0.55) * 3 };
+    
+    let targetX, targetZ;
+    if (S.view === 'full') {
+      // zoom OUT to frame both entire cells within the clipped viewport band (158..620)
+      const bandTop = 158, bandBot = H - 200, bandH = bandBot - bandTop, bandMid = (bandTop + bandBot) / 2;
+      targetX = (ORIG.young + ORIG.old) / 2 + CELLW / 2;
+      const z = Math.min((W - 30) / (2 * CELLW + GAP), (bandH - 16) / CELLH);
+      // world-y that should map to band centre: middle of the cell (TOP + CELLH/2)
+      return { x: targetX, y: (TOP + CELLH / 2) - (bandMid - SCY) / z, z: z };
+    } else if (S.view === 'young') {
+      targetX = ORIG.young + p.x;
+      targetZ = (ZOOM[st.organelle] || 1.4) * 1.3; // Zoom in more for single cell
+    } else if (S.view === 'old') {
+      targetX = ORIG.old + p.x;
+      targetZ = (ZOOM[st.organelle] || 1.4) * 1.3;
+    } else {
+      targetX = (ORIG.young + ORIG.old) / 2 + p.x;
+      targetZ = ZOOM[st.organelle] || 1.4;
+    }
+    
+    return { x: targetX + idle.x, y: TOP + p.y + idle.y, z: targetZ };
+  }
+
+  // ── helpers
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function blob(cx,cy,rx,ry,wob,seed){ctx.beginPath();const n=18;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;const k=1+Math.sin(a*3+seed)*wob+Math.cos(a*2+seed*1.7)*wob*.6;const x=cx+Math.cos(a)*rx*k,y=cy+Math.sin(a)*ry*k;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();}
+  function lab(x,y,t,s=11,c=C.ink,al='left',w='400'){ctx.font=`${w} ${s}px "SFMono-Regular",Consolas,monospace`;ctx.fillStyle=c;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(t,x,y);}
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+  function clamp01(v){return Math.max(0,Math.min(1,v));}
+  function curStep(){for(let i=0;i<STEPS.length;i++)if(S.t>=STEPS[i].t0&&S.t<STEPS[i].t1)return i;return STEPS.length-1;}
+  function localP(i){return clamp01((S.t-STEPS[i].t0)/(STEPS[i].t1-STEPS[i].t0));}
+  function heat(v){v=clamp01(v);const c0=[239,231,214],c1=[193,112,52];return `rgb(${Math.round(c0[0]+(c1[0]-c0[0])*v)},${Math.round(c0[1]+(c1[1]-c0[1])*v)},${Math.round(c0[2]+(c1[2]-c0[2])*v)})`;}
+  function wrap(t,x,y,maxw,lh){const words=t.split(' ');let line='',yy=y;ctx.textAlign='left';ctx.textBaseline='middle';for(const wd of words){const test=line+wd+' ';if(ctx.measureText(test).width>maxw){ctx.fillText(line,x,yy);line=wd+' ';yy+=lh;}else line=test;}ctx.fillText(line,x,yy);return yy;}
+
+  let TP = 0, enterAt = 0, lastSi = -1;
+
+  // ── active highlight + entry flash
+  function drawActiveHighlight(ox, Y, organelle, tp) {
+    ctx.save();
+    const pulse = 0.30 + 0.13 * Math.sin(S.t * 3.2);
+    ctx.strokeStyle = `rgba(224,169,46,${pulse})`; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (organelle==='nuc'){ctx.beginPath();ctx.arc(ox+L.nuc.x,Y+L.nuc.y,L.nuc.r+6,0,7);ctx.stroke();}
+    else if (organelle==='er'){rr(ox+L.er.x-6,Y+L.er.y-6,L.er.w+12,L.er.h+12,10);ctx.stroke();}
+    else if (organelle==='ribo'){ctx.beginPath();ctx.arc(ox+L.ribo.x,Y+L.ribo.y,32,0,7);ctx.stroke();}
+    else if (organelle==='mito'){ctx.beginPath();ctx.arc(ox+L.mito.x,Y+L.mito.y,L.mito.rx+12,0,7);ctx.stroke();}
+    else if (organelle==='cyto'){rr(ox+L.gol.cx-30,Y+L.gol.cy-30,150,150,16);ctx.stroke();}
+    else if (organelle==='gran'){ctx.beginPath();ctx.arc(ox+L.gran.x,Y+L.gran.y,52,0,7);ctx.stroke();}
+    else if (organelle==='lyso'){ctx.beginPath();ctx.arc(ox+L.lyso.x,Y+L.lyso.y,L.lyso.r+12,0,7);ctx.stroke();ctx.beginPath();ctx.arc(ox+L.mvb.x,Y+L.mvb.y,L.mvb.r+10,0,7);ctx.stroke();}
+    else if (organelle==='stress'){ctx.beginPath();ctx.arc(ox+L.stress.x,Y+L.stress.y,46,0,7);ctx.stroke();}
+    else if (organelle==='ster'){ctx.beginPath();ctx.arc(ox+L.ster.x,Y+L.ster.y,L.ster.r+14,0,7);ctx.stroke();}
+    else if (organelle==='cilia'){rr(ox+L.cilia.x-34,Y+L.apexY-40,108,80,14);ctx.stroke();}
+    if (tp < 1) {
+      const p = focusLocal(organelle);
+      ctx.globalAlpha = (1 - tp) * 0.8; ctx.strokeStyle = C.sfp; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(ox + p.x, Y + p.y, 26 + (1 - tp) * 70, 0, 7); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  // ── cargo
+  function cargoDot(ox,Y,x,y,col,protein,ps,glyc,type){
+    ctx.save();let useCol=col;if(type==='aberrant')useCol=C.aberrant;if(type==='stress')useCol=C.stress;
+    if(protein==='lags'||(protein==='na'&&ps<.55)){
+      // transcript-only → small & PALE (mRNA present, protein lags)
+      const r=2.6+ps*2;
+      ctx.globalAlpha=0.42;ctx.strokeStyle=useCol;ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.arc(ox+x,Y+y,r,0,7);ctx.stroke();
+      ctx.globalAlpha=0.85;ctx.fillStyle=useCol;ctx.beginPath();ctx.arc(ox+x,Y+y,1.2,0,7);ctx.fill();
+      ctx.globalAlpha=1;
+    } else {
+      // mRNA and protein → big, WARM, filled
+      const r=4.5+ps*5;ctx.fillStyle=useCol;ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(ox+x,Y+y,r,0,7);ctx.fill();ctx.stroke();
+      if(glyc){ctx.strokeStyle=C.golgi;ctx.lineWidth=1.3;for(let k=0;k<3;k++){const a=k/3*7+S.t;ctx.beginPath();ctx.moveTo(ox+x+Math.cos(a)*(r-1),Y+y+Math.sin(a)*(r-1));ctx.lineTo(ox+x+Math.cos(a)*(r+3),Y+y+Math.sin(a)*(r+3));ctx.stroke();}}
+    }
+    ctx.restore();
+  }
+  function dotStream(ox,Y,x1,y1,x2,y2,col,inf,glyc){
+    const N=Math.max(1,Math.round(2+inf.flux*9));const lp=localP(curStep());
+    for(let k=0;k<N;k++){const ph=clamp01((lp*1.1)-k/(N+2));if(ph<=0||ph>=1)continue;
+      const jx=Math.sin(k*1.7+S.t)*4,jy=Math.cos(k*2.1+S.t)*4;let tType=inf.type;
+      if(tType==='aberrant'&&k%2===0)tType='normal';
+      cargoDot(ox,Y,lerp(x1,x2,ease(ph))+jx,lerp(y1,y2,ease(ph))+jy,col,inf.protein,inf.ps,glyc,tType);}
+  }
+  function dotCluster(ox,Y,cx,cy,spread,col,inf,glyc){
+    const N=Math.max(1,Math.round(2+inf.flux*10));
+    for(let k=0;k<N;k++){const a=k*2.39+S.t*.2,rad=(k/N)*spread;let tType=inf.type;
+      if(tType==='aberrant'&&k%2===0)tType='normal';
+      cargoDot(ox,Y,cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*.7,col,inf.protein,inf.ps,glyc,tType);}
+  }
+
+  function ring(ox,Y,cx,cy,rad,col,inf){
+    const N=Math.max(2,Math.round(3+inf.flux*12));
+    for(let k=0;k<N;k++){const an=k/N*Math.PI*2+S.t*.25;cargoDot(ox,Y,cx+Math.cos(an)*rad,cy+Math.sin(an)*rad*.92,col,inf.protein,inf.ps,false,'normal');}
+  }
+  function drawActiveCargo(ox,Y,age,si,lp,inf,store){
+    const young=age==='young', id=SID(si);
+    if(id==='other'){dotStream(ox,Y,L.nuc.x+L.nuc.r*.3,L.nuc.y,L.er.x+6,L.er.y+L.er.h*.5,C.mrna,inf,false);
+      if(!young){const N=6;for(let i=0;i<N;i++){const phase=(S.t*0.4+i/N)%1;const dist=phase*65;const angle=i*((Math.PI*2)/N)+S.t*0.2;const ax=L.nuc.x+Math.cos(angle)*dist,ay=L.nuc.y+Math.sin(angle)*dist;ctx.globalAlpha=1-phase;cargoDot(ox,Y,ax,ay,C.aberrant,inf.protein,inf.ps,false,'aberrant');ctx.globalAlpha=1;}}}
+    else if(id==='repair'){dotStream(ox,Y,L.ribo.x,L.ribo.y-40,L.nuc.x+20,L.nuc.y,C.stress,inf,false);if(!young)dotCluster(ox,Y,L.nuc.x,L.nuc.y,35,C.stress,inf,false);}
+    else if(id==='te'){ring(ox,Y,L.nuc.x,L.nuc.y,L.nuc.r+12,C.te,inf);dotStream(ox,Y,L.ribo.x,L.ribo.y-30,L.nuc.x+L.nuc.r,L.nuc.y-10,C.te,inf,false);}
+    else if(id==='epi'){dotCluster(ox,Y,L.nuc.x,L.nuc.y,30,C.epi,inf,false);}
+    else if(id==='rnap'){const nx=L.nuc.x+L.nucleolus.dx,ny=L.nuc.y+L.nucleolus.dy;dotCluster(ox,Y,nx,ny,14,C.rnap,inf,false);dotStream(ox,Y,nx+8,ny,L.ribo.x-6,L.ribo.y,C.rnap,inf,false);}
+    else if(id==='transl')dotCluster(ox,Y,L.ribo.x,L.ribo.y,26,young?C.ribo:C.mrna,inf,false);
+    else if(id==='ergolgi'){dotStream(ox,Y,L.er.x+L.er.w*.6,L.er.y+L.er.h*.5,L.gol.cx-26,L.gol.cy-30,C.sfp,inf,false);dotStream(ox,Y,L.gol.cx-24,L.gol.cy-30,L.gol.cx+26,L.gol.cy+40,C.sfp2,inf,true);}
+    else if(id==='upr')dotCluster(ox,Y,L.er.x+L.er.w*.5,L.er.y+L.er.h*.5,30,C.er,inf,false);
+    else if(id==='mito')dotCluster(ox,Y,L.mito.x,L.mito.y,22,C.golgi,inf,false);
+    else if(id==='ster'){dotCluster(ox,Y,L.ster.x,L.ster.y,18,C.ster,inf,false);dotStream(ox,Y,L.mito.x+20,L.mito.y+8,L.ster.x-12,L.ster.y-6,C.ster,inf,false);}
+    else if(id==='cyto'){dotStream(ox,Y,L.gol.cx+20,L.gol.cy+40,L.gran.x-10,L.gran.y-6,C.sfp2,inf,true);dotStream(ox,Y,L.gran.x+10,L.gran.y,L.mvb.x-10,L.mvb.y+10,C.exosome,inf,false);dotStream(ox,Y,L.rec.x,L.rec.y-6,L.gol.cx+10,L.gol.cy+20,C.recycle,inf,false);}
+    else if(id==='sfp'){if(!S.mated&&!young)dotCluster(ox,Y,L.gran.x,L.gran.y,25,C.sfp2,inf,true);if(young)dotStream(ox,Y,L.gol.cx+26,L.gol.cy+40,L.gran.x,L.gran.y,C.sfp2,inf,true);}
+    else if(id==='cilia')dotStream(ox,Y,L.gol.cx-20,L.gol.cy+30,L.cilia.x+20,L.apexY-10,C.cilia,inf,false);
+    else if(id==='exo'){dotStream(ox,Y,L.gran.x,L.gran.y,L.gran.x-4,L.apexY-12,C.sfp2,inf,true);dotStream(ox,Y,L.mvb.x,L.mvb.y+L.mvb.r,L.mvb.x-30,L.apexY-12,C.exosome,inf,false);}
+    else if(id==='degr'){dotStream(ox,Y,L.mvb.x+8,L.mvb.y+10,L.lyso.x-6,L.lyso.y,C.lyso,inf,false);dotStream(ox,Y,L.gran.x+22,L.gran.y-6,L.lyso.x-6,L.lyso.y+L.lyso.r-4,C.lyso,inf,true);dotStream(ox,Y,L.rec.x+4,L.apexY-12,L.rec.x,L.rec.y,C.recycle,inf,false);}
+    else if(id==='stress')dotCluster(ox,Y,L.stress.x,L.stress.y,40,C.stress,inf,false);
+  }
+
+  // ── organelles
+  function drawNucleus(ox,Y,age,active,si){
+    const old=age==='old';ctx.save();
+    blob(ox+L.nuc.x,Y+L.nuc.y,L.nuc.r,L.nuc.r*.92,.04,1.3);ctx.fillStyle='rgba(74,70,144,.15)';ctx.fill();ctx.lineWidth=2.6;ctx.strokeStyle=C.nuc;ctx.stroke();
+    ctx.strokeStyle=old?'rgba(74,70,144,.45)':'rgba(74,70,144,.8)';ctx.lineWidth=old?1.2:2.2;
+    const sid=SID(si);const isFidelity=(active&&sid==='other'),isRepair=(active&&sid==='repair');const wobble=(old&&isFidelity)?Math.sin(S.t*3)*4:0;
+    // OLD chromatin is ALWAYS wavy and broken (degraded genome), in every step
+    for(let i=0;i<4;i++){const yy=Y+L.nuc.y-24+i*15;ctx.beginPath();let isGap=false;
+      for(let xx=-32;xx<=32;xx+=4){const amp=old?(isFidelity?8+wobble:7):2.5;const freq=old?0.15:0.3;const speed=old?1.5:0.5;const yPos=yy+Math.sin(xx*freq+i+S.t*speed)*amp;
+        if(old){const g1=(xx>8&&xx<16),g2=(xx<-12&&xx>-20),g3=((i%2===0)&&xx>22&&xx<28);if(g1||g2||g3){isGap=true;}else{if(isGap){ctx.moveTo(ox+L.nuc.x+xx,yPos);isGap=false;}else{ctx.lineTo(ox+L.nuc.x+xx,yPos);}}}
+        else{if(xx===-32)ctx.moveTo(ox+L.nuc.x+xx,yPos);else ctx.lineTo(ox+L.nuc.x+xx,yPos);}}
+      ctx.stroke();}
+    if(old&&isRepair){ctx.fillStyle=C.stress;for(let i=0;i<4;i++){const yy=Y+L.nuc.y-24+i*15;ctx.beginPath();ctx.arc(ox+L.nuc.x+12,yy+Math.sin(12*0.15+i+S.t*0.5)*4,3,0,7);ctx.fill();ctx.beginPath();ctx.arc(ox+L.nuc.x-16,yy+Math.sin(-16*0.15+i+S.t*0.5)*4,3,0,7);ctx.fill();}}
+    // methyl marks on chromatin (virgin-only signal, drawn in old cells while the step is active)
+    if(old&&active&&sid==='epi'){const a=S.mated?0.3:1;ctx.globalAlpha=a;ctx.fillStyle=C.epi;ctx.font='700 7.5px "SFMono-Regular",Consolas,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+      for(let i=0;i<4;i++){for(const xx of[-22,-2,18]){const yy=Y+L.nuc.y-24+i*15+Math.sin(xx*0.15+i+S.t*1.5)*7;ctx.beginPath();ctx.arc(ox+L.nuc.x+xx,yy-5,3.2,0,7);ctx.fill();}}ctx.globalAlpha=1;}
+    // nuage: perinuclear piRNA granules
+    if(active&&sid==='te'){const a=(old&&!S.mated)?1:0.25;ctx.globalAlpha=a;ctx.fillStyle='rgba(47,138,106,.35)';ctx.strokeStyle=C.te;ctx.lineWidth=1.2;
+      for(let k=0;k<9;k++){const an=k/9*Math.PI*2+0.3;const x=ox+L.nuc.x+Math.cos(an)*(L.nuc.r+5),y=Y+L.nuc.y+Math.sin(an)*(L.nuc.r*.92+5);ctx.beginPath();ctx.arc(x,y,4.2,0,7);ctx.fill();ctx.stroke();}ctx.globalAlpha=1;
+      lab(ox+L.nuc.x,Y+L.nuc.y-L.nuc.r-14,'NUAGE (piRNA)',8.5,C.te,'center','700');}
+    // nucleolus
+    if(active&&sid==='rnap'){ctx.fillStyle=old?'rgba(125,79,158,.55)':'rgba(125,79,158,.25)';ctx.beginPath();ctx.arc(ox+L.nuc.x+L.nucleolus.dx,Y+L.nuc.y+L.nucleolus.dy,L.nucleolus.r,0,7);ctx.fill();
+      lab(ox+L.nuc.x,Y+L.nuc.y-L.nuc.r-14,'NUCLEOLUS (rRNA)',8.5,C.rnap,'center','700');}
+    ctx.restore();lab(ox+L.nuc.x,Y+L.nuc.y+L.nuc.r+11,'NUCLEUS',9.5,C.nuc,'center','700');
+  }
+  function drawRibosomes(ox,Y,age,active){const old=age==='old';ctx.save();ctx.globalAlpha=active?1:.5;const n=old?5:8;ctx.fillStyle=old?'rgba(91,108,176,.4)':C.ribo;for(let k=0;k<n;k++){const a=k/n*7,rad=14;ctx.beginPath();ctx.arc(ox+L.ribo.x+Math.cos(a)*rad,Y+L.ribo.y+Math.sin(a)*rad*.8,old?2:3.2,0,7);ctx.fill();}ctx.restore();if(active)lab(ox+L.ribo.x,Y+L.ribo.y-22,'RIBOSOMES',9,C.ribo,'center','700');}
+  function drawER(ox,Y,age){const old=age==='old';ctx.save();ctx.strokeStyle=`rgba(47,125,143,${old?0.4:0.95})`;ctx.lineWidth=2.6;for(let i=0;i<3;i++){const yy=Y+L.er.y+15+i*32;ctx.beginPath();ctx.moveTo(ox+L.er.x,yy);for(let xx=0;xx<=L.er.w;xx+=9)ctx.lineTo(ox+L.er.x+xx,yy+Math.sin(xx*.13+i*1.3)*6);ctx.stroke();ctx.fillStyle=`rgba(28,26,23,${old?0.18:0.5})`;for(let xx=0;xx<=L.er.w;xx+=13){ctx.beginPath();ctx.arc(ox+L.er.x+xx,yy+Math.sin(xx*.13+i*1.3)*6+3.5,1.4,0,7);ctx.fill();}}ctx.restore();lab(ox+L.er.x+L.er.w/2,Y+L.er.y-9,'ROUGH ER',9.5,C.er,'center','700');}
+  function drawGolgi(ox,Y,age){const old=age==='old';ctx.save();ctx.strokeStyle=`rgba(201,123,60,${old?0.42:0.92})`;ctx.lineWidth=6.5;ctx.lineCap='round';for(let i=0;i<4;i++){const w=56-i*7,yy=Y+L.gol.cy-38+i*22;ctx.beginPath();ctx.moveTo(ox+L.gol.cx-w/2,yy);ctx.quadraticCurveTo(ox+L.gol.cx,yy+8,ox+L.gol.cx+w/2,yy);ctx.stroke();}ctx.restore();lab(ox+L.gol.cx,Y+L.gol.cy-52,'GOLGI',9.5,C.golgi,'center','700');}
+  function drawMito(ox,Y,age){const old=age==='old';ctx.save();blob(ox+L.mito.x,Y+L.mito.y,L.mito.rx,L.mito.ry,.05,3.1);ctx.fillStyle=`rgba(120,70,40,${old?0.1:0.22})`;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=old?'rgba(150,90,50,.45)':'rgba(150,90,50,.9)';ctx.stroke();ctx.strokeStyle=old?'rgba(150,90,50,.35)':'rgba(150,90,50,.8)';ctx.lineWidth=1.3;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(ox+L.mito.x-22,Y+L.mito.y+i*7);for(let xx=-22;xx<=22;xx+=6)ctx.lineTo(ox+L.mito.x+xx,Y+L.mito.y+i*7+Math.sin(xx*.5)*2.5);ctx.stroke();}ctx.restore();lab(ox+L.mito.x,Y+L.mito.y+L.mito.ry+11,'MITO',9,'rgba(150,90,50,.9)','center','700');}
+  function drawGranules(ox,Y,age,store){ctx.save();ctx.fillStyle=`rgba(224,169,46,${(0.05+store*0.13).toFixed(2)})`;blob(ox+L.gran.x,Y+L.gran.y,44+store*46,26+store*18,.06,4.2);ctx.fill();const n=5+Math.round(store*18);ctx.fillStyle='rgba(224,169,46,.85)';ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1;for(let i=0;i<n;i++){const a=i*2.39,rad=6+(i/n)*(40+store*32);ctx.beginPath();ctx.arc(ox+L.gran.x+Math.cos(a)*rad*0.9,Y+L.gran.y+Math.sin(a)*rad*0.5,3.4,0,7);ctx.fill();ctx.stroke();}ctx.restore();lab(ox+L.gran.x,Y+L.gran.y-42,'GRANULES',9,'rgba(176,120,30,.95)','center','700');}
+  function drawMVB(ox,Y,age,active){ctx.save();ctx.beginPath();ctx.arc(ox+L.mvb.x,Y+L.mvb.y,L.mvb.r,0,7);ctx.fillStyle='rgba(63,142,122,.12)';ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=C.exosome;ctx.stroke();ctx.fillStyle='rgba(63,142,122,.6)';for(let i=0;i<6;i++){const a=i/6*7+S.t*.3;ctx.beginPath();ctx.arc(ox+L.mvb.x+Math.cos(a)*L.mvb.r*.5,Y+L.mvb.y+Math.sin(a)*L.mvb.r*.5,3,0,7);ctx.fill();}ctx.restore();lab(ox+L.mvb.x,Y+L.mvb.y-L.mvb.r-8,'MVB / ENDO',9.5,C.exosome,'center','700');}
+  function drawLyso(ox,Y,age){ctx.save();blob(ox+L.lyso.x,Y+L.lyso.y,L.lyso.r,L.lyso.r,.05,2.1);ctx.fillStyle='rgba(162,58,58,.13)';ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=C.lyso;ctx.stroke();ctx.restore();lab(ox+L.lyso.x,Y+L.lyso.y-L.lyso.r-8,'LYSOSOME',9.5,C.lyso,'center','700');}
+  function drawRec(ox,Y,age){ctx.save();ctx.beginPath();ctx.arc(ox+L.rec.x,Y+L.rec.y,L.rec.r,0,7);ctx.fillStyle='rgba(122,138,63,.12)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=C.recycle;ctx.stroke();ctx.restore();lab(ox+L.rec.x,Y+L.rec.y+L.rec.r+10,'RECYCLING ENDO',8.5,C.recycle,'center','700');}
+  function drawCyto(ox,Y,age,active){if(!active)return;const old=age==='old';ctx.save();
+    const rails=[{a:[L.gol.cx+24,L.gol.cy+34],b:[L.gran.x-12,L.gran.y-6],type:'actin'},{a:[L.gran.x+12,L.gran.y],b:[L.mvb.x-10,L.mvb.y+12],type:'mt'},{a:[L.rec.x-4,L.rec.y-2],b:[L.gol.cx+10,L.gol.cy+18],type:'actin'}];
+    const extra=old?[{a:[L.gran.x,L.gran.y+10],b:[L.lyso.x-12,L.lyso.y+8],type:'mt'},{a:[L.mvb.x,L.mvb.y+L.mvb.r],b:[L.rec.x,L.rec.y-L.rec.r],type:'actin'}]:[];
+    const all=rails.concat(extra);ctx.globalAlpha=old?1:0.55;
+    for(const r of all){const x1=ox+r.a[0],y1=Y+r.a[1],x2=ox+r.b[0],y2=Y+r.b[1];const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=-uy,py=ux;
+      if(r.type==='mt'){ctx.strokeStyle=old?'rgba(70,90,120,.75)':'rgba(70,90,120,.5)';ctx.lineWidth=old?2:1.4;for(const s of[-2.5,2.5]){ctx.beginPath();ctx.moveTo(x1+px*s,y1+py*s);ctx.lineTo(x2+px*s,y2+py*s);ctx.stroke();}}
+      else{ctx.fillStyle=old?'rgba(120,70,40,.8)':'rgba(120,70,40,.5)';const beads=Math.floor(len/7);for(let i=0;i<=beads;i++){const t=i/beads;const cx=x1+dx*t,cy=y1+dy*t;const off=Math.sin(t*len*0.18+S.t*2)*2.6;ctx.beginPath();ctx.arc(cx+px*off,cy+py*off,1.8,0,7);ctx.fill();}}}
+    ctx.globalAlpha=1;lab(ox+L.cyto.x+20,Y+L.cyto.y+6,'CYTOSKELETON',10,'rgba(80,60,40,.95)','center','700');lab(ox+L.cyto.x+20,Y+L.cyto.y+20,'actin + microtubule rails',8.5,'rgba(80,60,40,.8)','center');ctx.restore();}
+  function drawSter(ox,Y,age,active){const old=age==='old';ctx.save();ctx.globalAlpha=active?1:0.5;
+    ctx.strokeStyle='rgba(184,134,42,.7)';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(ox+L.ster.x-6+i*7,Y+L.ster.y-4+i*5,L.ster.r-i*5,8-i*1.5,0.3,0,7);ctx.stroke();}
+    ctx.fillStyle='rgba(240,210,120,.55)';ctx.beginPath();ctx.arc(ox+L.ster.x+16,Y+L.ster.y+10,6,0,7);ctx.fill();ctx.beginPath();ctx.arc(ox+L.ster.x-14,Y+L.ster.y+12,4.5,0,7);ctx.fill();
+    ctx.restore();if(active)lab(ox+L.ster.x,Y+L.ster.y+L.ster.r+12,'SMOOTH ER / STEROID',8.5,C.ster,'center','700');}
+  function drawCilia(ox,Y,age,active){if(!active)return;ctx.save();const ce=isEnriched(curStep(),age)[S.mated?1:0];ctx.globalAlpha=ce?1:0.18;ctx.strokeStyle=C.cilia;ctx.lineWidth=1.6;ctx.lineCap='round';
+    for(let k=0;k<6;k++){const x=ox+L.cilia.x+k*9,y0=Y+L.apexY;ctx.beginPath();ctx.moveTo(x,y0);for(let j=1;j<=8;j++){ctx.lineTo(x+Math.sin(j*0.7+S.t*3+k)*3,y0+j*3.4);}ctx.stroke();ctx.fillStyle=C.cilia;ctx.beginPath();ctx.arc(x,y0-2,1.8,0,7);ctx.fill();}
+    ctx.restore();if(ce)lab(ox+L.cilia.x+22,Y+L.apexY-24,'CILIUM / FLAGELLUM GENES',8.5,C.cilia,'center','700');}
+  function drawJunctions(ox,age,active){const old=age==='old';ctx.save();ctx.globalAlpha=active?1:(old?0.6:0.28);ctx.strokeStyle=C.junction;ctx.lineWidth=old?4.5:1.5;
+    for(const wx of[ox+8,ox+CELLW-8]){for(let yy=TOP+94;yy<TOP+L.apexY-26;yy+=15){ctx.beginPath();ctx.moveTo(wx-4,yy);ctx.lineTo(wx+4,yy);ctx.stroke();if(active&&old){
+      const inward=wx<ox+CELLW/2?1:-1;
+      // PROTEIN: large filled circle (junction enriched at protein level in old)
+      ctx.fillStyle=C.junction;ctx.beginPath();ctx.arc(wx+inward*9,yy,4.8,0,7);ctx.fill();
+      // mRNA: small hollow ring + red core (junction also enriched at transcript level in old) = BOTH layers
+      ctx.strokeStyle=C.mrna;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(wx+inward*20,yy+6,3.4,0,7);ctx.stroke();
+      ctx.fillStyle=C.mrna;ctx.beginPath();ctx.arc(wx+inward*20,yy+6,1.3,0,7);ctx.fill();
+      ctx.strokeStyle=C.junction;ctx.lineWidth=old?4.5:1.5;}}}
+    if(active)lab(ox+CELLW/2,TOP+76,'SEPTATE JUNCTIONS (Ssk, Tsp2A, Lac)',10,C.junction,'center','700');
+    if(active&&old)lab(ox+CELLW/2,TOP+90,'protein beads + mRNA transcripts (both layers)',8.5,C.mrna,'center','700');ctx.restore();}
+
+  function drawCell(ox, age) {
+    const si = curStep(), lp = localP(si);
+    const young = age === 'young';
+    const inf = getStepData(si, age, S.mated);
+    const store = getSFPStore(age);
+    const Y = TOP, org = STEPS[si].organelle;
+    if (org && org !== 'summary') drawActiveHighlight(ox, Y, org, TP);
+    ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = C.membrane; ctx.fillStyle = 'rgba(255,255,255,.32)';
+    rr(ox, TOP, CELLW, CELLH, 22); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(ox + 8, TOP + L.apexY); ctx.lineTo(ox + CELLW - 8, TOP + L.apexY); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(107,79,138,.06)'; ctx.fillRect(ox, TOP + L.apexY, CELLW, CELLH - L.apexY);
+    lab(ox + CELLW - 8, TOP + L.apexY + 15, 'LUMEN → female', 9.5, 'rgba(107,79,138,.8)', 'right');
+    const id = SID(si);
+    drawJunctions(ox, age, id === 'junc');
+    drawNucleus(ox, Y, age, ['repair','te','epi','rnap','other'].includes(id), si);
+    drawRibosomes(ox, Y, age, id === 'transl' || id === 'rnap');
+    drawER(ox, Y, age); drawGolgi(ox, Y, age); drawMito(ox, Y, age);
+    drawSter(ox, Y, age, id === 'ster');
+    drawCyto(ox, Y, age, id === 'cyto');
+    drawGranules(ox, Y, age, store); drawMVB(ox, Y, age, id === 'exo'); drawLyso(ox, Y, age); drawRec(ox, Y, age);
+    drawCilia(ox, Y, age, id === 'cilia');
+    drawActiveCargo(ox, Y, age, si, lp, inf, store);
+  }
+
+  // ── HUD cards (screen space)
+  function drawCard(x0, age) {
+    const si = curStep(); if (STEPS[si].summary) return;
+    const young = age === 'young';
+    const inf = getStepData(si, age, S.mated);
+    const other = getStepData(si, young ? 'old' : 'young', S.mated);
+    const y0 = H - 188, w = 312, h = 84;
+    ctx.save();
+    ctx.fillStyle = 'rgba(245,242,235,.97)'; ctx.strokeStyle = 'rgba(28,26,23,.28)'; ctx.lineWidth = 1.2;
+    rr(x0, y0, w, h, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = young ? C.good : C.bad; rr(x0, y0, 5, h, 2); ctx.fill();
+    lab(x0 + 16, y0 + 17, young ? 'YOUNG · 1 wk' : 'OLD · 5 wk', 13, C.ink, 'left', '700');
+    // status pill
+    let pill = '', pcol = 'rgba(28,26,23,.4)';
+    if (inf.flux > other.flux + 0.2) { pill = inf.ps > 0.5 ? '▲ mRNA and protein' : '▲ mRNA-only'; pcol = young ? C.good : C.bad; }
+    else if (inf.ps > other.ps + 0.2) { pill = '▲ protein-only'; pcol = young ? C.good : C.bad; }
+    else if (inf.flux < 0.4 && inf.ps < 0.4) { pill = 'quiescent'; }
+    if (pill) {
+      ctx.font = '700 9.5px "SFMono-Regular",Consolas,monospace'; const pw = ctx.measureText(pill).width + 16;
+      ctx.fillStyle = pcol; ctx.globalAlpha = pill === 'quiescent' ? 0.18 : 0.92; rr(x0 + w - pw - 12, y0 + 9, pw, 17, 3); ctx.fill(); ctx.globalAlpha = 1;
+      lab(x0 + w - pw / 2 - 12, y0 + 17.5, pill, 9.5, pill === 'quiescent' ? 'rgba(28,26,23,.6)' : '#f7f2e8', 'center', '700');
+    }
+    // omic signature
+    const L4 = layers(si, age); const subs = ['mR·V', 'mR·M', 'Pr·V', 'Pr·M']; const activePair = S.mated ? [1, 3] : [0, 2];
+    const E4 = isEnriched(si, age);
+    lab(x0 + 16, y0 + 50, isProv(si, age).some(Boolean) ? 'OMIC SIGNATURE  (? = provisional)' : 'OMIC SIGNATURE', 8.5, 'rgba(28,26,23,.5)', 'left', '700');
+    for (let i = 0; i < 4; i++) {
+      const sw = 34, sh = 14, sx = x0 + 16 + i * 50, sy = y0 + 58, v = L4[i] * TP;
+      const enr = E4[i];
+      ctx.fillStyle = 'rgba(28,26,23,.05)'; rr(sx, sy, sw, sh, 3); ctx.fill();
+      ctx.fillStyle = enr ? heat(Math.max(v, 0.65)) : heat(Math.min(v, 0.22));
+      rr(sx, sy, sw, sh, 3); ctx.fill();
+      const prov = isProv(si, age)[i];
+      ctx.lineWidth = enr ? 2.2 : 0; ctx.strokeStyle = enr ? '#000' : 'rgba(0,0,0,0)';
+      if (enr) { if (prov) ctx.setLineDash([3, 2]); rr(sx, sy, sw, sh, 3); ctx.stroke(); ctx.setLineDash([]); }
+      if (prov) lab(sx + sw / 2, sy + sh / 2 + .5, '?', 10, '#1c1a17', 'center', '700');
+      const on = activePair.includes(i);
+      lab(sx + sw / 2, sy + sh + 8, subs[i], 8, on ? 'rgba(28,26,23,.85)' : 'rgba(28,26,23,.5)', 'center', on ? '700' : '400');
+    }
+    ctx.restore();
+  }
+
+  function drawTopHUD(si) {
+    const st = STEPS[si];
+    lab(W / 2, 26, st.key, 17, C.ink, 'center', '700');
+    const n = STEPS.length; const x0 = W / 2 - (n - 1) * 7;
+    for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(x0 + i * 14, 48, 3.4, 0, 7); ctx.fillStyle = i === si ? C.ink : 'rgba(28,26,23,.22)'; ctx.fill(); }
+    lab(W / 2, 70, `${S.mated ? 'MATED (MS)' : 'VIRGIN (SS)'}`, 11, C.ink, 'center', '700');
+    let yy = 106;
+    if (st.func) { ctx.fillStyle = C.er; ctx.font = '700 12px "SFMono-Regular",Consolas,monospace'; yy = wrap(st.func, PAD, yy, W - PAD * 2, 15) + 18; }
+    ctx.fillStyle = 'rgba(28,26,23,.85)'; ctx.font = '13px "SFMono-Regular",Consolas,monospace';
+    wrap('WHAT HAPPENS: ' + st.bio, PAD, yy, W - PAD * 2, 16);
+  }
+
+  function drawAgeNote(si) {
+    const st = STEPS[si]; if (st.summary) return; const baseY = H - 56; ctx.save();
+    ctx.fillStyle = C.bad; ctx.font = '700 12px "SFMono-Regular",Consolas,monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('AGE EFFECT:', PAD, baseY);
+    ctx.fillStyle = 'rgba(28,26,23,.85)'; ctx.font = '13px "SFMono-Regular",Consolas,monospace';
+    const words = st.age.split(' '); const lines = []; let line = '';
+    for (const wd of words) { const test = line + wd + ' '; if (ctx.measureText(test).width > (W - PAD * 2 - 98)) { lines.push(line); line = wd + ' '; } else line = test; }
+    lines.push(line);
+    for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], i === 0 ? PAD + 98 : PAD, baseY + i * 16);
+    ctx.restore();
+  }
+
+  // ── summary
+  function panel(x, y, w, h, accent, title, lines) {
+    ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.strokeStyle = accent; ctx.lineWidth = 2;
+    rr(x, y, w, h, 5); ctx.fill(); ctx.stroke(); ctx.fillStyle = accent; rr(x, y, w, 30, 5); ctx.fill();
+    lab(x + 14, y + 15, title, 13, '#f5f2eb', 'left', '700'); ctx.fillStyle = 'rgba(28,26,23,.9)'; let yy = y + 50;
+    for (const ln of lines) { ctx.font = (ln.startsWith('\u2022') ? '13px' : '700 13px') + ' "SFMono-Regular",Consolas,monospace'; ctx.fillStyle = ln.startsWith('\u2022') ? 'rgba(28,26,23,.85)' : 'rgba(28,26,23,.95)'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(ln, x + 16, yy); yy += ln === '' ? 12 : 22; }
+    ctx.restore();
+  }
+  function band(x, y, w, h, accent, text) {
+    ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.6)'; rr(x, y, w, h, 4); ctx.fill(); ctx.fillStyle = accent; ctx.fillRect(x, y, 6, h);
+    ctx.fillStyle = 'rgba(28,26,23,.9)'; ctx.font = '13px "SFMono-Regular",Consolas,monospace'; wrap(text, x + 18, y + 16, w - 30, 16); ctx.restore();
+  }
+  function drawSummary() {
+    ctx.fillStyle = '#f5f2eb'; ctx.fillRect(0, 0, W, H);
+    lab(PAD, 40, 'THE TAKE-HOME — transcriptome\u2013proteome ageing in the accessory gland', 18, C.ink, 'left', '700');
+    ctx.strokeStyle = 'rgba(28,26,23,.25)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(PAD, 54); ctx.lineTo(W - PAD, 54); ctx.stroke();
+    const colW = (W - PAD * 2 - 30) / 2, x1 = PAD, x2 = PAD + colW + 30, top = 86;
+    panel(x1, top, colW, 300, C.good, 'YOUNG (1 wk) — a secretory factory', [
+      'Transcripts, in both groups:',
+      '• ER–Golgi traffic, glycosylation, UPR / ERAD',
+      '• SFP production',
+      '• Mitochondria & ATP (also protein in MATED males)',
+      '• Cilium & flagellum (MATED only; read cautiously)',
+      '',
+      'Proteins: the translation machinery itself',
+      '(ribosomal proteins, tRNA charging), in both groups.'
+    ]);
+    panel(x2, top, colW, 300, C.bad, 'OLD (5 wk) — a repair shop, mostly in mRNA', [
+      'Transcripts (both groups unless noted):',
+      '• DNA repair; stress, immunity & tissue repair',
+      '• Exocytosis, endosomal sorting & crinophagy',
+      '• Cytoskeleton; RNA processing; ribosome genes',
+      '• Other-tissue-annotated genes (reading open)',
+      '• VIRGINS only: piRNA defence & methylation',
+      '• Ecdysteroid & pigment (provisional)',
+      '',
+      'Proteins: junctions rise; SFPs pile up in virgins.'
+    ]);
+    const y2 = top + 316;
+    band(PAD, y2, W - PAD * 2, 46, C.junction, 'THE ONE CONVERGENT SIGNAL: septate & cell junctions are old-enriched in all four columns — mRNA (Ssk, Tsp2A, Lac) and protein (Nrg, cora, kune), virgin and mated — consistent with maintaining the seal between cells.');
+    band(PAD, y2 + 58, W - PAD * 2, 46, C.aberrant, 'GENE-EXPRESSION CONTROL: old glands transcribe genes annotated to other tissues, and old virgins switch on piRNA defence & methylation genes. Loosening control is one reading; shared housekeeping genes and inherited annotations are others.');
+    band(PAD, y2 + 116, W - PAD * 2, 54, C.sfp, (S.mated
+      ? 'MATING (currently MATED): frequent mating releases stored SFPs, so SFP protein tracks SFP mRNA (r = 0.43) and the two layers age together (r = 0.33). Toggle VIRGIN to fill the tank.'
+      : 'MATING (currently VIRGIN): SFP mRNA falls (≈×0.7) while SFP protein piles up (≈×1.7), and mRNA–protein agreement with age vanishes (r ≈ 0). 20 of the 31 proteins that rose only in virgins are SFPs. Toggle MATED to drain it.'));
+    band(PAD, y2 + 182, W - PAD * 2, 46, 'rgba(28,26,23,.45)', 'CAVEATS: mRNA and protein came from separate cohorts; mass spectrometry detects ~1,300 abundant proteins, so ‘mRNA only’ can mean ‘below protein detection’; the mated datasets are denser (more power); the ecdysteroid step is provisional.');
+    lab(W / 2, H - 22, '\u25C0 scrub back to replay the pathway \u2022 toggle VIRGIN/MATED to change the mating layer', 11, 'rgba(28,26,23,.6)', 'center', '700');
+  }
+
+  function draw(si) {
+    ctx.clearRect(0, 0, W, H);
+    if (STEPS[si].summary) { drawSummary(); return; }
+    drawTopHUD(si);
+    ctx.save();
+    // clip the animated cells to a viewport band, clear of the top narration and bottom HUD cards
+    ctx.beginPath(); ctx.rect(0, 158, W, H - 158 - 200); ctx.clip();
+    ctx.translate(SCX, SCY); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+    drawCell(ORIG.young, 'young'); drawCell(ORIG.old, 'old');
+    ctx.save(); ctx.strokeStyle = 'rgba(28,26,23,.18)'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(PAD + CELLW + GAP / 2, TOP); ctx.lineTo(PAD + CELLW + GAP / 2, TOP + CELLH); ctx.stroke(); ctx.restore();
+    ctx.restore();
+    drawCard(14, 'young'); drawCard(W - 326, 'old');
+    drawAgeNote(si);
+  }
+
+  // ── controls wiring
+  const scrub = $('agscrub'), playTxt = $('agplaytxt'), tabsEl = $('agtabs');
+  const matedEl = $('agmated'), matedKnob = $('agmatedknob'), matedLabel = $('agmatedlabel');
+  function applyMatedUI() {
+    matedEl.style.background = S.mated ? '#1c1a17' : '#fff';
+    matedKnob.style.transform = S.mated ? 'translateX(20px)' : 'translateX(0)';
+    matedKnob.style.background = S.mated ? '#f5f2eb' : '#1c1a17';
+    matedLabel.textContent = S.mated ? 'MATED (MS) — SFPs released' : 'VIRGIN (SS) — SFPs accumulate';
+  }
+  $('agplay').onclick = () => { S.playing = !S.playing; playTxt.textContent = S.playing ? '❚❚' : '►'; };
+  $('agrestart').onclick = () => { S.t = 0; S.playing = true; playTxt.textContent = '❚❚'; };
+  scrub.oninput = () => { S.t = scrub.value / 1000 * DUR; S.playing = false; playTxt.textContent = '►'; };
+  $('agmatedwrap').onclick = () => { S.mated = !S.mated; applyMatedUI(); };
+  
+  const viewBtns = root.querySelectorAll('#agview button');
+  viewBtns.forEach(btn => {
+    btn.onclick = () => {
+      S.view = btn.dataset.v;
+      viewBtns.forEach(b => {
+        const active = b.dataset.v === S.view;
+        b.style.background = active ? '#1c1a17' : '#fff';
+        b.style.color = active ? '#f5f2eb' : '#1c1a17';
+      });
+    };
+  });
+
+  STEPS.forEach((step, i) => {
+    const b = document.createElement('button'); b.dataset.i = i;
+    b.style.cssText = "font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:11px;padding:6px 10px;background:rgba(255,255,255,.5);border:1px solid rgba(28,26,23,.15);border-radius:4px;cursor:pointer;color:#1c1a17;transition:all .2s ease;";
+    b.textContent = step.key.replace(/^\d+\s*·\s*/, '').split('(')[0].trim();
+    b.onclick = () => { S.t = step.t0 + 0.05; S.playing = false; playTxt.textContent = '►'; };
+    tabsEl.appendChild(b);
+  });
+  function syncTabs(si) {
+    const kids = tabsEl.children;
+    for (let i = 0; i < kids.length; i++) { const a = i === si, b = kids[i];
+      b.style.background = a ? '#1c1a17' : 'rgba(255,255,255,.5)'; b.style.color = a ? '#f5f2eb' : '#1c1a17';
+      b.style.borderColor = a ? '#1c1a17' : 'rgba(28,26,23,.15)'; b.style.fontWeight = a ? '600' : '400'; }
+  }
+  $('agfoot').innerHTML = 'Interactive multi-omic schematic of the accessory gland secretory cell. Enrichment calls come from the GSEA modules for each layer (mRNA &amp; protein × virgin &amp; mated); the omic-signature cards show them directly, with provisional calls dashed. Dot quantity = transcript-level signal; dot size &amp; fill = support at the protein level (big filled = mRNA and protein; small ring + core = mRNA only). \u2018mRNA only\u2019 means no matching protein enrichment was detected: mass spectrometry sees ~1,300 abundant proteins, so low-abundance machinery may simply be below detection. The pathway runs from the nucleus (repair, genome defence, RNA processing) through translation, ER\u2013Golgi, energy and storage, to secretion, clearance, defence and the junctions that seal the epithelium, and shows how mating keeps the two layers in step while virginity lets SFP protein accumulate.';
+  applyMatedUI();
+  playTxt.textContent = S.playing ? '❚❚' : '►';
+
+  // ── fit + loop
+  const fit = () => { const w = cv.clientWidth || W; const h = w * (H / W); cv.width = w * DPR; cv.height = h * DPR; cv.style.height = h + 'px'; ctx.setTransform(DPR * w / W, 0, 0, DPR * w / W, 0, 0); };
+  addEventListener('resize', fit); fit();
+
+  let last = performance.now();
+  const loop = (now) => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (S.playing) { S.t += dt; if (S.t >= DUR) S.t = 0; }
+    const si = curStep();
+    if (si !== lastSi) { lastSi = si; enterAt = S.t; }
+    TP = clamp01((S.t - enterAt) / 0.6);
+    const tgt = cameraTarget(si);
+    const k = 1 - Math.pow(0.0016, dt);
+    cam.x += (tgt.x - cam.x) * k; cam.y += (tgt.y - cam.y) * k; cam.z += (tgt.z - cam.z) * k;
+    if (scrub) scrub.value = Math.round(S.t / DUR * 1000);
+    syncTabs(si);
+    draw(si);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

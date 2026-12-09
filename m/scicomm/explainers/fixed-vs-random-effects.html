@@ -1,0 +1,445 @@
+
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; }
+.container { padding: 1rem 0; font-family: var(--font-sans); color: var(--color-text-primary); }
+.tabs { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.tab { padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); font-size: 13px; cursor: pointer; background: transparent; color: var(--color-text-secondary); }
+.tab.active { background: var(--color-background-info); color: var(--color-text-info); border-color: transparent; font-weight: 500; }
+.panel { display: none; }
+.panel.active { display: block; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 1.5rem; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; }
+.card-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.card-value { font-size: 22px; font-weight: 500; }
+.section-title { font-size: 15px; font-weight: 500; margin: 1.5rem 0 0.75rem; }
+.muted { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+.code-block { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.75rem 1rem; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--color-text-primary); margin-bottom: 1rem; white-space: pre; overflow-x: auto; }
+.highlight { color: #3266ad; }
+.highlight2 { color: #0F6E56; }
+.row-space { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.bar-wrap { flex: 1; margin: 0 12px; background: var(--color-background-secondary); border-radius: 4px; height: 10px; overflow: hidden; }
+.bar { height: 10px; border-radius: 4px; }
+.model-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; margin-bottom: 1.5rem; }
+.mc-cell { padding: 1rem 1.25rem; }
+.mc-cell:first-child { border-right: 0.5px solid var(--color-border-tertiary); }
+.mc-head { font-size: 13px; font-weight: 500; margin-bottom: 0.5rem; }
+.mc-item { font-size: 12px; color: var(--color-text-secondary); padding: 3px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.mc-item:last-child { border-bottom: none; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; margin-left: 6px; }
+.badge-info { background: var(--color-background-info); color: var(--color-text-info); }
+.badge-warn { background: var(--color-background-warning); color: var(--color-text-warning); }
+.badge-ok { background: var(--color-background-success); color: var(--color-text-success); }
+.slider-row { display: flex; gap: 16px; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+.slider-label { font-size: 13px; color: var(--color-text-secondary); min-width: 160px; }
+.chart-wrap { position: relative; width: 100%; }
+canvas { display: block; }
+</style>
+
+<div class="container">
+<h2 class="sr-only">Interactive explainer: fixed vs random effects for experimental blocks in Drosophila fitness data</h2>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPanel('overview')">Overview</button>
+  <button class="tab" onclick="showPanel('averaging')">Averaging</button>
+  <button class="tab" onclick="showPanel('df')">Degrees of freedom</button>
+  <button class="tab" onclick="showPanel('variance')">Variance estimation</button>
+  <button class="tab" onclick="showPanel('ess')">Effective N</button>
+  <button class="tab" onclick="showPanel('rcode')">R code</button>
+</div>
+
+<div id="panel-overview" class="panel active">
+  <p class="muted">Your data has 3 blocks (R1, R2, R3). The same trait was measured across all 3 with different means. The choice of fixed vs random effects changes how those block means enter your model — and therefore your estimate of the paternal age effect.</p>
+
+  <div class="section-title">Block means — daughters' fecundity (old vs young)</div>
+  <div id="overview-chart-wrap" class="chart-wrap" style="height:220px"><canvas id="overviewChart" role="img" aria-label="Bar chart of block means for daughters fecundity, old vs young paternal age, across R1, R2, R3"></canvas></div>
+
+  <div class="section-title" style="margin-top:1.5rem">Model comparison at a glance</div>
+  <div class="model-compare">
+    <div class="mc-cell">
+      <div class="mc-head">Fixed effects <span class="badge badge-warn">block + age</span></div>
+      <div class="mc-item">Block absorbs means explicitly</div>
+      <div class="mc-item">Age effect estimated within each block</div>
+      <div class="mc-item">Inference only to these 3 blocks</div>
+      <div class="mc-item">Uses more df — dangerous with 3 blocks</div>
+      <div class="mc-item">block×age: tests if age effect differs per block</div>
+    </div>
+    <div class="mc-cell">
+      <div class="mc-head">Random intercept <span class="badge badge-info">(1|block)</span></div>
+      <div class="mc-item">Block variance estimated as σ²_b</div>
+      <div class="mc-item">Age effect shrunk/pooled across blocks</div>
+      <div class="mc-item">Generalises to population of blocks</div>
+      <div class="mc-item">Only 1 extra variance parameter</div>
+      <div class="mc-item">Random slope: also estimates age×block σ²</div>
+    </div>
+  </div>
+  <p class="muted">With only 3 blocks, a random slope model <code>(1+age|block)</code> estimates 3 variance parameters from 3 data points — it will likely hit singularity. Explore but interpret cautiously.</p>
+</div>
+
+<div id="panel-averaging" class="panel">
+  <p class="muted">Fixed and random effects average data differently. Fixed effects use <b>unweighted</b> cell means (each block contributes equally regardless of n). Random effects use <b>partial pooling</b> — small or noisy blocks are shrunk toward the grand mean.</p>
+
+  <div class="section-title">Simulate partial pooling — daughters' fecundity</div>
+  <div class="slider-row">
+    <span class="slider-label">Between-block variance σ²_b</span>
+    <input type="range" min="0" max="200" value="80" step="1" id="sig2b" style="width:160px" oninput="updatePooling()">
+    <span id="sig2b-out" style="font-size:13px;min-width:40px">80</span>
+  </div>
+  <div class="slider-row">
+    <span class="slider-label">Within-block variance σ²_e</span>
+    <input type="range" min="10" max="300" value="80" step="1" id="sig2e" style="width:160px" oninput="updatePooling()">
+    <span id="sig2e-out" style="font-size:13px;min-width:40px">80</span>
+  </div>
+
+  <div class="grid3" id="pool-cards"></div>
+  <div class="chart-wrap" style="height:200px"><canvas id="poolChart" role="img" aria-label="Dot plot showing raw block means, fixed effect means, and shrinkage-adjusted random effect means"></canvas></div>
+  <p class="muted" style="margin-top:12px">Shrinkage weight = σ²_b / (σ²_b + σ²_e/n). When σ²_b is large relative to σ²_e/n, random ≈ fixed. When σ²_b is small, means shrink strongly toward grand mean.</p>
+</div>
+
+<div id="panel-df" class="panel">
+  <p class="muted">Degrees of freedom (df) determine how many data points are "spent" estimating nuisance parameters. Fixed block effects consume df; random effects spend a fraction.</p>
+
+  <div class="slider-row">
+    <span class="slider-label">Total observations (N)</span>
+    <input type="range" min="20" max="300" value="150" step="1" id="n-df" style="width:160px" oninput="updateDF()">
+    <span id="n-df-out" style="font-size:13px;min-width:40px">150</span>
+  </div>
+  <div class="slider-row">
+    <span class="slider-label">Number of blocks (J)</span>
+    <input type="range" min="2" max="10" value="3" step="1" id="j-df" style="width:160px" oninput="updateDF()">
+    <span id="j-df-out" style="font-size:13px;min-width:40px">3</span>
+  </div>
+
+  <div class="grid3" id="df-cards"></div>
+  <div class="chart-wrap" style="height:200px"><canvas id="dfChart" role="img" aria-label="Stacked bar showing degrees of freedom allocated to block, age effect, and residual under fixed main, fixed interaction, and random models"></canvas></div>
+  <p class="muted" style="margin-top:12px">With J=3 blocks and block×age interaction, you lose 2 more df to the interaction. Random effects cost only the variance parameter (1 df equivalent), leaving more residual df for testing age.</p>
+</div>
+
+<div id="panel-variance" class="panel">
+  <p class="muted">Fixed effects remove between-block variance by subtracting block means. Random effects <em>estimate</em> the variance components (σ²_b, σ²_e) using REML. The ICC (intra-class correlation) tells you what fraction of total variance sits at the block level.</p>
+
+  <div class="slider-row">
+    <span class="slider-label">σ²_b (between-block)</span>
+    <input type="range" min="1" max="300" value="80" step="1" id="vb" style="width:160px" oninput="updateVar()">
+    <span id="vb-out" style="font-size:13px;min-width:40px">80</span>
+  </div>
+  <div class="slider-row">
+    <span class="slider-label">σ²_e (within-block)</span>
+    <input type="range" min="1" max="300" value="80" step="1" id="ve" style="width:160px" oninput="updateVar()">
+    <span id="ve-out" style="font-size:13px;min-width:40px">80</span>
+  </div>
+
+  <div class="grid3" id="var-cards"></div>
+  <div class="chart-wrap" style="height:180px"><canvas id="varChart" role="img" aria-label="Pie chart showing proportion of variance explained by blocks vs residual"></canvas></div>
+  <p class="muted" style="margin-top:12px">ICC = σ²_b / (σ²_b + σ²_e). High ICC → blocks dominate → critical to model correctly. For your fecundity data the block means differ dramatically, suggesting a high ICC.</p>
+</div>
+
+<div id="panel-ess" class="panel">
+  <p class="muted">Effective sample size (ESS) is the number of <em>independent</em> observations your model is equivalent to. Clustering within blocks reduces ESS below N. Random effects account for this; fixed effects (without random) do not correctly propagate uncertainty about block means.</p>
+
+  <div class="slider-row">
+    <span class="slider-label">Total N</span>
+    <input type="range" min="20" max="300" value="150" step="1" id="n-ess" style="width:160px" oninput="updateESS()">
+    <span id="n-ess-out" style="font-size:13px;min-width:40px">150</span>
+  </div>
+  <div class="slider-row">
+    <span class="slider-label">ICC (σ²_b / σ²_total)</span>
+    <input type="range" min="0" max="95" value="50" step="1" id="icc-ess" style="width:160px" oninput="updateESS()">
+    <span id="icc-ess-out" style="font-size:13px;min-width:40px">0.50</span>
+  </div>
+  <div class="slider-row">
+    <span class="slider-label">Avg obs per block (m)</span>
+    <input type="range" min="2" max="100" value="50" step="1" id="m-ess" style="width:160px" oninput="updateESS()">
+    <span id="m-ess-out" style="font-size:13px;min-width:40px">50</span>
+  </div>
+
+  <div class="grid3" id="ess-cards"></div>
+  <div class="chart-wrap" style="height:200px"><canvas id="essChart" role="img" aria-label="Line chart showing how effective sample size varies with ICC for fixed vs random effects models"></canvas></div>
+  <p class="muted" style="margin-top:12px">ESS = N / (1 + (m−1)·ICC). As ICC rises, clustered data become redundant. A random intercept model correctly uses the reduced ESS when testing fixed effects.</p>
+</div>
+
+<div id="panel-rcode" class="panel">
+  <p class="muted">Copy-paste ready R code for all four models. Use <code>lme4</code> for random effects. Compare with <code>AIC</code> / likelihood ratio tests — but note that with J=3 blocks, power to detect random slope variance is very low.</p>
+
+  <div class="section-title">Install and load</div>
+  <div class="code-block"><span class="highlight">library</span>(lme4)
+<span class="highlight">library</span>(lmerTest)   <span style="color:var(--color-text-tertiary)"># Satterthwaite df for fixed effects</span>
+<span class="highlight">library</span>(emmeans)    <span style="color:var(--color-text-tertiary)"># marginal means</span></div>
+
+  <div class="section-title">1. Fixed effects — block as additive covariate</div>
+  <div class="code-block">m1 <span class="highlight2">&lt;-</span> lm(fecundity <span class="highlight2">~</span> block + age, data = dat)
+<span style="color:var(--color-text-tertiary)"># block absorbs mean differences; age effect assumes same slope per block
+# df for age: N - p (p = intercept + 2 block dummies + age = 4)</span></div>
+
+  <div class="section-title">2. Fixed effects — block × age interaction</div>
+  <div class="code-block">m2 <span class="highlight2">&lt;-</span> lm(fecundity <span class="highlight2">~</span> block <span class="highlight2">*</span> age, data = dat)
+<span style="color:var(--color-text-tertiary)"># allows age effect to differ per block — costs 2 more df
+# compare: anova(m1, m2) — tests if age effect varies by block</span></div>
+
+  <div class="section-title">3. Random intercept (recommended starting point)</div>
+  <div class="code-block">m3 <span class="highlight2">&lt;-</span> lmer(fecundity <span class="highlight2">~</span> age + (1 <span class="highlight2">|</span> block), data = dat,
+             REML = TRUE)
+<span style="color:var(--color-text-tertiary)"># block contributes σ²_b; age effect shrunk/pooled across blocks
+# lmerTest gives Satterthwaite-corrected df for age</span>
+summary(m3)
+VarCorr(m3)   <span style="color:var(--color-text-tertiary)"># see σ²_b and σ²_e</span></div>
+
+  <div class="section-title">4. Random intercept + slope (use with caution, J=3)</div>
+  <div class="code-block">m4 <span class="highlight2">&lt;-</span> lmer(fecundity <span class="highlight2">~</span> age + (1 + age <span class="highlight2">|</span> block), data = dat,
+             REML = TRUE)
+<span style="color:var(--color-text-tertiary)"># allows age effect magnitude to vary by block
+# estimates: σ²_b (intercept), σ²_slope, ρ(intercept,slope)
+# singular fit likely with J=3 — check isSingular(m4)</span>
+isSingular(m4)
+anova(m3, m4, refit = FALSE)  <span style="color:var(--color-text-tertiary)"># LRT — compare random structures</span></div>
+
+  <div class="section-title">5. Model comparison</div>
+  <div class="code-block">AIC(m1, m2, m3, m4)
+BIC(m1, m2, m3, m4)
+<span style="color:var(--color-text-tertiary)"># For fixed vs random comparison, use ML not REML:
+</span>m3ml <span class="highlight2">&lt;-</span> update(m3, REML = FALSE)
+m4ml <span class="highlight2">&lt;-</span> update(m4, REML = FALSE)
+anova(m3ml, m4ml)</div>
+
+  <div class="section-title">6. Check effective sample size and ICC</div>
+  <div class="code-block">vc <span class="highlight2">&lt;-</span> as.data.frame(VarCorr(m3))
+icc  <span class="highlight2">&lt;-</span> vc<span class="highlight2">$</span>vcov[1] / sum(vc<span class="highlight2">$</span>vcov)
+m_avg <span class="highlight2">&lt;-</span> nrow(dat) / 3
+ess  <span class="highlight2">&lt;-</span> nrow(dat) / (1 + (m_avg - 1) * icc)
+cat("ICC:", round(icc, 3), "\nESS:", round(ess, 1))</div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'averaging') { setTimeout(initPoolChart, 50); }
+  if (id === 'df') { setTimeout(initDFChart, 50); }
+  if (id === 'variance') { setTimeout(initVarChart, 50); }
+  if (id === 'ess') { setTimeout(initESSChart, 50); }
+}
+
+const blockMeans = {
+  old:   [13.78, 42.93, 31.81],
+  young: [21.61, 28.17, 36.25],
+  n:     [54, 30, 75]
+};
+const grandOld = (13.78*54 + 42.93*30 + 31.81*75) / (54+30+75);
+const grandYoung = (21.61*54 + 28.17*30 + 36.25*75) / (54+30+75);
+
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const textCol = isDark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)';
+const gridCol = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+const blue  = '#378ADD';
+const teal  = '#1D9E75';
+const coral = '#D85A30';
+const amber = '#BA7517';
+
+let charts = {};
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); charts[id] = null; } }
+
+// Overview chart
+window.addEventListener('load', () => {
+  const ctx = document.getElementById('overviewChart').getContext('2d');
+  charts.overview = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['R1', 'R2', 'R3'],
+      datasets: [
+        { label: 'Old father', data: blockMeans.old, backgroundColor: coral + 'cc', borderColor: coral, borderWidth: 1 },
+        { label: 'Young father', data: blockMeans.young, backgroundColor: blue + 'cc', borderColor: blue, borderWidth: 1 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: textCol }, grid: { color: gridCol } },
+        y: { ticks: { color: textCol }, grid: { color: gridCol }, title: { display: true, text: 'mean fecundity', color: textCol, font: { size: 11 } } }
+      }
+    }
+  });
+  const leg = document.createElement('div');
+  leg.style.cssText = 'display:flex;gap:16px;font-size:12px;color:var(--color-text-secondary);margin-bottom:6px';
+  leg.innerHTML = `<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:${coral};border-radius:2px"></span>Old father</span><span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:${blue};border-radius:2px"></span>Young father</span>`;
+  document.getElementById('overview-chart-wrap').before(leg);
+  updatePooling(); updateDF(); updateVar(); updateESS();
+});
+
+let poolChartInst = null;
+function initPoolChart() { updatePooling(); }
+function updatePooling() {
+  const s2b = +document.getElementById('sig2b').value;
+  const s2e = +document.getElementById('sig2e').value;
+  document.getElementById('sig2b-out').textContent = s2b;
+  document.getElementById('sig2e-out').textContent = s2e;
+
+  const ns = blockMeans.n;
+  const raw = blockMeans.old;
+  const grand = raw.reduce((a,v,i) => a + v*ns[i], 0) / ns.reduce((a,b) => a+b, 0);
+  const shrunk = raw.map((m, i) => {
+    const lambda = s2b / (s2b + s2e / ns[i]);
+    return lambda * m + (1 - lambda) * grand;
+  });
+  const lambdas = raw.map((m, i) => (s2b / (s2b + s2e / ns[i])).toFixed(2));
+
+  const html = ['R1','R2','R3'].map((b,i) => `
+    <div class="card">
+      <div class="card-label">${b} (n=${ns[i]})</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:4px">Raw mean: <b style="color:var(--color-text-primary)">${raw[i].toFixed(1)}</b></div>
+      <div style="font-size:13px;color:var(--color-text-secondary)">Shrunk: <b style="color:#378ADD">${shrunk[i].toFixed(1)}</b></div>
+      <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:4px">λ = ${lambdas[i]}</div>
+    </div>`).join('');
+  document.getElementById('pool-cards').innerHTML = html;
+
+  destroyChart('pool');
+  const ctx = document.getElementById('poolChart').getContext('2d');
+  charts.pool = new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        { label: 'Raw (fixed)', data: raw.map((v,i) => ({x:i+1,y:v})), pointRadius: 8, pointStyle: 'circle', backgroundColor: coral, borderColor: coral },
+        { label: 'Shrunk (random)', data: shrunk.map((v,i) => ({x:i+1,y:v})), pointRadius: 8, pointStyle: 'triangle', backgroundColor: blue, borderColor: blue },
+        { label: 'Grand mean', data: [{x:0.7,y:grand},{x:3.3,y:grand}], type:'line', pointRadius:0, borderColor: teal, borderDash:[4,3], borderWidth:1.5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { min: 0.5, max: 3.5, ticks: { stepSize:1, callback: v => ['','R1','R2','R3'][v] || '', color: textCol }, grid: { color: gridCol } },
+        y: { ticks: { color: textCol }, grid: { color: gridCol } }
+      }
+    }
+  });
+}
+
+let dfChartInst = null;
+function updateDF() {
+  const N = +document.getElementById('n-df').value;
+  const J = +document.getElementById('j-df').value;
+  document.getElementById('n-df-out').textContent = N;
+  document.getElementById('j-df-out').textContent = J;
+
+  const fixMain_block = J - 1;
+  const fixMain_age = 1;
+  const fixMain_res = N - J - 1;
+  const fixInt_block = J - 1;
+  const fixInt_age = 1;
+  const fixInt_int = J - 1;
+  const fixInt_res = N - 2*(J-1) - 2;
+  const rand_varpar = 1;
+  const rand_age_df = J - 1;
+  const rand_res = N - J - 1;
+
+  const html = `
+    <div class="card"><div class="card-label">Fixed: block + age</div><div class="card-value">${fixMain_age}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">df for age test<br>block uses ${fixMain_block} df<br>residual: ${fixMain_res}</div></div>
+    <div class="card"><div class="card-label">Fixed: block × age</div><div class="card-value">${fixMain_age}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">df for age test<br>interaction uses ${fixInt_int} more df<br>residual: ${fixInt_res}</div></div>
+    <div class="card"><div class="card-label">Random: (1|block)</div><div class="card-value">${rand_age_df}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">Satterthwaite df<br>1 variance param<br>residual: ${rand_res}</div></div>`;
+  document.getElementById('df-cards').innerHTML = html;
+
+  destroyChart('df');
+  const ctx = document.getElementById('dfChart').getContext('2d');
+  charts.df = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Fixed main', 'Fixed interaction', 'Random intercept'],
+      datasets: [
+        { label: 'Block df', data: [fixMain_block, fixInt_block + fixInt_int, 0], backgroundColor: coral + 'bb', borderWidth:0 },
+        { label: 'Age df', data: [1, 1, 1], backgroundColor: blue + 'bb', borderWidth:0 },
+        { label: 'Variance params', data: [0, 0, 1], backgroundColor: teal + 'bb', borderWidth:0 },
+        { label: 'Residual df', data: [fixMain_res, Math.max(0, fixInt_res), rand_res], backgroundColor: gridCol, borderWidth:0 }
+      ]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { stacked: true, ticks: { color: textCol }, grid: { color: gridCol }, title: { display: true, text: 'df', color: textCol, font: { size: 11 } } },
+        y: { stacked: true, ticks: { color: textCol }, grid: { color: gridCol } }
+      }
+    }
+  });
+}
+
+function updateVar() {
+  const vb = +document.getElementById('vb').value;
+  const ve = +document.getElementById('ve').value;
+  document.getElementById('vb-out').textContent = vb;
+  document.getElementById('ve-out').textContent = ve;
+
+  const total = vb + ve;
+  const icc = vb / total;
+  const sigma_b = Math.sqrt(vb).toFixed(2);
+  const sigma_e = Math.sqrt(ve).toFixed(2);
+
+  document.getElementById('var-cards').innerHTML = `
+    <div class="card"><div class="card-label">σ_b (between blocks)</div><div class="card-value">${sigma_b}</div></div>
+    <div class="card"><div class="card-label">σ_e (within blocks)</div><div class="card-value">${sigma_e}</div></div>
+    <div class="card"><div class="card-label">ICC</div><div class="card-value">${(icc*100).toFixed(0)}%</div></div>`;
+
+  destroyChart('var');
+  const ctx = document.getElementById('varChart').getContext('2d');
+  charts.var = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Between-block σ²', 'Residual σ²'],
+      datasets: [{ data: [vb, ve], backgroundColor: [coral + 'cc', blue + 'cc'], borderColor: [coral, blue], borderWidth: 1 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+function updateESS() {
+  const N = +document.getElementById('n-ess').value;
+  const icc = +document.getElementById('icc-ess').value / 100;
+  const m = +document.getElementById('m-ess').value;
+  document.getElementById('n-ess-out').textContent = N;
+  document.getElementById('icc-ess-out').textContent = icc.toFixed(2);
+  document.getElementById('m-ess-out').textContent = m;
+
+  const ess = N / (1 + (m - 1) * icc);
+  const deff = N / ess;
+
+  document.getElementById('ess-cards').innerHTML = `
+    <div class="card"><div class="card-label">Total N</div><div class="card-value">${N}</div></div>
+    <div class="card"><div class="card-label">Effective N (ESS)</div><div class="card-value">${ess.toFixed(0)}</div></div>
+    <div class="card"><div class="card-label">Design effect</div><div class="card-value">${deff.toFixed(2)}</div></div>`;
+
+  const iccRange = Array.from({length:20}, (_,i) => i/19);
+  const essLine = iccRange.map(ic => N / (1 + (m-1)*ic));
+  const fixLine = iccRange.map(() => N);
+
+  destroyChart('ess');
+  const ctx = document.getElementById('essChart').getContext('2d');
+  charts.ess = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: iccRange.map(v => v.toFixed(2)),
+      datasets: [
+        { label: 'ESS (random model)', data: essLine, borderColor: blue, backgroundColor: 'transparent', pointRadius: 0, tension: 0.3 },
+        { label: 'Naive N (ignores clustering)', data: fixLine, borderColor: coral, borderDash: [4,3], backgroundColor: 'transparent', pointRadius: 0 },
+        { label: 'Your ICC', data: iccRange.map(ic => Math.abs(ic - icc) < 0.03 ? N/(1+(m-1)*icc) : null), borderColor: teal, pointRadius: 6, pointStyle: 'circle', showLine: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: textCol, maxTicksLimit: 6 }, grid: { color: gridCol }, title: { display: true, text: 'ICC', color: textCol, font: { size: 11 } } },
+        y: { ticks: { color: textCol }, grid: { color: gridCol }, title: { display: true, text: 'sample size', color: textCol, font: { size: 11 } } }
+      }
+    }
+  });
+}
+</script>
+</div>

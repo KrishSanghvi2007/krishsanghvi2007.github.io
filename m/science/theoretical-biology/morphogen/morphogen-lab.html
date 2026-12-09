@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MORPHOGEN — Plate IV · Mechanochemical Embryogenesis &amp; Living Geometry Lab</title>
+  <style>
+    /* =========================================================================
+       ARCHIVAL MONOGRAPH DESIGN TOKENS (Haeckel × D'Arcy Thompson)
+       Strict flat archival paper, crisp ink rules, zero neon/blur/gradients
+       ========================================================================= */
+    :root {
+      --paper: #F4EFE6;
+      --panel: #ECE5D8;
+      --paper-light: #F9F6F0;
+      --ink: #1A1D20;
+      --ink-muted: #52504A;
+      --hairline: rgba(26, 29, 32, 0.16);
+      --hairline-strong: rgba(26, 29, 32, 0.34);
+      --vermilion: #C23B2B;
+      --vermilion-soft: rgba(194, 59, 43, 0.12);
+      --slate: #2E5266;
+      --slate-soft: rgba(46, 82, 102, 0.12);
+      --ochre: #B87D2A;
+      --ablated: #CFC8BC;
+      --serif: Georgia, 'Times New Roman', serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    /* Desktop Full-Viewport Workbench Layout */
+    .app-shell {
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    /* LEFT COLUMN: SPECIMEN PLATE */
+    .plate-column {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--paper);
+      position: relative;
+    }
+
+    .plate-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
+      flex-shrink: 0;
+    }
+
+    .plate-identity {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .plate-kicker {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+
+    .plate-title {
+      margin: 1px 0 0 0;
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .plate-title span {
+      font-weight: 400;
+      font-style: italic;
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-left: 8px;
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Crisp Archival Ink Buttons */
+    .ink-btn {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--paper-light);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      padding: 6px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      line-height: 1.1;
+      transition: background-color 110ms ease, color 110ms ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .ink-btn:hover {
+      background: var(--panel);
+    }
+
+    .ink-btn:active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .ink-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .ink-btn.accent-vermilion.active {
+      background: var(--vermilion);
+      border-color: var(--vermilion);
+      color: var(--paper-light);
+    }
+
+    .ink-btn.accent-slate.active {
+      background: var(--slate);
+      border-color: var(--slate);
+      color: var(--paper-light);
+    }
+
+    .ink-btn.accent-ochre.active {
+      background: var(--ochre);
+      border-color: var(--ochre);
+      color: var(--paper-light);
+    }
+
+    .ink-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Canvas Stage Container */
+    .canvas-stage {
+      flex: 1 1 auto;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Plate Overlay Labels (Non-blocking) */
+    .specimen-caption {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      pointer-events: none;
+      max-width: 65%;
+    }
+
+    .specimen-fig {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .specimen-name {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--ink);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .specimen-legend {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(244, 239, 230, 0.85);
+      padding: 2px 6px;
+      border: 1px solid var(--hairline);
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border: 1px solid var(--ink);
+      display: inline-block;
+    }
+
+    .swatch.u { background: var(--vermilion); }
+    .swatch.v { background: var(--slate); }
+    .swatch.k { background: var(--ochre); }
+
+    .specimen-hint {
+      position: absolute;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      background: rgba(244, 239, 230, 0.92);
+      border: 1px solid var(--hairline-strong);
+      padding: 4px 10px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 12px;
+      color: var(--ink);
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Floating Interactive Embryology Tool Dock (Bottom-Center of Plate) */
+    .tool-dock-desktop {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--panel);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      z-index: 5;
+    }
+
+    .tool-dock-desktop .ink-btn {
+      border-color: transparent;
+      background: transparent;
+      padding: 6px 10px;
+    }
+
+    .tool-dock-desktop .ink-btn:hover {
+      background: rgba(26, 29, 32, 0.07);
+    }
+
+    .tool-dock-desktop .ink-btn.active {
+      border-color: var(--ink);
+    }
+
+    .tool-key {
+      font-size: 9px;
+      opacity: 0.65;
+      margin-left: 2px;
+    }
+
+    /* Scale Bar (Bottom-Left) */
+    .scale-bar-wrap {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    .scale-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+
+    .scale-rule {
+      height: 5px;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+      width: 64px;
+    }
+
+    /* Mobile-only tool dock (hidden on desktop) */
+    .mobile-controls-strip {
+      display: none;
+    }
+
+    /* RIGHT COLUMN: MONOGRAPH INSPECTOR RAIL */
+    .inspector-rail {
+      width: 368px;
+      min-width: 320px;
+      max-width: 390px;
+      height: 100%;
+      border-left: 1px solid var(--ink);
+      background: var(--panel);
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .rail-section {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+
+    .rail-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .section-sub {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* 5 Developmental Presets Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      text-align: left;
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper-light);
+      color: var(--ink);
+      padding: 7px 9px;
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color 110ms ease, border-color 110ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .preset-btn:last-child {
+      grid-column: span 2;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink);
+      background: var(--paper);
+    }
+
+    .preset-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .preset-name {
+      font-family: var(--serif);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .preset-tag {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .preset-btn.active .preset-tag {
+      color: #D7CFC1;
+    }
+
+    /* KPI Telemetry Readouts */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-card {
+      background: var(--paper-light);
+      border: 1px solid var(--hairline-strong);
+      padding: 6px 8px;
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .kpi-value.strong-pos { color: var(--vermilion); }
+    .kpi-value.strong-neg { color: var(--slate); }
+
+    /* Mini Diagnostic Plots */
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .plot-frame {
+      background: var(--paper-light);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      padding: 5px 6px 4px 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .plot-header strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .mini-canvas {
+      display: block;
+      width: 100%;
+      height: 104px;
+    }
+
+    /* Biophysical Parameter Sliders */
+    .param-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .param-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .param-label {
+      font-family: var(--serif);
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .param-sym {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-left: 3px;
+    }
+
+    .param-val {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .param-poles {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--ink-muted);
+      margin-top: -2px;
+    }
+
+    /* Archival Flat Range Slider */
+    input[type="range"].archival-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      background: transparent;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    input[type="range"].archival-slider:focus {
+      outline: none;
+    }
+
+    input[type="range"].archival-slider::-webkit-slider-runnable-track {
+      height: 2px;
+      background: var(--ink);
+    }
+
+    input[type="range"].archival-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      margin-top: -5px;
+      background: var(--paper-light);
+      border: 1.5px solid var(--ink);
+      border-radius: 1px;
+    }
+
+    input[type="range"].archival-slider:active::-webkit-slider-thumb {
+      background: var(--vermilion);
+      border-color: var(--vermilion);
+    }
+
+    input[type="range"].archival-slider::-moz-range-track {
+      height: 2px;
+      background: var(--ink);
+    }
+
+    input[type="range"].archival-slider::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      background: var(--paper-light);
+      border: 1.5px solid var(--ink);
+      border-radius: 1px;
+    }
+
+    /* Overlay Toggles */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .toggle-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--paper-light);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 2px;
+      cursor: pointer;
+      user-select: none;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    .toggle-chip input {
+      display: none;
+    }
+
+    .toggle-box {
+      width: 13px;
+      height: 13px;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toggle-chip input:checked + .toggle-box {
+      background: var(--ink);
+    }
+
+    .toggle-chip input:checked + .toggle-box::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      background: var(--paper-light);
+      display: block;
+    }
+
+    /* Field Notes Monograph Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 29, 32, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 2px;
+      padding: 22px 24px;
+      color: var(--ink);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 2px 0 0 0;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .modal-body h3 {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 16px 0 6px 0;
+      color: var(--ink);
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 3px;
+    }
+
+    .modal-body p {
+      font-family: var(--serif);
+      font-size: 13.5px;
+      line-height: 1.58;
+      margin: 0 0 10px 0;
+      color: var(--ink);
+    }
+
+    .eq-box {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.65;
+      background: var(--panel);
+      border: 1px solid var(--hairline-strong);
+      border-left: 3px solid var(--vermilion);
+      padding: 10px 12px;
+      margin: 8px 0 12px 0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .lineage-list {
+      margin: 6px 0 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .lineage-list li {
+      margin-bottom: 6px;
+    }
+
+    /* =========================================================================
+       MOBILE PORTRAIT & TABLET RESPONSIVE LAYOUT (< 900px)
+       ========================================================================= */
+    @media (max-width: 899px) {
+      .app-shell {
+        flex-direction: column;
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+
+      .plate-column {
+        height: auto;
+      }
+
+      .plate-topbar {
+        padding: 8px 12px;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .plate-title {
+        font-size: 15px;
+      }
+
+      .plate-title span {
+        display: none;
+      }
+
+      .ink-btn {
+        padding: 6px 8px;
+        font-size: 10.5px;
+      }
+
+      .btn-text-desktop {
+        display: none;
+      }
+
+      .canvas-stage {
+        height: min(60dvh, 430px);
+        min-height: 320px;
+        flex: none;
+      }
+
+      .specimen-caption {
+        top: 10px;
+        left: 10px;
+      }
+
+      .specimen-name {
+        font-size: 13px;
+      }
+
+      .specimen-legend {
+        top: 10px;
+        right: 10px;
+      }
+
+      .specimen-hint {
+        bottom: 10px;
+        left: auto;
+        right: 10px;
+        transform: none;
+        font-size: 10.5px;
+        max-width: 62%;
+      }
+
+      .scale-bar-wrap {
+        bottom: 10px;
+        left: 10px;
+      }
+
+      .tool-dock-desktop {
+        display: none;
+      }
+
+      .mobile-controls-strip {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px;
+        background: var(--panel);
+        border-top: 1px solid var(--ink);
+        border-bottom: 1px solid var(--ink);
+      }
+
+      .mobile-tool-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .mobile-tool-row .ink-btn {
+        padding: 8px 4px;
+        font-size: 10px;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .inspector-rail {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        height: auto;
+        border-left: none;
+        overflow: visible;
+      }
+
+      .rail-section {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =====================================================================
+         LEFT: INTERACTIVE SPECIMEN PLATE
+         ===================================================================== -->
+    <main class="plate-column">
+      <header class="plate-topbar">
+        <div class="plate-identity">
+          <div class="plate-kicker">Plate IV · Coupled Reaction-Diffusion &amp; Elastic Tissue Folding</div>
+          <h1 class="plate-title">MORPHOGEN <span>Mechanochemical Embryogenesis Lab</span></h1>
+        </div>
+        <div class="transport-bar">
+          <button id="btnPlayPause" class="ink-btn active" title="Play / Pause (Space)">
+            <svg id="iconPause" viewBox="0 0 16 16"><line x1="5" y1="3" x2="5" y2="13"/><line x1="11" y1="3" x2="11" y2="13"/></svg>
+            <svg id="iconPlay" viewBox="0 0 16 16" style="display:none"><polygon points="4,3 13,8 4,13" fill="currentColor" stroke="none"/></svg>
+            <span id="labelPlayPause" class="btn-text-desktop">Pause</span>
+          </button>
+          <button id="btnReset" class="ink-btn" title="Reset Specimen (R)">
+            <svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.3-3.4"/><polyline points="13 2.5 13 5.5 10 5.5"/></svg>
+            <span class="btn-text-desktop">Reset</span>
+          </button>
+          <button id="btnPerturb" class="ink-btn" title="Inject Stochastic Morphogen Noise">
+            <svg viewBox="0 0 16 16"><path d="M2 8h2l1.5-4 3 8 2-5 1.5 1h2"/></svg>
+            <span class="btn-text-desktop">Perturb</span>
+          </button>
+          <button id="btnNotes" class="ink-btn" title="Biophysical Equations & Historical Field Notes">
+            <svg viewBox="0 0 16 16"><path d="M3 2.5h7.5L13 5v8.5H3z"/><line x1="5.5" y1="7" x2="10.5" y2="7"/><line x1="5.5" y1="10" x2="9.5" y2="10"/></svg>
+            <span>Field Notes</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="simCanvas"></canvas>
+
+        <!-- Specimen Plate Typography -->
+        <div class="specimen-caption">
+          <div class="specimen-fig" id="specimenFig">Fig. 1 · Blastula Cross-Section</div>
+          <div class="specimen-name" id="specimenSubtitle">Gastrulation — Apical Invagination &amp; Blastocoel Induction</div>
+        </div>
+
+        <!-- Micro-Legend -->
+        <div class="specimen-legend">
+          <div class="legend-item"><span class="swatch u"></span>Activator u</div>
+          <div class="legend-item"><span class="swatch v"></span>Inhibitor v</div>
+        </div>
+
+        <!-- Contextual Interactive Tip -->
+        <div class="specimen-hint" id="specimenHint">Drag on the blastula with Micropipette (+u) or Forceps to perturb morphogenesis</div>
+
+        <!-- Archival Scale Bar -->
+        <div class="scale-bar-wrap">
+          <div class="scale-label">100 &mu;m</div>
+          <div class="scale-rule" id="scaleRule"></div>
+        </div>
+
+        <!-- Desktop Floating Embryology Tool Dock -->
+        <div class="tool-dock-desktop" role="toolbar" aria-label="Experimental Embryology Tools">
+          <button class="ink-btn accent-vermilion active" data-tool="pipette" title="Inject Activator u (1)">
+            <svg viewBox="0 0 16 16"><path d="M11.5 2.5l2 2-6.8 6.8-2.7.7.7-2.7z"/><line x1="9.5" y1="4.5" x2="11.5" y2="6.5"/></svg>
+            Micropipette (+u)<span class="tool-key">1</span>
+          </button>
+          <button class="ink-btn accent-slate" data-tool="inhibitor" title="Inject Inhibitor v / Suppress u (2)">
+            <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><line x1="5" y1="8" x2="11" y2="8"/></svg>
+            Inhibitor (-u)<span class="tool-key">2</span>
+          </button>
+          <button class="ink-btn accent-ochre" data-tool="forceps" title="Physically Pull Tissue (3)">
+            <svg viewBox="0 0 16 16"><path d="M3 13L8.5 3.5M13 13L7.5 3.5"/><circle cx="8" cy="3.5" r="1.2"/></svg>
+            Forceps (Pull)<span class="tool-key">3</span>
+          </button>
+          <button class="ink-btn" data-tool="ablate" title="Devitalize / Freeze Cells (4)">
+            <svg viewBox="0 0 16 16"><line x1="3.5" y1="3.5" x2="12.5" y2="12.5"/><line x1="12.5" y1="3.5" x2="3.5" y2="12.5"/></svg>
+            Ablate<span class="tool-key">4</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Tool Strip (visible below 900px) -->
+      <div class="mobile-controls-strip">
+        <div class="mobile-tool-row" role="toolbar" aria-label="Experimental Tools">
+          <button class="ink-btn accent-vermilion active" data-tool="pipette">
+            <svg viewBox="0 0 16 16"><path d="M11.5 2.5l2 2-6.8 6.8-2.7.7.7-2.7z"/></svg>
+            <span>+u Pipette</span>
+          </button>
+          <button class="ink-btn accent-slate" data-tool="inhibitor">
+            <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><line x1="5" y1="8" x2="11" y2="8"/></svg>
+            <span>-u Inhibit</span>
+          </button>
+          <button class="ink-btn accent-ochre" data-tool="forceps">
+            <svg viewBox="0 0 16 16"><path d="M3 13L8.5 3.5M13 13L7.5 3.5"/></svg>
+            <span>Forceps</span>
+          </button>
+          <button class="ink-btn" data-tool="ablate">
+            <svg viewBox="0 0 16 16"><line x1="3.5" y1="3.5" x2="12.5" y2="12.5"/><line x1="12.5" y1="3.5" x2="3.5" y2="12.5"/></svg>
+            <span>Ablate</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         RIGHT: MONOGRAPH INSPECTOR & TELEMETRY RAIL
+         ===================================================================== -->
+    <aside class="inspector-rail">
+      <!-- 1. DEVELOPMENTAL REGIME PRESETS -->
+      <section class="rail-section">
+        <div class="section-head">
+          <span class="section-title">I. Developmental Regimes</span>
+          <span class="section-sub">Presets</span>
+        </div>
+        <div class="preset-grid" id="presetGrid">
+          <button class="preset-btn active" data-preset="gastrulation">
+            <span class="preset-name">Gastrulation</span>
+            <span class="preset-tag">Invagination</span>
+          </button>
+          <button class="preset-btn" data-preset="cortical">
+            <span class="preset-name">Cortical Folding</span>
+            <span class="preset-tag">Gyrification</span>
+          </button>
+          <button class="preset-btn" data-preset="hydra">
+            <span class="preset-name">Hydra Budding</span>
+            <span class="preset-tag">Turing Branching</span>
+          </button>
+          <button class="preset-btn" data-preset="spemann">
+            <span class="preset-name">Spemann Organizer</span>
+            <span class="preset-tag">Dual-Axis Induction</span>
+          </button>
+          <button class="preset-btn" data-preset="mechanics">
+            <span class="preset-name">Pure Mechanics</span>
+            <span class="preset-tag">D'Arcy Thompson Control (χ=0, γ=0)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. LIVE BIOPHYSICAL TELEMETRY -->
+      <section class="rail-section">
+        <div class="section-head">
+          <span class="section-title">II. Live Telemetry</span>
+          <span class="section-sub">Geometry &times; Chemistry</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Cells N</span>
+            <span class="kpi-value" id="kpiCells">72</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Age t</span>
+            <span class="kpi-value" id="kpiAge">0.0 h</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Isoperimetric 4&pi;A/P&sup2;</span>
+            <span class="kpi-value" id="kpiIso">1.00</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Corr r(u, &kappa;)</span>
+            <span class="kpi-value" id="kpiCorr">+0.00</span>
+          </div>
+        </div>
+
+        <div class="plots-grid">
+          <div class="plot-frame">
+            <div class="plot-header">
+              <strong>Phase (u vs &kappa;)</strong>
+              <span id="phaseSlopeLabel">r = 0.00</span>
+            </div>
+            <canvas id="phaseCanvas" class="mini-canvas"></canvas>
+          </div>
+          <div class="plot-frame">
+            <div class="plot-header">
+              <strong>Harmonics m</strong>
+              <span id="dominantModeLabel">m* = 2</span>
+            </div>
+            <canvas id="fourierCanvas" class="mini-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BIOPHYSICAL PARAMETERS -->
+      <section class="rail-section">
+        <div class="section-head">
+          <span class="section-title">III. Biophysical Couplings</span>
+          <span class="section-sub">PDE &amp; Mechanics</span>
+        </div>
+        <div class="param-list">
+          <div class="param-row">
+            <div class="param-meta">
+              <label class="param-label" for="slApical">Apical Constriction <span class="param-sym">&chi;</span></label>
+              <span class="param-val" id="valApical">-1.15</span>
+            </div>
+            <input type="range" id="slApical" class="archival-slider" min="-1.50" max="1.50" step="0.05" value="-1.15" />
+            <div class="param-poles"><span>&larr; Invaginate</span><span>0</span><span>Bud &rarr;</span></div>
+          </div>
+
+          <div class="param-row">
+            <div class="param-meta">
+              <label class="param-label" for="slMechano">Mechanosensing <span class="param-sym">&gamma;<sub>&kappa;</sub></span></label>
+              <span class="param-val" id="valMechano">0.12</span>
+            </div>
+            <input type="range" id="slMechano" class="archival-slider" min="0.00" max="1.20" step="0.02" value="0.12" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-meta">
+              <label class="param-label" for="slParacrine">Paracrine Reach <span class="param-sym">&alpha;</span></label>
+              <span class="param-val" id="valParacrine">0.95</span>
+            </div>
+            <input type="range" id="slParacrine" class="archival-slider" min="0.00" max="1.50" step="0.05" value="0.95" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-meta">
+              <label class="param-label" for="slMitosis">Mitosis Rate <span class="param-sym">&mu;</span></label>
+              <span class="param-val" id="valMitosis">0.08</span>
+            </div>
+            <input type="range" id="slMitosis" class="archival-slider" min="0.00" max="1.00" step="0.02" value="0.08" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-meta">
+              <label class="param-label" for="slTurgor">Lumen Turgor <span class="param-sym">P<sub>0</sub></span></label>
+              <span class="param-val" id="valTurgor">0.95</span>
+            </div>
+            <input type="range" id="slTurgor" class="archival-slider" min="0.20" max="1.60" step="0.05" value="0.95" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PLATE OVERLAYS & CONFINEMENT -->
+      <section class="rail-section">
+        <div class="section-head">
+          <span class="section-title">IV. Specimen Overlays</span>
+          <span class="section-sub">Annotations</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-chip">
+            <span>Confinement Shell</span>
+            <input type="checkbox" id="tgConfinement" />
+            <span class="toggle-box"></span>
+          </label>
+          <label class="toggle-chip">
+            <span>Curvature (&kappa;)</span>
+            <input type="checkbox" id="tgCurvature" />
+            <span class="toggle-box"></span>
+          </label>
+          <label class="toggle-chip">
+            <span>Paracrine Rays</span>
+            <input type="checkbox" id="tgParacrine" checked />
+            <span class="toggle-box"></span>
+          </label>
+          <label class="toggle-chip">
+            <span>Inhibitor (v)</span>
+            <input type="checkbox" id="tgInhibitor" checked />
+            <span class="toggle-box"></span>
+          </label>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- =======================================================================
+       FIELD NOTES MODAL (Monograph Equations & Historical Lineage)
+       ======================================================================= -->
+  <div class="modal-backdrop" id="notesModal" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="plate-kicker">Plate IV · Monograph Appendix</div>
+          <h2 id="notesTitle">Mechanochemical Embryogenesis &amp; Living Geometry</h2>
+        </div>
+        <button class="ink-btn" id="btnCloseNotes" aria-label="Close Field Notes">Close &times;</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          <strong>MORPHOGEN</strong> models a 2D cross-section of a living polarized epithelial blastula as an elastic ring of discrete biological cells whose chemical morphogen fields and physical tissue geometry are bidirectionally coupled in real time.
+        </p>
+
+        <h3>1. Coupled Reaction-Diffusion PDE (Adaptive Arc-Length Ring)</h3>
+        <div class="eq-box">&part;u/&part;t = D_u &nabla;&sup2;_s u + &rho;[ a &minus; u + u&sup2; / (v (1 + 0.28 u&sup2;)) ] + &gamma;_&kappa; &kappa;&#771; + J_paracrine
+&part;v/&part;t = D_v &nabla;&sup2;_s v + &rho;[ b &minus; v + u&sup2; ]</div>
+        <p>
+          Diffusion operators &nabla;&sup2;_s are weighted by live physical edge lengths between adjacent cells, so tissue stretching directly modulates morphogen transport. When non-adjacent walls approach across the interior blastocoel lumen, <em>J<sub>paracrine</sub></em> transmits activator across the fluid cavity—reproducing secondary embryonic induction.
+        </p>
+
+        <h3>2. Spontaneous Curvature &amp; Epithelial Mechanics</h3>
+        <div class="eq-box">&theta;_0(i) = 2&pi;/N + &chi; &middot; max(0, u_i &minus; 0.55) &middot; 0.24
+E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
+        <p>
+          Each cell experiences edge elasticity, exact momentum-conserving bending moments driven by morphogen-modulated spontaneous curvature &theta;<sub>0</sub>, hydrostatic lumen turgor pressure (computed from enclosed shoelace area <em>A</em>), spatial-hash steric self-avoidance, and optional external cranial/zona confinement. Negative &chi; drives apical actomyosin purse-string constriction (<strong>invagination</strong>); positive &chi; drives outward <strong>budding</strong>.
+        </p>
+
+        <h3>3. Historical &amp; Scientific Lineage</h3>
+        <ul class="lineage-list">
+          <li><strong>D&rsquo;Arcy Wentworth Thompson (1917)</strong>, <em>On Growth and Form</em> — Demonstrated that biological morphology obeys mechanical equilibrium, buckling, and surface tension laws (explored in the <em>Pure Mechanics</em> control).</li>
+          <li><strong>Hans Spemann &amp; Hilde Mangold (1924)</strong> — Discovered the embryonic organizer: transplanting a small dorsal blastopore lip onto a host blastula induces a complete twin axis via non-local paracrine signaling.</li>
+          <li><strong>Alan Turing (1952)</strong>, <em>The Chemical Basis of Morphogenesis</em> — Proved that a slow-diffusing activator and fast-diffusing inhibitor spontaneously break radial symmetry into periodic anatomical peaks.</li>
+          <li><strong>Mechanobiology (Piezo1 / YAP-TAZ)</strong> — Modern developmental biophysics closes the feedback loop: membrane tension and curvature &kappa; directly gate ion channels and transcription factors, locking geometry and chemistry into self-stabilizing form.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. SIMULATION CONSTANTS & PRESET DEFINITIONS
+         ======================================================================= */
+      const MAX_CELLS = 260;
+      const INITIAL_CELLS = 72;
+      const REST_EDGE_LEN = 11.2;
+      const CELL_THICKNESS = 14.8;
+      const INITIAL_RADIUS = (INITIAL_CELLS * REST_EDGE_LEN) / (2 * Math.PI); // ~128.3
+      const INITIAL_AREA = Math.PI * INITIAL_RADIUS * INITIAL_RADIUS;
+      const SHELL_RADIUS = 158.0;
+
+      const PRESETS = {
+        gastrulation: {
+          fig: 'Fig. 1 · Archenteron Invagination',
+          subtitle: 'Gastrulation — Apical Constriction & Blastocoel Induction',
+          hint: 'Watch the vegetal organizer fold inward and induce signaling across the lumen',
+          apical: -1.18,
+          mechano: 0.12,
+          paracrine: 0.95,
+          mitosis: 0.08,
+          turgor: 0.95,
+          confinement: false,
+          showCurvature: false,
+          showParacrine: true,
+          showInhibitor: true,
+          mitosisMode: 'morphogen',
+          Du: 5.0,
+          Dv: 330.0,
+          rho: 0.044,
+          a: 0.042,
+          b: 0.055,
+          seedType: 'vegetal_pole'
+        },
+        cortical: {
+          fig: 'Fig. 2 · Cranial Confinement Gyrification',
+          subtitle: 'Cortical Folding — Mechanosensitive Buckling Inside Vault',
+          hint: 'Rapid proliferation inside the cranial vault drives gyri & sulci locked to u',
+          apical: 0.35,
+          mechano: 0.88,
+          paracrine: 0.25,
+          mitosis: 0.78,
+          turgor: 0.72,
+          confinement: true,
+          showCurvature: true,
+          showParacrine: false,
+          showInhibitor: true,
+          mitosisMode: 'uniform',
+          Du: 4.8,
+          Dv: 155.0,
+          rho: 0.042,
+          a: 0.06,
+          b: 0.055,
+          seedType: 'uniform_noise'
+        },
+        hydra: {
+          fig: 'Fig. 3 · Radial Symmetry Breaking',
+          subtitle: 'Hydra Budding — Multi-Peak Turing Tentacle Outgrowth',
+          hint: 'Turing peaks drive outward evagination & localized tip mitosis into radial buds',
+          apical: 1.15,
+          mechano: 0.56,
+          paracrine: 0.15,
+          mitosis: 0.58,
+          turgor: 1.05,
+          confinement: false,
+          showCurvature: false,
+          showParacrine: false,
+          showInhibitor: true,
+          mitosisMode: 'morphogen',
+          Du: 4.5,
+          Dv: 155.0,
+          rho: 0.050,
+          a: 0.082,
+          b: 0.052,
+          seedType: 'turing_noise'
+        },
+        spemann: {
+          fig: 'Fig. 4 · Spemann–Mangold Dual-Axis Assay',
+          subtitle: 'Spemann Organizer — Graft a Secondary Pole with Micropipette (+u)',
+          hint: 'Use Micropipette (+u) on the upper pole or pinch with Forceps to induce a twin axis',
+          apical: -1.02,
+          mechano: 0.34,
+          paracrine: 1.25,
+          mitosis: 0.12,
+          turgor: 1.00,
+          confinement: false,
+          showCurvature: false,
+          showParacrine: true,
+          showInhibitor: true,
+          mitosisMode: 'morphogen',
+          Du: 4.8,
+          Dv: 310.0,
+          rho: 0.042,
+          a: 0.045,
+          b: 0.055,
+          seedType: 'spemann_poised'
+        },
+        mechanics: {
+          fig: 'Fig. 5 · D\u2019Arcy Thompson Mechanical Control',
+          subtitle: 'Pure Mechanics — Uncoupled Elastic Buckling (χ = 0, γ_κ = 0)',
+          hint: 'Zero mechanochemical coupling: Euler buckling proceeds independently of morphogen u',
+          apical: 0.00,
+          mechano: 0.00,
+          paracrine: 0.00,
+          mitosis: 0.74,
+          turgor: 0.72,
+          confinement: true,
+          showCurvature: true,
+          showParacrine: false,
+          showInhibitor: true,
+          mitosisMode: 'uniform',
+          Du: 4.8,
+          Dv: 160.0,
+          rho: 0.042,
+          a: 0.078,
+          b: 0.052,
+          seedType: 'turing_noise'
+        }
+      };
+
+      /* =======================================================================
+         2. APPLICATION & BIOPHYSICAL STATE
+         ======================================================================= */
+      const state = {
+        cells: [],
+        paracrineLinks: [],
+        presetKey: 'gastrulation',
+        playing: true,
+        simTime: 0,
+        frameCount: 0,
+
+        // Tunable parameters
+        apical: PRESETS.gastrulation.apical,
+        mechano: PRESETS.gastrulation.mechano,
+        paracrine: PRESETS.gastrulation.paracrine,
+        mitosis: PRESETS.gastrulation.mitosis,
+        turgor: PRESETS.gastrulation.turgor,
+        confinement: PRESETS.gastrulation.confinement,
+        showCurvature: PRESETS.gastrulation.showCurvature,
+        showParacrine: PRESETS.gastrulation.showParacrine,
+        showInhibitor: PRESETS.gastrulation.showInhibitor,
+        mitosisMode: PRESETS.gastrulation.mitosisMode,
+
+        // PDE kinetic constants (set per preset)
+        Du: PRESETS.gastrulation.Du,
+        Dv: PRESETS.gastrulation.Dv,
+        rho: PRESETS.gastrulation.rho,
+        a: PRESETS.gastrulation.a,
+        b: PRESETS.gastrulation.b,
+
+        // Active interaction tool
+        tool: 'pipette', // pipette | inhibitor | forceps | ablate
+        pointer: {
+          active: false,
+          hovering: false,
+          wx: 0,
+          wy: 0,
+          sx: 0,
+          sy: 0,
+          grabIndex: -1
+        },
+
+        // Viewport projection
+        view: {
+          width: 600,
+          height: 500,
+          dpr: 1,
+          cx: 300,
+          cy: 250,
+          scale: 1.25
+        },
+
+        // Cached telemetry
+        telemetry: {
+          area: INITIAL_AREA,
+          perimeter: INITIAL_CELLS * REST_EDGE_LEN,
+          isoperimetric: 1.0,
+          corr: 0.0,
+          regSlope: 0.0,
+          regIntercept: 0.5,
+          harmonics: new Float32Array(11),
+          dominantMode: 2
+        }
+      };
+
+      /* =======================================================================
+         3. SPATIAL HASH GRID (Steric Self-Avoidance & Paracrine Signaling)
+         ======================================================================= */
+      const HASH_CELL = 44.0;
+      const spatialGrid = new Map();
+
+      function hashKey(gx, gy) {
+        return ((gx + 2048) << 12) | (gy + 2048);
+      }
+
+      function rebuildSpatialHash(cells) {
+        spatialGrid.clear();
+        const N = cells.length;
+        for (let i = 0; i < N; i++) {
+          const c = cells[i];
+          const gx = Math.floor(c.x / HASH_CELL);
+          const gy = Math.floor(c.y / HASH_CELL);
+          const key = hashKey(gx, gy);
+          let bucket = spatialGrid.get(key);
+          if (!bucket) {
+            bucket = [];
+            spatialGrid.set(key, bucket);
+          }
+          bucket.push(i);
+        }
+      }
+
+      /* =======================================================================
+         4. SPECIMEN INITIALIZATION
+         ======================================================================= */
+      function initSpecimen(presetKey) {
+        const p = PRESETS[presetKey] || PRESETS.gastrulation;
+        state.presetKey = presetKey;
+        state.apical = p.apical;
+        state.mechano = p.mechano;
+        state.paracrine = p.paracrine;
+        state.mitosis = p.mitosis;
+        state.turgor = p.turgor;
+        state.confinement = p.confinement;
+        state.showCurvature = p.showCurvature;
+        state.showParacrine = p.showParacrine;
+        state.showInhibitor = p.showInhibitor;
+        state.mitosisMode = p.mitosisMode;
+        state.Du = p.Du;
+        state.Dv = p.Dv;
+        state.rho = p.rho;
+        state.a = p.a;
+        state.b = p.b;
+        state.simTime = 0;
+        state.paracrineLinks = [];
+        state.pointer.grabIndex = -1;
+
+        const cells = [];
+        const N = INITIAL_CELLS;
+        const R = INITIAL_RADIUS;
+
+        for (let i = 0; i < N; i++) {
+          const ang = (2 * Math.PI * i) / N;
+          const x = R * Math.cos(ang);
+          const y = R * Math.sin(ang);
+
+          let u = 0.28 + (Math.random() - 0.5) * 0.04;
+          let v = 0.65 + (Math.random() - 0.5) * 0.04;
+
+          if (p.seedType === 'vegetal_pole') {
+            // Vegetal pole at bottom (-PI/2) in math coords (+y up)
+            let dAng = ang - (1.5 * Math.PI);
+            while (dAng > Math.PI) dAng -= 2 * Math.PI;
+            while (dAng < -Math.PI) dAng += 2 * Math.PI;
+            const gauss = Math.exp(-(dAng * dAng) / (2 * 0.29 * 0.29));
+            u = 0.18 + 1.72 * gauss;
+            v = 0.55 + 0.55 * gauss;
+          } else if (p.seedType === 'spemann_poised') {
+            // Primary organizer at bottom (-PI/2), poised lower inhibitor at dorsal pole
+            let dAng = ang - (1.5 * Math.PI);
+            while (dAng > Math.PI) dAng -= 2 * Math.PI;
+            while (dAng < -Math.PI) dAng += 2 * Math.PI;
+            const gauss = Math.exp(-(dAng * dAng) / (2 * 0.25 * 0.25));
+            u = 0.24 + 1.55 * gauss;
+            v = 0.48 + 0.48 * gauss;
+          } else if (p.seedType === 'turing_noise') {
+            // Near homogeneous equilibrium with mild multi-mode seed for quick radial budding
+            u = 0.82 + 0.14 * Math.cos(5 * ang + 0.4) + (Math.random() - 0.5) * 0.18;
+            v = 0.76 + (Math.random() - 0.5) * 0.08;
+          } else if (p.seedType === 'uniform_noise') {
+            // Smooth early embryonic cortex poised to buckle inside skull
+            u = 0.42 + (Math.random() - 0.5) * 0.06;
+            v = 0.68 + (Math.random() - 0.5) * 0.04;
+          }
+
+          cells.push({
+            x,
+            y,
+            vx: 0,
+            vy: 0,
+            fx: 0,
+            fy: 0,
+            u,
+            v,
+            age: Math.random() * 1.6,
+            ablated: false,
+            ablateX: x,
+            ablateY: y,
+            kappa: 1 / R,
+            theta: (2 * Math.PI) / N,
+            nx: Math.cos(ang), // outward (basal) normal
+            ny: Math.sin(ang),
+            thickness: CELL_THICKNESS,
+            mitosisFlash: 0
+          });
+        }
+
+        state.cells = cells;
+        computeGeometry(cells);
+        computeTelemetry();
+        syncControlsToState();
+      }
+
+      /* =======================================================================
+         5. GEOMETRY & CURVATURE COMPUTATION (Math Coords: +y UP, CCW Ring)
+         ======================================================================= */
+      function computeGeometry(cells) {
+        const N = cells.length;
+        let signedArea2 = 0;
+        let perimeter = 0;
+
+        for (let i = 0; i < N; i++) {
+          const prev = cells[(i - 1 + N) % N];
+          const curr = cells[i];
+          const next = cells[(i + 1) % N];
+
+          signedArea2 += curr.x * next.y - next.x * curr.y;
+
+          const v1x = curr.x - prev.x;
+          const v1y = curr.y - prev.y;
+          const L1 = Math.max(1e-4, Math.hypot(v1x, v1y));
+
+          const v2x = next.x - curr.x;
+          const v2y = next.y - curr.y;
+          const L2 = Math.max(1e-4, Math.hypot(v2x, v2y));
+
+          perimeter += L2;
+
+          // Turning angle theta: positive for CCW (convex outward), negative for CW (concave inward)
+          const cross = v1x * v2y - v1y * v2x;
+          const dot = v1x * v2x + v1y * v2y;
+          const theta = Math.atan2(cross, dot);
+
+          curr.theta = theta;
+          curr.kappa = theta / (0.5 * (L1 + L2));
+
+          // Smooth outward normal from average of adjacent outward edge normals
+          const n1x = v1y / L1;
+          const n1y = -v1x / L1;
+          const n2x = v2y / L2;
+          const n2y = -v2x / L2;
+          let nx = n1x + n2x;
+          let ny = n1y + n2y;
+          const nLen = Math.hypot(nx, ny);
+          if (nLen > 1e-4) {
+            curr.nx = nx / nLen;
+            curr.ny = ny / nLen;
+          } else {
+            curr.nx = n2x;
+            curr.ny = n2y;
+          }
+        }
+
+        state.telemetry.area = Math.max(100, 0.5 * signedArea2);
+        state.telemetry.perimeter = Math.max(1, perimeter);
+      }
+
+      /* =======================================================================
+         6. PHYSICS SUB-STEP ENGINE (8x per frame, unconditionally stable)
+         ======================================================================= */
+      function stepPhysics(substeps) {
+        const cells = state.cells;
+        const N = cells.length;
+        const baseTheta = (2 * Math.PI) / N;
+
+        const kEdge = 0.62;
+        const kBend = 165.0;
+        const kPressure = 0.042;
+        const kRepel = 3.8;
+        const kShell = 0.68;
+        const minDist = CELL_THICKNESS * 1.48;
+        const minDistNear = CELL_THICKNESS * 0.92;
+        const rLimit = SHELL_RADIUS - CELL_THICKNESS * 0.52;
+        const dt = 0.24;
+
+        // Target lumen area adapts gently with growth when unconfined
+        let areaGrowthFactor = 1.0;
+        if (!state.confinement) {
+          areaGrowthFactor = 1.0 + 0.28 * ((N - INITIAL_CELLS) / INITIAL_CELLS);
+        }
+        let targetArea = INITIAL_AREA * state.turgor * areaGrowthFactor;
+        if (state.confinement) {
+          targetArea = Math.min(targetArea, 0.80 * Math.PI * rLimit * rLimit);
+        }
+
+        for (let s = 0; s < substeps; s++) {
+          for (let i = 0; i < N; i++) {
+            cells[i].fx = 0;
+            cells[i].fy = 0;
+          }
+
+          // Compute area & edge springs + pressure
+          let signedArea2 = 0;
+          for (let i = 0; i < N; i++) {
+            const c = cells[i];
+            const nxt = cells[(i + 1) % N];
+            signedArea2 += c.x * nxt.y - nxt.x * c.y;
+          }
+          const area = 0.5 * signedArea2;
+          const areaErr = Math.max(-0.85, Math.min(1.25, (targetArea - area) / INITIAL_AREA));
+          const pressureMag = kPressure * areaErr + 0.0055 * state.turgor;
+
+          // 1. Edge springs & Hydrostatic lumen pressure
+          for (let i = 0; i < N; i++) {
+            const c = cells[i];
+            const nxt = cells[(i + 1) % N];
+            const dx = nxt.x - c.x;
+            const dy = nxt.y - c.y;
+            const dist = Math.max(1e-4, Math.hypot(dx, dy));
+
+            // Spring restoring rest edge length REST_EDGE_LEN
+            const fSpring = kEdge * (dist - REST_EDGE_LEN);
+            const sx = (dx / dist) * fSpring;
+            const sy = (dy / dist) * fSpring;
+            c.fx += sx;
+            c.fy += sy;
+            nxt.fx -= sx;
+            nxt.fy -= sy;
+
+            // Outward normal pressure force along edge
+            const nx = dy / dist;
+            const ny = -dx / dist;
+            const pForce = 0.5 * pressureMag * dist;
+            c.fx += nx * pForce;
+            c.fy += ny * pForce;
+            nxt.fx += nx * pForce;
+            nxt.fy += ny * pForce;
+          }
+
+          // 2. Exact Momentum-Conserving Bending Elasticity & Spontaneous Curvature
+          for (let i = 0; i < N; i++) {
+            const prev = cells[(i - 1 + N) % N];
+            const curr = cells[i];
+            const next = cells[(i + 1) % N];
+
+            const v1x = curr.x - prev.x;
+            const v1y = curr.y - prev.y;
+            const L1 = Math.max(4.5, Math.hypot(v1x, v1y));
+
+            const v2x = next.x - curr.x;
+            const v2y = next.y - curr.y;
+            const L2 = Math.max(4.5, Math.hypot(v2x, v2y));
+
+            const cross = v1x * v2y - v1y * v2x;
+            const dot = v1x * v2x + v1y * v2y;
+            const theta = Math.atan2(cross, dot);
+
+            // Spontaneous curvature modulated by activator u
+            const act = curr.ablated ? 0 : Math.max(0, curr.u - 0.55);
+            let theta0 = baseTheta + state.apical * act * 0.25;
+            if (theta0 < -0.78) theta0 = -0.78;
+            if (theta0 > 0.85) theta0 = 0.85;
+
+            const dTheta = theta - theta0;
+            const torque = kBend * dTheta;
+
+            // Gradients of theta w.r.t. prev, curr, next (exact zero net force & torque)
+            const invL1Sq = 1.0 / (L1 * L1);
+            const invL2Sq = 1.0 / (L2 * L2);
+
+            const gPrevX = -v1y * invL1Sq;
+            const gPrevY = v1x * invL1Sq;
+            const gNextX = -v2y * invL2Sq;
+            const gNextY = v2x * invL2Sq;
+
+            prev.fx -= torque * gPrevX;
+            prev.fy -= torque * gPrevY;
+            next.fx -= torque * gNextX;
+            next.fy -= torque * gNextY;
+            curr.fx += torque * (gPrevX + gNextX);
+            curr.fy += torque * (gPrevY + gNextY);
+          }
+
+          // 3. Steric Self-Avoidance via Spatial Hash Grid
+          rebuildSpatialHash(cells);
+          for (let i = 0; i < N; i++) {
+            const ci = cells[i];
+            const gx = Math.floor(ci.x / HASH_CELL);
+            const gy = Math.floor(ci.y / HASH_CELL);
+
+            for (let ox = -1; ox <= 1; ox++) {
+              for (let oy = -1; oy <= 1; oy++) {
+                const bucket = spatialGrid.get(hashKey(gx + ox, gy + oy));
+                if (!bucket) continue;
+                for (let b = 0; b < bucket.length; b++) {
+                  const j = bucket[b];
+                  if (j <= i) continue;
+
+                  const diff = j - i;
+                  const ringDist = Math.min(diff, N - diff);
+                  if (ringDist < 2) continue;
+
+                  const thresh = ringDist >= 4 ? minDist : minDistNear;
+                  const cj = cells[j];
+                  const dx = cj.x - ci.x;
+                  const dy = cj.y - ci.y;
+                  const distSq = dx * dx + dy * dy;
+
+                  if (distSq < thresh * thresh && distSq > 1e-6) {
+                    const dist = Math.sqrt(distSq);
+                    const overlap = 1.0 - dist / thresh;
+                    const fMag = kRepel * overlap * overlap * (ringDist >= 4 ? 1.0 : 0.65);
+                    const rx = (dx / dist) * fMag;
+                    const ry = (dy / dist) * fMag;
+                    ci.fx -= rx;
+                    ci.fy -= ry;
+                    cj.fx += rx;
+                    cj.fy += ry;
+                  }
+                }
+              }
+            }
+          }
+
+          // 4. Optional External Confinement Shell (Zona Pellucida / Cranial Vault)
+          if (state.confinement) {
+            for (let i = 0; i < N; i++) {
+              const c = cells[i];
+              const r = Math.hypot(c.x, c.y);
+              if (r > rLimit) {
+                const push = kShell * (r - rLimit);
+                c.fx -= (c.x / r) * push;
+                c.fy -= (c.y / r) * push;
+              }
+            }
+          }
+
+          // 5. Interactive Forceps Spring Tether
+          if (state.pointer.active && state.tool === 'forceps' && state.pointer.grabIndex >= 0 && state.pointer.grabIndex < N) {
+            const idx = state.pointer.grabIndex;
+            for (let offset = -2; offset <= 2; offset++) {
+              const k = (idx + offset + N) % N;
+              const c = cells[k];
+              if (c.ablated) continue;
+              const w = Math.exp(-(offset * offset) / 2.2);
+              const dx = state.pointer.wx - c.x;
+              const dy = state.pointer.wy - c.y;
+              c.fx += dx * 0.22 * w;
+              c.fy += dy * 0.22 * w;
+            }
+          }
+
+          // 6. Velocity Verlet / Low-Reynolds Viscous Damping Integration (Clamped)
+          for (let i = 0; i < N; i++) {
+            const c = cells[i];
+            if (c.ablated) {
+              c.x = c.ablateX;
+              c.y = c.ablateY;
+              c.vx = 0;
+              c.vy = 0;
+              continue;
+            }
+
+            // Clamp force to guarantee zero explosion
+            const fLen = Math.hypot(c.fx, c.fy);
+            if (fLen > 16.0) {
+              const sc = 16.0 / fLen;
+              c.fx *= sc;
+              c.fy *= sc;
+            }
+
+            c.vx = (c.vx + c.fx * dt) * 0.89;
+            c.vy = (c.vy + c.fy * dt) * 0.89;
+
+            const vLen = Math.hypot(c.vx, c.vy);
+            if (vLen > 8.5) {
+              const sc = 8.5 / vLen;
+              c.vx *= sc;
+              c.vy *= sc;
+            }
+
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+          }
+        }
+
+        // Gentle center-of-mass recentering when not actively pulling with Forceps
+        if (!(state.pointer.active && state.tool === 'forceps')) {
+          let sumX = 0, sumY = 0;
+          for (let i = 0; i < N; i++) {
+            sumX += cells[i].x;
+            sumY += cells[i].y;
+          }
+          const comX = sumX / N;
+          const comY = sumY / N;
+          const pull = state.confinement ? 0.015 : 0.06;
+          for (let i = 0; i < N; i++) {
+            cells[i].x -= comX * pull;
+            cells[i].y -= comY * pull;
+            if (cells[i].ablated) {
+              cells[i].ablateX -= comX * pull;
+              cells[i].ablateY -= comY * pull;
+            }
+          }
+        }
+
+        computeGeometry(cells);
+      }
+
+      /* =======================================================================
+         7. COUPLED REACTION-DIFFUSION PDE & CROSS-LUMEN PARACRINE SIGNALING
+         ======================================================================= */
+      const duBuf = new Float32Array(MAX_CELLS + 8);
+      const dvBuf = new Float32Array(MAX_CELLS + 8);
+      const paraFluxBuf = new Float32Array(MAX_CELLS + 8);
+
+      function stepReactionDiffusion(substeps) {
+        const cells = state.cells;
+        const N = cells.length;
+        const Du = state.Du;
+        const Dv = state.Dv;
+        const rho = state.rho;
+        const a = state.a;
+        const b = state.b;
+        const mechanoGain = state.mechano;
+        const paraStrength = state.paracrine;
+        const dtRD = 0.055; // CFL-safe even for Dv = 340
+
+        // 1. Cross-lumen paracrine signaling via spatial hash (once per frame)
+        paraFluxBuf.fill(0, 0, N);
+        const links = [];
+        const paraRadius = 78.0;
+
+        if (paraStrength > 0.01) {
+          rebuildSpatialHash(cells);
+          for (let i = 0; i < N; i++) {
+            const ci = cells[i];
+            if (ci.ablated) continue;
+            const gx = Math.floor(ci.x / HASH_CELL);
+            const gy = Math.floor(ci.y / HASH_CELL);
+
+            for (let ox = -2; ox <= 2; ox++) {
+              for (let oy = -2; oy <= 2; oy++) {
+                const bucket = spatialGrid.get(hashKey(gx + ox, gy + oy));
+                if (!bucket) continue;
+                for (let bi = 0; bi < bucket.length; bi++) {
+                  const j = bucket[bi];
+                  if (j <= i) continue;
+
+                  const diff = j - i;
+                  const ringDist = Math.min(diff, N - diff);
+                  if (ringDist < 9) continue;
+
+                  const cj = cells[j];
+                  if (cj.ablated) continue;
+
+                  const dx = cj.x - ci.x;
+                  const dy = cj.y - ci.y;
+                  const distSq = dx * dx + dy * dy;
+                  if (distSq >= paraRadius * paraRadius || distSq < 1e-4) continue;
+
+                  const dist = Math.sqrt(distSq);
+                  // Verify both cells' inward/apical faces point across the lumen toward each other
+                  const inI = -(dx * ci.nx + dy * ci.ny) / dist;
+                  const inJ = (dx * cj.nx + dy * cj.ny) / dist;
+                  if (inI < 0.12 || inJ < 0.12) continue;
+
+                  const weight = (1.0 - dist / paraRadius) * Math.min(1.0, inI * inJ * 2.2);
+                  const diffU = cj.u - ci.u;
+
+                  // Diffusive exchange + gentle asymmetric organizer induction
+                  const flux = paraStrength * 0.095 * diffU * weight;
+                  paraFluxBuf[i] += flux;
+                  paraFluxBuf[j] -= flux;
+
+                  if (ci.u > 0.95 && cj.u < 1.3) {
+                    paraFluxBuf[j] += paraStrength * 0.048 * (ci.u - 0.6) * weight;
+                  } else if (cj.u > 0.95 && ci.u < 1.3) {
+                    paraFluxBuf[i] += paraStrength * 0.048 * (cj.u - 0.6) * weight;
+                  }
+
+                  const strength = Math.max(ci.u, cj.u) * weight;
+                  if (strength > 0.24 && (Math.abs(diffU) > 0.14 || Math.max(ci.u, cj.u) > 0.9)) {
+                    links.push({ i, j, strength: Math.min(1, strength * 1.15) });
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Keep top active paracrine filaments for crisp visual legibility
+        if (links.length > 44) {
+          links.sort((p, q) => q.strength - p.strength);
+          links.length = 44;
+        }
+        state.paracrineLinks = links;
+
+        // Baseline circle curvature for normalized mechanosensing
+        const meanKappa = (2 * Math.PI) / Math.max(1, state.telemetry.perimeter);
+
+        // 2. Run CFL-safe reaction-diffusion substeps along adaptive arc-length ring
+        for (let s = 0; s < substeps; s++) {
+          for (let i = 0; i < N; i++) {
+            const c = cells[i];
+            if (c.ablated) {
+              duBuf[i] = 0;
+              dvBuf[i] = 0;
+              continue;
+            }
+
+            const prev = cells[(i - 1 + N) % N];
+            const next = cells[(i + 1) % N];
+
+            // Arc-length weighted 1D discrete Laplacian (with CFL floor on edge length)
+            const dL = Math.max(REST_EDGE_LEN * 0.72, Math.hypot(c.x - prev.x, c.y - prev.y));
+            const dR = Math.max(REST_EDGE_LEN * 0.72, Math.hypot(next.x - c.x, next.y - c.y));
+            const invAvg = 2.0 / (dL + dR);
+
+            // Neumann zero-flux boundary against ablated neighbors
+            const uPrev = prev.ablated ? c.u : prev.u;
+            const uNext = next.ablated ? c.u : next.u;
+            const vPrev = prev.ablated ? c.v : prev.v;
+            const vNext = next.ablated ? c.v : next.v;
+
+            const lapU = invAvg * ((uNext - c.u) / dR - (c.u - uPrev) / dL);
+            const lapV = invAvg * ((vNext - c.v) / dR - (c.v - vPrev) / dL);
+
+            // Saturating Gierer-Meinhardt kinetics
+            const u = c.u;
+            const v = Math.max(0.08, c.v);
+            const u2 = u * u;
+            const reactU = rho * (a - u + u2 / (v * (1.0 + 0.28 * u2)));
+            const reactV = rho * (b - v + u2);
+
+            // Normalized curvature mechanosensing (Piezo1 / YAP-TAZ analog)
+            const kappaNorm = Math.max(-1.2, Math.min(1.2, (c.kappa - meanKappa) * 26.0));
+            const mechanoTerm = mechanoGain * 0.048 * kappaNorm;
+
+            duBuf[i] = Du * lapU + reactU + mechanoTerm + paraFluxBuf[i];
+            dvBuf[i] = Dv * lapV + reactV;
+          }
+
+          for (let i = 0; i < N; i++) {
+            const c = cells[i];
+            if (c.ablated) {
+              c.u = 0.04;
+              c.v = 0.25;
+              continue;
+            }
+            c.u = Math.max(0.02, Math.min(2.6, c.u + duBuf[i] * dtRD));
+            c.v = Math.max(0.08, Math.min(3.5, c.v + dvBuf[i] * dtRD));
+          }
+        }
+      }
+
+      /* =======================================================================
+         8. DIFFERENTIAL CELL DIVISION (MITOSIS)
+         ======================================================================= */
+      function stepMitosis(dtFrame) {
+        const cells = state.cells;
+        const N = cells.length;
+
+        for (let i = 0; i < N; i++) {
+          cells[i].age += dtFrame;
+          if (cells[i].mitosisFlash > 0) {
+            cells[i].mitosisFlash = Math.max(0, cells[i].mitosisFlash - dtFrame * 1.6);
+          }
+        }
+
+        if (state.mitosis <= 0.005 || N >= MAX_CELLS) return;
+
+        // Limit to at most 1-2 divisions per frame for smooth biological growth
+        let divisionsThisFrame = 0;
+        const maxPerFrame = state.mitosis > 0.5 ? 2 : 1;
+
+        for (let i = 0; i < cells.length && cells.length < MAX_CELLS && divisionsThisFrame < maxPerFrame; i++) {
+          const c = cells[i];
+          if (c.ablated || c.age < 2.2) continue;
+
+          const nxt = cells[(i + 1) % cells.length];
+          if (nxt.ablated) continue;
+
+          let prob = 0;
+          if (state.mitosisMode === 'uniform') {
+            // Cortical proliferation & pure elastic buckling
+            prob = state.mitosis * 0.0046;
+          } else {
+            // Morphogen-stimulated mitosis (tip outgrowth in Hydra / mild growth in Gastrulation)
+            const morphDrive = Math.max(0.02, c.u - 0.45);
+            prob = state.mitosis * 0.0058 * morphDrive;
+          }
+
+          if (Math.random() < prob) {
+            const mx = 0.5 * (c.x + nxt.x);
+            const my = 0.5 * (c.y + nxt.y);
+            const jitter = (Math.random() - 0.5) * 0.04;
+            const daughter = {
+              x: mx,
+              y: my,
+              vx: 0.5 * (c.vx + nxt.vx),
+              vy: 0.5 * (c.vy + nxt.vy),
+              fx: 0,
+              fy: 0,
+              u: Math.max(0.02, Math.min(2.6, 0.5 * (c.u + nxt.u) + jitter)),
+              v: Math.max(0.08, Math.min(3.5, 0.5 * (c.v + nxt.v))),
+              age: 0,
+              ablated: false,
+              ablateX: mx,
+              ablateY: my,
+              kappa: 0.5 * (c.kappa + nxt.kappa),
+              theta: 0.5 * (c.theta + nxt.theta),
+              nx: c.nx,
+              ny: c.ny,
+              thickness: CELL_THICKNESS,
+              mitosisFlash: 1.0
+            };
+            c.age = 0;
+            c.mitosisFlash = 0.7;
+            cells.splice(i + 1, 0, daughter);
+            divisionsThisFrame++;
+            i++; // skip newly inserted cell
+          }
+        }
+      }
+
+      /* =======================================================================
+         9. INTERACTIVE EMBRYOLOGY TOOLS (Canvas Direct Manipulation)
+         ======================================================================= */
+      function applyPointerTool() {
+        if (!state.pointer.active) return;
+        const cells = state.cells;
+        const N = cells.length;
+        const wx = state.pointer.wx;
+        const wy = state.pointer.wy;
+        const tool = state.tool;
+
+        if (tool === 'pipette' || tool === 'inhibitor') {
+          const radius = 44.0;
+          const r2 = radius * radius;
+          for (let i = 0; i < N; i++) {
+            const c = cells[i];
+            if (c.ablated) continue;
+            const dx = c.x - wx;
+            const dy = c.y - wy;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < r2) {
+              const w = 1.0 - Math.sqrt(d2) / radius;
+              if (tool === 'pipette') {
+                c.u = Math.min(2.45, c.u + 0.34 * w);
+                c.v = Math.max(0.18, c.v - 0.04 * w);
+              } else {
+                c.u = Math.max(0.03, c.u - 0.38 * w);
+                c.v = Math.min(3.2, c.v + 0.28 * w);
+              }
+            }
+          }
+        } else if (tool === 'ablate') {
+          const radius = 26.0;
+          const r2 = radius * radius;
+          for (let i = 0; i < N; i++) {
+            const c = cells[i];
+            const dx = c.x - wx;
+            const dy = c.y - wy;
+            if (dx * dx + dy * dy < r2) {
+              c.ablated = true;
+              c.ablateX = c.x;
+              c.ablateY = c.y;
+              c.vx = 0;
+              c.vy = 0;
+              c.u = 0.04;
+              c.v = 0.25;
+            }
+          }
+        }
+      }
+
+      function findNearestCell(wx, wy, maxDist) {
+        const cells = state.cells;
+        let bestIdx = -1;
+        let bestD2 = maxDist * maxDist;
+        for (let i = 0; i < cells.length; i++) {
+          const dx = cells[i].x - wx;
+          const dy = cells[i].y - wy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      /* =======================================================================
+         10. BIOPHYSICAL TELEMETRY (Isoperimetric, Pearson r, Fourier Spectrum)
+         ======================================================================= */
+      function computeTelemetry() {
+        const cells = state.cells;
+        const N = cells.length;
+        const tel = state.telemetry;
+
+        // 1. Isoperimetric Quotient Q = 4 * pi * A / P^2
+        const iso = (4 * Math.PI * tel.area) / (tel.perimeter * tel.perimeter);
+        tel.isoperimetric = Math.max(0.01, Math.min(1.0, iso));
+
+        // 2. Pearson Correlation r(u, kappa) & OLS Regression Line
+        let count = 0;
+        let sumK = 0, sumU = 0;
+        for (let i = 0; i < N; i++) {
+          if (cells[i].ablated) continue;
+          sumK += cells[i].kappa;
+          sumU += cells[i].u;
+          count++;
+        }
+        if (count > 2) {
+          const meanK = sumK / count;
+          const meanU = sumU / count;
+          let cov = 0, varK = 0, varU = 0;
+          for (let i = 0; i < N; i++) {
+            if (cells[i].ablated) continue;
+            const dk = cells[i].kappa - meanK;
+            const du = cells[i].u - meanU;
+            cov += dk * du;
+            varK += dk * dk;
+            varU += du * du;
+          }
+          if (varK > 1e-10 && varU > 1e-8) {
+            tel.corr = Math.max(-1, Math.min(1, cov / Math.sqrt(varK * varU)));
+            tel.regSlope = cov / varK;
+            tel.regIntercept = meanU - tel.regSlope * meanK;
+          } else {
+            tel.corr = 0;
+            tel.regSlope = 0;
+            tel.regIntercept = meanU;
+          }
+        }
+
+        // 3. Uniform Arc-Length Resampled Radial Fourier Harmonics (m = 2..10)
+        let cx = 0, cy = 0;
+        const cumS = new Float32Array(N + 1);
+        cumS[0] = 0;
+        for (let i = 0; i < N; i++) {
+          cx += cells[i].x;
+          cy += cells[i].y;
+          const nxt = cells[(i + 1) % N];
+          cumS[i + 1] = cumS[i] + Math.hypot(nxt.x - cells[i].x, nxt.y - cells[i].y);
+        }
+        cx /= N;
+        cy /= N;
+        const totalP = Math.max(1e-4, cumS[N]);
+
+        const M = 128;
+        const rad = new Float32Array(M);
+        let meanR = 0;
+        let seg = 0;
+
+        for (let k = 0; k < M; k++) {
+          const targetS = (k / M) * totalP;
+          while (seg < N - 1 && cumS[seg + 1] < targetS) seg++;
+          const segLen = Math.max(1e-5, cumS[seg + 1] - cumS[seg]);
+          const t = (targetS - cumS[seg]) / segLen;
+          const c0 = cells[seg];
+          const c1 = cells[(seg + 1) % N];
+          const px = c0.x + (c1.x - c0.x) * t - cx;
+          const py = c0.y + (c1.y - c0.y) * t - cy;
+          const r = Math.hypot(px, py);
+          rad[k] = r;
+          meanR += r;
+        }
+        meanR = Math.max(1, meanR / M);
+
+        let bestM = 2;
+        let bestAmp = -1;
+        for (let m = 2; m <= 10; m++) {
+          let re = 0, im = 0;
+          const freq = (2 * Math.PI * m) / M;
+          for (let k = 0; k < M; k++) {
+            const angle = freq * k;
+            re += rad[k] * Math.cos(angle);
+            im += rad[k] * Math.sin(angle);
+          }
+          const amp = (2.0 / M) * Math.hypot(re, im) / meanR;
+          tel.harmonics[m] = amp;
+          if (amp > bestAmp) {
+            bestAmp = amp;
+            bestM = m;
+          }
+        }
+        tel.dominantMode = bestM;
+      }
+
+      /* =======================================================================
+         11. ARCHIVAL MONOGRAPH PLATE RENDERER
+         ======================================================================= */
+      const simCanvas = document.getElementById('simCanvas');
+      const ctx = simCanvas.getContext('2d');
+      const phaseCanvas = document.getElementById('phaseCanvas');
+      const pCtx = phaseCanvas.getContext('2d');
+      const fourierCanvas = document.getElementById('fourierCanvas');
+      const fCtx = fourierCanvas.getContext('2d');
+
+      function worldToScreen(wx, wy) {
+        return {
+          x: state.view.cx + wx * state.view.scale,
+          y: state.view.cy - wy * state.view.scale
+        };
+      }
+
+      function screenToWorld(sx, sy) {
+        return {
+          x: (sx - state.view.cx) / state.view.scale,
+          y: (state.view.cy - sy) / state.view.scale
+        };
+      }
+
+      // Clean archival pigment ramp: warm vellum -> rose ochre -> rich vermilion/carmine
+      function pigmentForU(u) {
+        const t = Math.max(0, Math.min(1, (u - 0.20) / 1.65));
+        let r, g, b;
+        if (t < 0.45) {
+          const s = t / 0.45;
+          r = Math.round(246 + (232 - 246) * s);
+          g = Math.round(241 + (182 - 241) * s);
+          b = Math.round(231 + (164 - 231) * s);
+        } else {
+          const s = (t - 0.45) / 0.55;
+          r = Math.round(232 + (194 - 232) * s);
+          g = Math.round(182 + (59 - 182) * s);
+          b = Math.round(164 + (43 - 164) * s);
+        }
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function renderPlate() {
+        const { width, height, cx, cy, scale } = state.view;
+        const cells = state.cells;
+        const N = cells.length;
+
+        // 1. Vellum Paper Background
+        ctx.fillStyle = '#F4EFE6';
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Architectural Millimeter Grid (subtle archival drafting lines)
+        const minorStep = 22;
+        const majorStep = minorStep * 5;
+
+        ctx.beginPath();
+        for (let x = cx % minorStep; x < width; x += minorStep) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+        }
+        for (let y = cy % minorStep; y < height; y += minorStep) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+        }
+        ctx.strokeStyle = 'rgba(26, 29, 32, 0.036)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.beginPath();
+        for (let x = cx % majorStep; x < width; x += majorStep) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+        }
+        for (let y = cy % majorStep; y < height; y += majorStep) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+        }
+        ctx.strokeStyle = 'rgba(26, 29, 32, 0.075)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // 3. Circular Measurement Reticle & Degree Ticks
+        const retR = SHELL_RADIUS * scale;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(26, 29, 32, 0.13)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, retR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crosshair axes at center
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, cy);
+        ctx.lineTo(cx + 8, cy);
+        ctx.moveTo(cx, cy - 8);
+        ctx.lineTo(cx, cy + 8);
+        ctx.stroke();
+
+        // 15-degree archival ticks around reticle
+        ctx.beginPath();
+        for (let deg = 0; deg < 360; deg += 15) {
+          const rad = (deg * Math.PI) / 180;
+          const isMajor = deg % 90 === 0;
+          const tickIn = retR - (isMajor ? 7 : 3.5);
+          const tickOut = retR + (isMajor ? 5 : 2.5);
+          ctx.moveTo(cx + Math.cos(rad) * tickIn, cy - Math.sin(rad) * tickIn);
+          ctx.lineTo(cx + Math.cos(rad) * tickOut, cy - Math.sin(rad) * tickOut);
+        }
+        ctx.strokeStyle = 'rgba(26, 29, 32, 0.22)';
+        ctx.stroke();
+
+        // Cardinal degree labels
+        ctx.font = '9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.fillStyle = 'rgba(26, 29, 32, 0.34)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('90\u00B0', cx, cy - retR - 14);
+        ctx.fillText('270\u00B0', cx, cy + retR + 14);
+        ctx.textAlign = 'left';
+        ctx.fillText('0\u00B0', cx + retR + 9, cy);
+        ctx.textAlign = 'right';
+        ctx.fillText('180\u00B0', cx - retR - 9, cy);
+        ctx.restore();
+
+        // 4. Optional External Confinement Shell (Zona Pellucida / Cranial Vault)
+        if (state.confinement) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, retR, 0, Math.PI * 2);
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = '#1A1D20';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, retR + 3.5, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(26, 29, 32, 0.32)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+
+          ctx.font = 'italic 11px Georgia, serif';
+          ctx.fillStyle = '#52504A';
+          ctx.textAlign = 'center';
+          ctx.fillText('Cranial Vault / Zona Pellucida Confinement', cx, cy - retR - 26);
+          ctx.restore();
+        }
+
+        // 5. Compute Exact Double-Walled Epithelial Trapezoid Geometry
+        // Shared lateral wall junctions between cell i and i+1 guarantee zero gaps & natural bottle-cell wedging
+        const bJuncX = new Float32Array(N);
+        const bJuncY = new Float32Array(N);
+        const aJuncX = new Float32Array(N);
+        const aJuncY = new Float32Array(N);
+        const bCentX = new Float32Array(N);
+        const bCentY = new Float32Array(N);
+        const aCentX = new Float32Array(N);
+        const aCentY = new Float32Array(N);
+
+        const halfH = CELL_THICKNESS * 0.5;
+
+        for (let i = 0; i < N; i++) {
+          const c = cells[i];
+          const nxt = cells[(i + 1) % N];
+          const dx = nxt.x - c.x;
+          const dy = nxt.y - c.y;
+          const len = Math.max(1e-4, Math.hypot(dx, dy));
+          const enx = dy / len;
+          const eny = -dx / len;
+          const mx = 0.5 * (c.x + nxt.x);
+          const my = 0.5 * (c.y + nxt.y);
+
+          bJuncX[i] = cx + (mx + enx * halfH) * scale;
+          bJuncY[i] = cy - (my + eny * halfH) * scale;
+          aJuncX[i] = cx + (mx - enx * halfH) * scale;
+          aJuncY[i] = cy - (my - eny * halfH) * scale;
+
+          bCentX[i] = cx + (c.x + c.nx * halfH) * scale;
+          bCentY[i] = cy - (c.y + c.ny * halfH) * scale;
+          aCentX[i] = cx + (c.x - c.nx * halfH) * scale;
+          aCentY[i] = cy - (c.y - c.ny * halfH) * scale;
+        }
+
+        // 6. Subtle Interior Blastocoel Lumen Wash
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          if (i === 0) ctx.moveTo(aCentX[i], aCentY[i]);
+          else ctx.lineTo(aCentX[i], aCentY[i]);
+          ctx.lineTo(aJuncX[i], aJuncY[i]);
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(46, 82, 102, 0.052)';
+        ctx.fill();
+        ctx.restore();
+
+        // 7. Cross-Lumen Paracrine Signaling Filaments
+        if (state.showParacrine && state.paracrineLinks.length > 0) {
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.05;
+          for (let k = 0; k < state.paracrineLinks.length; k++) {
+            const lk = state.paracrineLinks[k];
+            if (lk.i >= N || lk.j >= N) continue;
+            const alpha = Math.min(0.75, 0.16 + lk.strength * 0.62);
+            ctx.strokeStyle = `rgba(194, 59, 43, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.moveTo(aCentX[lk.i], aCentY[lk.i]);
+            ctx.lineTo(aCentX[lk.j], aCentY[lk.j]);
+            ctx.stroke();
+
+            // Delicate terminal signaling nodes
+            ctx.fillStyle = `rgba(194, 59, 43, ${Math.min(0.9, alpha + 0.15).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(aCentX[lk.i], aCentY[lk.i], 1.6, 0, Math.PI * 2);
+            ctx.arc(aCentX[lk.j], aCentY[lk.j], 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 8. Inhibitor (v) Outer Prussian Slate Ticks (when enabled)
+        if (state.showInhibitor) {
+          ctx.save();
+          for (let i = 0; i < N; i++) {
+            const c = cells[i];
+            if (c.ablated) continue;
+            const vExcess = Math.max(0, c.v - 0.35);
+            if (vExcess < 0.06) continue;
+            const tickLen = Math.min(18, vExcess * 6.8) * scale;
+            const x0 = cx + (c.x + c.nx * (halfH + 2.5)) * scale;
+            const y0 = cy - (c.y + c.ny * (halfH + 2.5)) * scale;
+            const x1 = x0 + c.nx * tickLen;
+            const y1 = y0 - c.ny * tickLen;
+
+            ctx.strokeStyle = 'rgba(46, 82, 102, 0.68)';
+            ctx.lineWidth = 1.15;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+
+            if (vExcess > 0.45) {
+              ctx.fillStyle = '#2E5266';
+              ctx.beginPath();
+              ctx.arc(x1, y1, 1.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+
+        // 9. Epithelial Cell Polygons, Nuclei, Actin Belt, & Ablation Hatch
+        for (let i = 0; i < N; i++) {
+          const c = cells[i];
+          const prevIdx = (i - 1 + N) % N;
+
+          ctx.beginPath();
+          ctx.moveTo(bJuncX[prevIdx], bJuncY[prevIdx]);
+          ctx.lineTo(bCentX[i], bCentY[i]);
+          ctx.lineTo(bJuncX[i], bJuncY[i]);
+          ctx.lineTo(aJuncX[i], aJuncY[i]);
+          ctx.lineTo(aCentX[i], aCentY[i]);
+          ctx.lineTo(aJuncX[prevIdx], aJuncY[prevIdx]);
+          ctx.closePath();
+
+          if (c.ablated) {
+            ctx.fillStyle = '#CFC8BC';
+            ctx.fill();
+
+            // Crisp diagonal ink hatch inside ablated cell
+            ctx.save();
+            ctx.clip();
+            const sx = cx + c.x * scale;
+            const sy = cy - c.y * scale;
+            const r = CELL_THICKNESS * scale;
+            ctx.strokeStyle = 'rgba(26, 29, 32, 0.55)';
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            for (let d = -r * 1.4; d <= r * 1.4; d += 4.2) {
+              ctx.moveTo(sx + d - r, sy - r);
+              ctx.lineTo(sx + d + r, sy + r);
+            }
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            ctx.fillStyle = pigmentForU(c.u);
+            ctx.fill();
+          }
+
+          // Crisp ink cellular outline
+          ctx.strokeStyle = '#1A1D20';
+          ctx.lineWidth = 1.05;
+          ctx.stroke();
+
+          if (!c.ablated) {
+            // Bold carmine apical actomyosin purse-string on strongly constricting cells
+            if (c.u > 0.72 && Math.abs(state.apical) > 0.12) {
+              const intensity = Math.min(1, (c.u - 0.65) / 1.15);
+              ctx.save();
+              ctx.strokeStyle = state.apical < 0 ? '#8E1B11' : '#C23B2B';
+              ctx.lineWidth = (1.6 + intensity * 1.8) * Math.min(1.2, scale * 0.85);
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              if (state.apical < 0) {
+                // Apical (inner) contractile face
+                ctx.moveTo(aJuncX[prevIdx], aJuncY[prevIdx]);
+                ctx.lineTo(aCentX[i], aCentY[i]);
+                ctx.lineTo(aJuncX[i], aJuncY[i]);
+              } else {
+                // Basal (outer) active budding face
+                ctx.moveTo(bJuncX[prevIdx], bJuncY[prevIdx]);
+                ctx.lineTo(bCentX[i], bCentY[i]);
+                ctx.lineTo(bJuncX[i], bJuncY[i]);
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Biological Cell Nucleus (shifts apically during apical constriction)
+            const shiftFactor = c.u > 0.6 ? Math.max(-0.26, Math.min(0.26, state.apical * (c.u - 0.55) * 0.14)) : 0;
+            const nucX = cx + (c.x + c.nx * CELL_THICKNESS * shiftFactor) * scale;
+            const nucY = cy - (c.y + c.ny * CELL_THICKNESS * shiftFactor) * scale;
+            ctx.fillStyle = c.u > 1.35 ? '#2B0E0C' : '#1A1D20';
+            ctx.beginPath();
+            ctx.arc(nucX, nucY, Math.max(1.25, 1.55 * Math.min(1.15, scale * 0.82)), 0, Math.PI * 2);
+            ctx.fill();
+
+            // Delicate mitotic division ring pulse for freshly divided cells
+            if (c.mitosisFlash > 0.05) {
+              ctx.strokeStyle = `rgba(26, 29, 32, ${(c.mitosisFlash * 0.7).toFixed(2)})`;
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.arc(nucX, nucY, (2.6 + (1 - c.mitosisFlash) * 3.0), 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 10. Local Signed Curvature Vectors (kappa) Overlay
+        if (state.showCurvature) {
+          ctx.save();
+          const meanK = (2 * Math.PI) / Math.max(1, state.telemetry.perimeter);
+          for (let i = 0; i < N; i += 2) {
+            const c = cells[i];
+            const dk = c.kappa - meanK;
+            if (Math.abs(dk) < 0.0025) continue;
+            const vecLen = Math.max(-28, Math.min(28, dk * 620)) * scale;
+            const x0 = cx + c.x * scale;
+            const y0 = cy - c.y * scale;
+            const x1 = x0 + c.nx * vecLen;
+            const y1 = y0 - c.ny * vecLen;
+
+            ctx.strokeStyle = dk > 0 ? '#B87D2A' : '#2E5266';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+
+            ctx.fillStyle = dk > 0 ? '#B87D2A' : '#2E5266';
+            ctx.beginPath();
+            ctx.arc(x1, y1, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 11. Interactive Tool Reticle & Forceps Tether
+        if (state.pointer.hovering || state.pointer.active) {
+          const ps = worldToScreen(state.pointer.wx, state.pointer.wy);
+          ctx.save();
+          if (state.tool === 'pipette' || state.tool === 'inhibitor') {
+            const rPx = 44.0 * scale;
+            ctx.beginPath();
+            ctx.arc(ps.x, ps.y, rPx, 0, Math.PI * 2);
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = state.tool === 'pipette' ? '#C23B2B' : '#2E5266';
+            ctx.lineWidth = state.pointer.active ? 1.5 : 1.0;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            // Pipette crosshair
+            ctx.beginPath();
+            ctx.moveTo(ps.x - 5, ps.y);
+            ctx.lineTo(ps.x + 5, ps.y);
+            ctx.moveTo(ps.x, ps.y - 5);
+            ctx.lineTo(ps.x, ps.y + 5);
+            ctx.stroke();
+          } else if (state.tool === 'ablate') {
+            const rPx = 26.0 * scale;
+            ctx.beginPath();
+            ctx.arc(ps.x, ps.y, rPx, 0, Math.PI * 2);
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = '#1A1D20';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(ps.x - 5, ps.y - 5);
+            ctx.lineTo(ps.x + 5, ps.y + 5);
+            ctx.moveTo(ps.x + 5, ps.y - 5);
+            ctx.lineTo(ps.x - 5, ps.y + 5);
+            ctx.stroke();
+          } else if (state.tool === 'forceps' && state.pointer.active && state.pointer.grabIndex >= 0 && state.pointer.grabIndex < N) {
+            const gCell = cells[state.pointer.grabIndex];
+            const gs = worldToScreen(gCell.x, gCell.y);
+            ctx.strokeStyle = '#B87D2A';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([4, 2]);
+            ctx.beginPath();
+            ctx.moveTo(gs.x, gs.y);
+            ctx.lineTo(ps.x, ps.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#B87D2A';
+            ctx.beginPath();
+            ctx.arc(gs.x, gs.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#1A1D20';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(ps.x, ps.y, 5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      /* =======================================================================
+         12. LIVE DIAGNOSTIC MINI-PLOTS (Phase u vs kappa & Fourier Harmonics)
+         ======================================================================= */
+      function renderPhasePlot() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = phaseCanvas.width / dpr;
+        const h = phaseCanvas.height / dpr;
+        if (w < 10 || h < 10) return;
+
+        pCtx.save();
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pCtx.fillStyle = '#F9F6F0';
+        pCtx.fillRect(0, 0, w, h);
+
+        const padL = 20, padR = 6, padT = 8, padB = 16;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+
+        const kMin = -0.045, kMax = 0.055;
+        const uMin = 0.0, uMax = 2.5;
+
+        const mapX = (k) => padL + ((Math.max(kMin, Math.min(kMax, k)) - kMin) / (kMax - kMin)) * pw;
+        const mapY = (u) => padT + ph - ((Math.max(uMin, Math.min(uMax, u)) - uMin) / (uMax - uMin)) * ph;
+
+        // Zero-curvature vertical dashed axis
+        const x0 = mapX(0);
+        pCtx.strokeStyle = 'rgba(26, 29, 32, 0.25)';
+        pCtx.lineWidth = 1;
+        pCtx.setLineDash([2, 2]);
+        pCtx.beginPath();
+        pCtx.moveTo(x0, padT);
+        pCtx.lineTo(x0, padT + ph);
+        pCtx.stroke();
+        pCtx.setLineDash([]);
+
+        // Plot border axes
+        pCtx.strokeStyle = 'rgba(26, 29, 32, 0.55)';
+        pCtx.beginPath();
+        pCtx.moveTo(padL, padT);
+        pCtx.lineTo(padL, padT + ph);
+        pCtx.lineTo(padL + pw, padT + ph);
+        pCtx.stroke();
+
+        // Scatter dots for every cell
+        const cells = state.cells;
+        for (let i = 0; i < cells.length; i++) {
+          const c = cells[i];
+          const px = mapX(c.kappa);
+          const py = mapY(c.u);
+          if (c.ablated) {
+            pCtx.fillStyle = '#9C968A';
+            pCtx.fillRect(px - 1.2, py - 1.2, 2.4, 2.4);
+          } else {
+            pCtx.fillStyle = 'rgba(194, 59, 43, 0.78)';
+            pCtx.beginPath();
+            pCtx.arc(px, py, 1.9, 0, Math.PI * 2);
+            pCtx.fill();
+          }
+        }
+
+        // Live OLS Regression Trend Line
+        const tel = state.telemetry;
+        const yAtMin = tel.regIntercept + tel.regSlope * kMin;
+        const yAtMax = tel.regIntercept + tel.regSlope * kMax;
+        pCtx.save();
+        pCtx.beginPath();
+        pCtx.rect(padL, padT, pw, ph);
+        pCtx.clip();
+        pCtx.strokeStyle = '#1A1D20';
+        pCtx.lineWidth = Math.abs(tel.corr) >= 0.28 ? 1.35 : 0.9;
+        if (Math.abs(tel.corr) < 0.28) pCtx.setLineDash([3, 3]);
+        pCtx.beginPath();
+        pCtx.moveTo(mapX(kMin), mapY(yAtMin));
+        pCtx.lineTo(mapX(kMax), mapY(yAtMax));
+        pCtx.stroke();
+        pCtx.restore();
+
+        // Axis annotations
+        pCtx.font = '8.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        pCtx.fillStyle = '#52504A';
+        pCtx.textAlign = 'center';
+        pCtx.fillText('\u03BA = 0', x0, h - 4);
+        pCtx.textAlign = 'left';
+        pCtx.fillText('u', 4, padT + 7);
+        pCtx.fillText('0', 5, padT + ph);
+
+        pCtx.restore();
+      }
+
+      function renderFourierPlot() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = fourierCanvas.width / dpr;
+        const h = fourierCanvas.height / dpr;
+        if (w < 10 || h < 10) return;
+
+        fCtx.save();
+        fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fCtx.fillStyle = '#F9F6F0';
+        fCtx.fillRect(0, 0, w, h);
+
+        const padL = 8, padR = 6, padT = 10, padB = 16;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+        const harmonics = state.telemetry.harmonics;
+
+        // Dynamic ceiling with floor so early small harmonics are legible without jitter
+        let maxVal = 0.18;
+        for (let m = 2; m <= 10; m++) {
+          if (harmonics[m] > maxVal) maxVal = harmonics[m];
+        }
+        maxVal *= 1.12;
+
+        // Subtle horizontal guide lines
+        fCtx.strokeStyle = 'rgba(26, 29, 32, 0.10)';
+        fCtx.lineWidth = 1;
+        fCtx.beginPath();
+        fCtx.moveTo(padL, padT + ph * 0.5);
+        fCtx.lineTo(padL + pw, padT + ph * 0.5);
+        fCtx.moveTo(padL, padT);
+        fCtx.lineTo(padL + pw, padT);
+        fCtx.stroke();
+
+        // Baseline
+        fCtx.strokeStyle = 'rgba(26, 29, 32, 0.55)';
+        fCtx.beginPath();
+        fCtx.moveTo(padL, padT + ph);
+        fCtx.lineTo(padL + pw, padT + ph);
+        fCtx.stroke();
+
+        const numBars = 9; // m = 2..10
+        const slotW = pw / numBars;
+        const barW = Math.max(5, slotW * 0.62);
+
+        fCtx.font = '8.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        fCtx.textAlign = 'center';
+
+        for (let idx = 0; idx < numBars; idx++) {
+          const m = idx + 2;
+          const amp = harmonics[m];
+          const bh = Math.max(1.5, (amp / maxVal) * ph);
+          const bx = padL + idx * slotW + (slotW - barW) * 0.5;
+          const by = padT + ph - bh;
+
+          const isDom = m === state.telemetry.dominantMode && amp > 0.015;
+          fCtx.fillStyle = isDom ? '#C23B2B' : '#1A1D20';
+          fCtx.fillRect(bx, by, barW, bh);
+
+          fCtx.fillStyle = isDom ? '#C23B2B' : '#52504A';
+          fCtx.fillText(String(m), bx + barW * 0.5, h - 4);
+        }
+
+        fCtx.restore();
+      }
+
+      /* =======================================================================
+         13. DOM TELEMETRY & UI SYNCHRONIZATION
+         ======================================================================= */
+      const els = {
+        specimenFig: document.getElementById('specimenFig'),
+        specimenSubtitle: document.getElementById('specimenSubtitle'),
+        specimenHint: document.getElementById('specimenHint'),
+        scaleRule: document.getElementById('scaleRule'),
+        kpiCells: document.getElementById('kpiCells'),
+        kpiAge: document.getElementById('kpiAge'),
+        kpiIso: document.getElementById('kpiIso'),
+        kpiCorr: document.getElementById('kpiCorr'),
+        phaseSlopeLabel: document.getElementById('phaseSlopeLabel'),
+        dominantModeLabel: document.getElementById('dominantModeLabel'),
+        slApical: document.getElementById('slApical'),
+        slMechano: document.getElementById('slMechano'),
+        slParacrine: document.getElementById('slParacrine'),
+        slMitosis: document.getElementById('slMitosis'),
+        slTurgor: document.getElementById('slTurgor'),
+        valApical: document.getElementById('valApical'),
+        valMechano: document.getElementById('valMechano'),
+        valParacrine: document.getElementById('valParacrine'),
+        valMitosis: document.getElementById('valMitosis'),
+        valTurgor: document.getElementById('valTurgor'),
+        tgConfinement: document.getElementById('tgConfinement'),
+        tgCurvature: document.getElementById('tgCurvature'),
+        tgParacrine: document.getElementById('tgParacrine'),
+        tgInhibitor: document.getElementById('tgInhibitor'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        iconPause: document.getElementById('iconPause'),
+        iconPlay: document.getElementById('iconPlay'),
+        labelPlayPause: document.getElementById('labelPlayPause'),
+        btnReset: document.getElementById('btnReset'),
+        btnPerturb: document.getElementById('btnPerturb'),
+        btnNotes: document.getElementById('btnNotes'),
+        btnCloseNotes: document.getElementById('btnCloseNotes'),
+        notesModal: document.getElementById('notesModal')
+      };
+
+      function syncControlsToState() {
+        const p = PRESETS[state.presetKey];
+        els.specimenFig.textContent = p.fig;
+        els.specimenSubtitle.textContent = p.subtitle;
+        els.specimenHint.textContent = p.hint;
+
+        els.slApical.value = state.apical.toFixed(2);
+        els.valApical.textContent = (state.apical >= 0 ? '+' : '') + state.apical.toFixed(2);
+        els.slMechano.value = state.mechano.toFixed(2);
+        els.valMechano.textContent = state.mechano.toFixed(2);
+        els.slParacrine.value = state.paracrine.toFixed(2);
+        els.valParacrine.textContent = state.paracrine.toFixed(2);
+        els.slMitosis.value = state.mitosis.toFixed(2);
+        els.valMitosis.textContent = state.mitosis.toFixed(2);
+        els.slTurgor.value = state.turgor.toFixed(2);
+        els.valTurgor.textContent = state.turgor.toFixed(2);
+
+        els.tgConfinement.checked = state.confinement;
+        els.tgCurvature.checked = state.showCurvature;
+        els.tgParacrine.checked = state.showParacrine;
+        els.tgInhibitor.checked = state.showInhibitor;
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === state.presetKey);
+        });
+      }
+
+      function updateTelemetryDOM() {
+        const tel = state.telemetry;
+        els.kpiCells.textContent = String(state.cells.length);
+        els.kpiAge.textContent = `${state.simTime.toFixed(1)} h`;
+        els.kpiIso.textContent = tel.isoperimetric.toFixed(2);
+
+        const rStr = (tel.corr >= 0 ? '+' : '') + tel.corr.toFixed(2);
+        els.kpiCorr.textContent = rStr;
+        els.kpiCorr.className = 'kpi-value' + (tel.corr > 0.42 ? ' strong-pos' : tel.corr < -0.42 ? ' strong-neg' : '');
+        els.phaseSlopeLabel.textContent = `r = ${rStr}`;
+        els.dominantModeLabel.textContent = `m* = ${tel.dominantMode}`;
+      }
+
+      function setTool(toolName) {
+        state.tool = toolName;
+        state.pointer.grabIndex = -1;
+        document.querySelectorAll('[data-tool]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tool === toolName);
+        });
+        simCanvas.style.cursor = toolName === 'forceps' ? 'grab' : 'crosshair';
+      }
+
+      function setPlaying(val) {
+        state.playing = val;
+        els.btnPlayPause.classList.toggle('active', val);
+        els.iconPause.style.display = val ? '' : 'none';
+        els.iconPlay.style.display = val ? 'none' : '';
+        els.labelPlayPause.textContent = val ? 'Pause' : 'Play';
+      }
+
+      /* =======================================================================
+         14. EVENT LISTENERS & HIGH-DPI RESIZE OBSERVER
+         ======================================================================= */
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const stage = document.getElementById('canvasStage');
+        const rect = stage.getBoundingClientRect();
+        const w = Math.max(200, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+
+        simCanvas.width = Math.round(w * dpr);
+        simCanvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        state.view.width = w;
+        state.view.height = h;
+        state.view.dpr = dpr;
+        state.view.cx = w * 0.5;
+        // Slight vertical breathing room for desktop floating tool dock
+        state.view.cy = window.innerWidth >= 900 ? h * 0.48 : h * 0.50;
+        const minDim = Math.min(w, h);
+        state.view.scale = minDim / 415;
+
+        // Scale bar represents 75 world units = 100 um
+        const barPx = Math.max(36, Math.round(75 * state.view.scale));
+        els.scaleRule.style.width = `${barPx}px`;
+
+        // Resize diagnostic mini-canvases crisply
+        [phaseCanvas, fourierCanvas].forEach((c) => {
+          const r = c.getBoundingClientRect();
+          if (r.width > 10 && r.height > 10) {
+            c.width = Math.round(r.width * dpr);
+            c.height = Math.round(r.height * dpr);
+          }
+        });
+      }
+
+      const ro = new ResizeObserver(() => {
+        resizeCanvases();
+        renderPlate();
+        renderPhasePlot();
+        renderFourierPlot();
+      });
+      ro.observe(document.getElementById('canvasStage'));
+      ro.observe(phaseCanvas);
+
+      // Unified Pointer Events on Plate Canvas (Mouse + iPhone Touch)
+      function updatePointerCoords(e) {
+        const rect = simCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const w = screenToWorld(sx, sy);
+        state.pointer.sx = sx;
+        state.pointer.sy = sy;
+        state.pointer.wx = w.x;
+        state.pointer.wy = w.y;
+      }
+
+      simCanvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        simCanvas.setPointerCapture(e.pointerId);
+        updatePointerCoords(e);
+        state.pointer.active = true;
+        state.pointer.hovering = true;
+
+        if (state.tool === 'forceps') {
+          state.pointer.grabIndex = findNearestCell(state.pointer.wx, state.pointer.wy, 46.0);
+          simCanvas.style.cursor = 'grabbing';
+        } else {
+          applyPointerTool();
+        }
+      });
+
+      simCanvas.addEventListener('pointermove', (e) => {
+        updatePointerCoords(e);
+        state.pointer.hovering = true;
+        if (state.pointer.active && state.tool !== 'forceps') {
+          applyPointerTool();
+        }
+      });
+
+      function endPointer(e) {
+        if (simCanvas.hasPointerCapture && e.pointerId !== undefined && simCanvas.hasPointerCapture(e.pointerId)) {
+          try { simCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        state.pointer.active = false;
+        state.pointer.grabIndex = -1;
+        simCanvas.style.cursor = state.tool === 'forceps' ? 'grab' : 'crosshair';
+      }
+
+      simCanvas.addEventListener('pointerup', endPointer);
+      simCanvas.addEventListener('pointercancel', endPointer);
+      simCanvas.addEventListener('pointerleave', () => {
+        state.pointer.hovering = false;
+      });
+
+      // Presets
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          initSpecimen(btn.dataset.preset);
+          setPlaying(true);
+        });
+      });
+
+      // Tools (both desktop dock & mobile strip)
+      document.querySelectorAll('[data-tool]').forEach((btn) => {
+        btn.addEventListener('click', () => setTool(btn.dataset.tool));
+      });
+
+      // Parameter sliders
+      els.slApical.addEventListener('input', (e) => {
+        state.apical = parseFloat(e.target.value);
+        els.valApical.textContent = (state.apical >= 0 ? '+' : '') + state.apical.toFixed(2);
+      });
+      els.slMechano.addEventListener('input', (e) => {
+        state.mechano = parseFloat(e.target.value);
+        els.valMechano.textContent = state.mechano.toFixed(2);
+      });
+      els.slParacrine.addEventListener('input', (e) => {
+        state.paracrine = parseFloat(e.target.value);
+        els.valParacrine.textContent = state.paracrine.toFixed(2);
+      });
+      els.slMitosis.addEventListener('input', (e) => {
+        state.mitosis = parseFloat(e.target.value);
+        els.valMitosis.textContent = state.mitosis.toFixed(2);
+      });
+      els.slTurgor.addEventListener('input', (e) => {
+        state.turgor = parseFloat(e.target.value);
+        els.valTurgor.textContent = state.turgor.toFixed(2);
+      });
+
+      // Overlay checkboxes
+      els.tgConfinement.addEventListener('change', (e) => { state.confinement = e.target.checked; });
+      els.tgCurvature.addEventListener('change', (e) => { state.showCurvature = e.target.checked; });
+      els.tgParacrine.addEventListener('change', (e) => { state.showParacrine = e.target.checked; });
+      els.tgInhibitor.addEventListener('change', (e) => { state.showInhibitor = e.target.checked; });
+
+      // Transport buttons
+      els.btnPlayPause.addEventListener('click', () => setPlaying(!state.playing));
+      els.btnReset.addEventListener('click', () => initSpecimen(state.presetKey));
+      els.btnPerturb.addEventListener('click', () => {
+        for (let i = 0; i < state.cells.length; i++) {
+          const c = state.cells[i];
+          if (c.ablated) continue;
+          c.u = Math.max(0.05, Math.min(2.4, c.u + (Math.random() - 0.5) * 0.65));
+          c.v = Math.max(0.10, Math.min(3.0, c.v + (Math.random() - 0.5) * 0.25));
+        }
+      });
+
+      // Field Notes Modal
+      function openNotes() { els.notesModal.classList.add('open'); }
+      function closeNotes() { els.notesModal.classList.remove('open'); }
+      els.btnNotes.addEventListener('click', openNotes);
+      els.btnCloseNotes.addEventListener('click', closeNotes);
+      els.notesModal.addEventListener('click', (e) => {
+        if (e.target === els.notesModal) closeNotes();
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && els.notesModal.classList.contains('open')) {
+          closeNotes();
+          return;
+        }
+        if (els.notesModal.classList.contains('open')) return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setPlaying(!state.playing);
+        } else if (e.key === 'r' || e.key === 'R') {
+          initSpecimen(state.presetKey);
+        } else if (e.key === '1') {
+          setTool('pipette');
+        } else if (e.key === '2') {
+          setTool('inhibitor');
+        } else if (e.key === '3') {
+          setTool('forceps');
+        } else if (e.key === '4') {
+          setTool('ablate');
+        }
+      });
+
+      /* =======================================================================
+         15. MAIN REAL-TIME SIMULATION LOOP
+         ======================================================================= */
+      function animate() {
+        try {
+          if (state.playing) {
+            applyPointerTool();
+            stepReactionDiffusion(10);
+            stepPhysics(8);
+            stepMitosis(0.05);
+            state.simTime += 0.032;
+          } else if (state.pointer.active) {
+            // Allow interactive painting/tugging even while paused
+            applyPointerTool();
+            if (state.tool === 'forceps') {
+              stepPhysics(4);
+            }
+          }
+
+          renderPlate();
+
+          state.frameCount++;
+          if (state.frameCount % 3 === 0) {
+            computeTelemetry();
+            updateTelemetryDOM();
+            renderPhasePlot();
+            renderFourierPlot();
+          }
+        } catch (err) {
+          // Graceful resilience guard
+          console.error('MORPHOGEN step error:', err);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // Initialize immediately on load into live Gastrulation
+      window.onload = function () {
+        initSpecimen('gastrulation');
+        resizeCanvases();
+        renderPlate();
+        renderPhasePlot();
+        renderFourierPlot();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

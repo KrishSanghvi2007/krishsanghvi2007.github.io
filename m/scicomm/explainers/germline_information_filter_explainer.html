@@ -1,0 +1,785 @@
+<title>What Is Worth Writing Into the Germline?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<style>
+/* Layout: a bench notebook, as in the companion explainer. One reading column of ~66ch; figures are numbered plates with a label strip. Palette: a lineage's record. Slate blue = familiar fluctuation, green = persistent shift (worth transmitting), rust = transient extreme (not worth it). */
+:root{
+  --bg:#f1f3f2;
+  --surface:#fbfbf9;
+  --surface-2:#e7ebe9;
+  --ink:#15232a;
+  --ink-2:#3f4f56;
+  --muted:#65747a;
+  --rule:#cdd5d3;
+  --grid:#e0e6e4;
+  --accent:#0b6f6a;
+  --c-fam:#3d64b0;
+  --c-shift:#0b8a5f;
+  --c-trans:#c4512a;
+  --c-rule:#15232a;
+  --band:rgba(11,138,95,0.10);
+  --hedge:rgba(196,81,42,0.14);
+  --focus:#c4512a;
+  --label-bg:#15232a;
+  --label-fg:#f1f3f2;
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Serif 4","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --s-0:0.8125rem; --s-1:1.0625rem; --s-2:1.3125rem; --s-3:1.75rem; --s-4:2.5rem; --s-5:clamp(2.4rem,6.5vw,4.4rem);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1416; --surface:#141a1c; --surface-2:#1c2427; --ink:#e3ebe8; --ink-2:#b3c1bd; --muted:#8a9a96;
+    --rule:#2a3538; --grid:#1f292c; --accent:#3fb6a8;
+    --c-fam:#6a8ce6; --c-shift:#22a073; --c-trans:#dd6a3e; --c-rule:#e3ebe8;
+    --band:rgba(34,160,115,0.14); --hedge:rgba(221,106,62,0.18);
+    --focus:#dd6a3e; --label-bg:#e3ebe8; --label-fg:#0f1416;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1416; --surface:#141a1c; --surface-2:#1c2427; --ink:#e3ebe8; --ink-2:#b3c1bd; --muted:#8a9a96;
+  --rule:#2a3538; --grid:#1f292c; --accent:#3fb6a8;
+  --c-fam:#6a8ce6; --c-shift:#22a073; --c-trans:#dd6a3e; --c-rule:#e3ebe8;
+  --band:rgba(34,160,115,0.14); --hedge:rgba(221,106,62,0.18);
+  --focus:#dd6a3e; --label-bg:#e3ebe8; --label-fg:#0f1416;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--s-1);line-height:1.6;margin:0;overflow-x:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:2.5rem 4rem}
+.col{max-width:66ch}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.08;margin:0;color:var(--ink)}
+h1{font-size:var(--s-5);font-weight:800;letter-spacing:-0.02em}
+h2{font-size:var(--s-4);font-weight:700;letter-spacing:-0.015em}
+h3{font-size:var(--s-2);font-weight:700}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:2px}
+.eyebrow{font-family:var(--f-mono);font-size:var(--s-0);letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:1rem}
+.stack-lg{display:flex;flex-direction:column;gap:1.5rem}
+section.part{display:flex;flex-direction:column;gap:1.25rem;padding-block:3rem 1rem;border-top:1px solid var(--rule)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2.5rem;align-items:end;padding-block:1rem 2.5rem}
+.hero>*{min-width:0}
+.hero .thesis{font-family:var(--f-display);font-weight:500;font-size:var(--s-3);line-height:1.2;max-width:26ch}
+.hero .thesis b{color:var(--c-shift);font-weight:700}
+.hero .thesis i{color:var(--c-trans);font-style:normal;font-weight:700}
+.hero .lede{color:var(--ink-2);max-width:60ch}
+.toc{font-family:var(--f-mono);font-size:var(--s-0);line-height:1.5;border-left:2px solid var(--ink);padding-left:1rem;display:flex;flex-direction:column;gap:0.35rem}
+.toc a{color:var(--ink);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.toc span{color:var(--muted)}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:1.5rem}}
+
+.plate{background:var(--surface);border:1px solid var(--rule);display:flex;flex-direction:column;min-width:0;margin:0}
+.plate-label{display:flex;flex-wrap:wrap;gap:0.25rem 1rem;justify-content:space-between;align-items:baseline;background:var(--label-bg);color:var(--label-fg);font-family:var(--f-mono);font-size:var(--s-0);letter-spacing:0.04em;padding:0.4rem 0.75rem}
+.plate-body{padding:1rem;display:flex;flex-direction:column;gap:1rem;min-width:0}
+.plate-cap{font-size:0.95rem;color:var(--ink-2);max-width:80ch}
+canvas{display:block;width:100%;max-width:100%}
+.cv-wrap{position:relative;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.two>*{min-width:0}
+@media (max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+.cv-title{font-family:var(--f-mono);font-size:var(--s-0);color:var(--muted);margin-bottom:0.25rem;letter-spacing:0.04em}
+
+.controls{display:flex;flex-wrap:wrap;gap:0.75rem 1.5rem;align-items:flex-end}
+.ctl{display:flex;flex-direction:column;gap:0.2rem;min-width:0;flex:1 1 150px;max-width:260px}
+.ctl label{font-family:var(--f-mono);font-size:var(--s-0);color:var(--ink-2);display:block;line-height:1.45}
+.ctl label output{float:right;margin-left:0.5rem;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0.2rem 0}
+button{font-family:var(--f-mono);font-size:var(--s-0);padding:0.45rem 0.8rem;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:2px;cursor:pointer}
+button:hover{background:var(--surface-2)}
+
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:1px solid var(--rule)}
+.readout>div{padding:0.55rem 0.75rem;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);min-width:0;margin:0 -1px -1px 0}
+.readout dt{font-family:var(--f-mono);font-size:0.75rem;color:var(--muted);letter-spacing:0.03em}
+.readout dd{margin:0;line-height:1.35;font-family:var(--f-mono);font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.readout dd small{font-size:0.75rem;color:var(--muted)}
+.tbl-wrap{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-size:0.92rem;min-width:100%}
+#evolve table{min-width:560px}
+th,td{padding:0.35rem 0.6rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-family:var(--f-mono);font-size:0.75rem;font-weight:500;color:var(--muted);letter-spacing:0.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:0.85rem}
+.sw{display:inline-block;width:0.8em;height:0.8em;border-radius:50%;vertical-align:-0.05em;margin-right:0.35em}
+.note{font-size:0.92rem;color:var(--ink-2)}
+.tag{font-family:var(--f-mono);font-size:0.72rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--accent);border:1px solid currentColor;padding:0.05rem 0.35rem;border-radius:2px;white-space:nowrap}
+.tag.warn{color:var(--c-trans)}
+
+.eq{font-family:var(--f-body);font-size:1.3rem;line-height:1.9;padding:0.6rem 0;overflow-x:auto;max-width:100%;color:var(--ink)}
+.eq .v{font-style:italic}
+.eq .t{display:inline-block;white-space:nowrap;margin-right:1.2em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 0.15em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 0.2em}
+.frac>span:last-child{padding:0 0.2em}
+.eq sup,.eq sub{font-size:0.68em}
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:1.75rem;list-style:none;padding:0;margin:0}
+.steps>li{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:0 0.75rem}
+.steps>li::before{counter-increment:step;content:counter(step);font-family:var(--f-display);font-weight:800;font-size:1.6rem;color:var(--c-shift);line-height:1.2}
+.steps>li>div{display:flex;flex-direction:column;gap:0.6rem;min-width:0}
+.sym{display:flex;flex-wrap:wrap;gap:0.4rem 1.25rem;margin:0;padding:0;font-size:0.92rem}
+.sym>div{display:flex;gap:0.4rem;align-items:baseline;min-width:0}
+.sym dt{font-style:italic;font-weight:600;color:var(--accent);white-space:nowrap}
+.sym dd{margin:0;color:var(--ink-2)}
+.words{color:var(--ink-2);font-size:0.98rem;border-left:2px solid var(--rule);padding-left:0.75rem}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-family:var(--f-mono);font-size:0.75rem;padding:0.35rem 0.5rem;border-radius:2px;white-space:nowrap;z-index:5;transform:translate(-50%,-115%)}
+ul.plain{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:0.5rem}
+.callout{border-left:3px solid var(--c-shift);padding:0.25rem 0 0.25rem 1rem}
+.callout.warn{border-left-color:var(--c-trans)}
+.legend{display:flex;flex-wrap:wrap;gap:0.4rem 1.1rem;font-family:var(--f-mono);font-size:var(--s-0);color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:0.35rem}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.legend i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important;height:2px}
+.channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule)}
+.channels>div{padding:0.9rem 1rem;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:0.35rem;min-width:0}
+.channels>div:last-child{border-right:0}
+.channels h3{font-size:1.1rem}
+.channels .mem{font-family:var(--f-mono);font-size:0.78rem;color:var(--muted);letter-spacing:0.03em}
+@media (max-width:640px){.channels{grid-template-columns:minmax(0,1fr)}.channels>div{border-right:0;border-bottom:1px solid var(--rule)}}
+footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-size:0.9rem;color:var(--ink-2);display:flex;flex-direction:column;gap:0.5rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="stack-lg">
+    <div class="eyebrow">Transgenerational plasticity · parental effects · filtering theory</div>
+    <h1>What is worth writing into the germline?</h1>
+    <p class="thesis">Pass on a small, fixed share of a parent's ordinary surprises. Pass on nearly all of a large surprise, <b>if large surprises have tended to last</b>, and almost none of it <i>if they have tended to pass</i>.</p>
+    <p class="lede">A parent can write some of what it experienced into its offspring through marks, small RNAs, yolk or seed provisioning. This page walks through a theory paper that asks how much of that experience is worth sending, works out the answer exactly, checks whether the answer can evolve, and asks whether published experiments can test it.</p>
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#channels"><span>1</span> Three channels, three memories</a>
+    <a href="#retention"><span>2</span> How much to keep: the overfitting test</a>
+    <a href="#gain"><span>3</span> The gain curve</a>
+    <a href="#sign"><span>4</span> The sign rule</a>
+    <a href="#modes"><span>5</span> Mean, variance or nothing</a>
+    <a href="#exposure"><span>6</span> Longer exposure, larger transmission</a>
+    <a href="#evolve"><span>7</span> Does the rule evolve?</a>
+    <a href="#data"><span>8</span> What the data can say</a>
+    <a href="#predict"><span>9</span> Predictions and limits</a>
+  </nav>
+</header>
+
+<!-- 1 CHANNELS -->
+<section class="part" id="channels">
+  <div class="eyebrow">Part 1</div>
+  <h2>Three channels, three memories</h2>
+  <div class="channels">
+    <div><h3>Genome</h3><div class="mem">memory: many generations</div><p class="note">What selection has learnt about the environment over deep time. It sets the <em>genetic expectation</em> of a phenotype.</p></div>
+    <div><h3>Parental channel</h3><div class="mem">memory: one or a few generations</div><p class="note">Marks, cytoplasmic factors and provisioning that carry what the parents experienced. This is the channel the paper is about.</p></div>
+    <div><h3>Plasticity</h3><div class="mem">memory: one lifetime</div><p class="note">The individual's own response to what it senses. It competes with the parental channel for the same job.</p></div>
+  </div>
+  <div class="col stack">
+    <p>Measure everything from the genetic expectation. A parent's <em>prediction error</em> δ is how far the environment it experienced departs from what its genes expected. The question is how much of δ the parent should write into its offspring.</p>
+    <p>Existing theory works in linear, Gaussian worlds, and there the answer is a constant share set by how strongly the parent's environment predicts the offspring's and how reliable the parent's cue is. Whatever the size of the surprise, the same fraction goes through. The paper's point is that real environments mix two kinds of variation: familiar fluctuation, which comes and goes, and rare, large, persistent shifts. Once you allow both, the best share depends on the size of the surprise.</p>
+    <p>The environment model has three parts, each drawn in Plate&nbsp;1:</p>
+    <ul class="plain">
+      <li><span class="sw" style="background:var(--c-fam)"></span><strong>Familiar fluctuation</strong> <span class="v">x</span>: variance 1 (this sets the unit), carried from parent to offspring with correlation ρ.</li>
+      <li><span class="sw" style="background:var(--c-shift)"></span><strong>Persistent shifts</strong> <span class="v">J</span>: with probability π per generation, a jump of typical size <span class="v">S</span> that stays in the offspring's environment.</li>
+      <li><span class="sw" style="background:var(--c-trans)"></span><strong>Transient extremes</strong> <span class="v">Y</span>: with probability π<sub>t</sub>, a jump of the same size that hits the parent's generation only.</li>
+    </ul>
+  </div>
+
+  <figure class="plate">
+    <div class="plate-label"><span>Plate 1 · a lineage's record</span><span>one dot per generation · simulated from the paper's model</span></div>
+    <div class="plate-body">
+      <div class="cv-wrap"><canvas id="cv-record" role="img" aria-label="Simulated environmental optimum over 200 generations, with familiar fluctuation, persistent shifts that move the baseline, and transient spikes."></canvas><div class="tip" id="tip-record" hidden></div></div>
+      <div class="legend"><span><i style="background:var(--c-fam)"></i>familiar fluctuation</span><span><i style="background:var(--c-shift)"></i>persistent shift (baseline moves)</span><span><i style="background:var(--c-trans)"></i>transient extreme</span><span><i class="dash" style="color:var(--muted)"></i>baseline the offspring will face</span></div>
+      <div class="controls">
+        <div class="ctl"><label for="r-pi">shift rate π <output id="o-pi">0.02</output></label><input type="range" id="r-pi" min="0" max="0.08" step="0.005" value="0.02"></div>
+        <div class="ctl"><label for="r-pit">transient rate π<sub>t</sub> <output id="o-pit">0.02</output></label><input type="range" id="r-pit" min="0" max="0.08" step="0.005" value="0.02"></div>
+        <div class="ctl"><label for="r-S">shift size S <output id="o-S">4.0</output></label><input type="range" id="r-S" min="1" max="6" step="0.5" value="4"></div>
+        <div class="ctl"><label for="r-rho1">ρ <output id="o-rho1">0.50</output></label><input type="range" id="r-rho1" min="0" max="0.95" step="0.05" value="0.5"></div>
+        <button id="b-redraw" type="button">New history</button>
+      </div>
+      <p class="plate-cap">A parent sees only its own generation's value, so a large deviation could be either a lasting shift (green) or a one-off (rust). Small deviations are almost always familiar fluctuation (blue). The best transmission rule has to weigh those possibilities, and the answer depends on which kind of large event this lineage has met more often.</p>
+    </div>
+  </figure>
+</section>
+
+<!-- 2 RETENTION -->
+<section class="part" id="retention">
+  <div class="eyebrow">Part 2</div>
+  <h2>How much to keep: the overfitting test</h2>
+  <div class="col stack">
+    <p>The idea started with the germline itself. The soma acquires information about the present; the germline transmits. If everything the soma learnt went into the offspring, the offspring would be fitted to the parent's present rather than to its own future, a form of <em>overfitting</em>. A small leak puts a small weight on the present. The first result says exactly how small, in the linear world with no shifts.</p>
+  </div>
+  <ol class="steps col">
+    <li><div>
+      <h3>The parent's best guess</h3>
+      <p>The parent's best response to its noisy cue is a fraction of the cue:</p>
+      <div class="eq"><span class="t"><span class="v">R</span> = <span class="frac"><span>1</span><span>1 + <span class="v">a</span></span></span></span></div>
+      <dl class="sym"><div><dt>R</dt><dd>reliability of the parent's estimate</dd></div><div><dt>a</dt><dd>noise-to-signal ratio of its cue</dd></div></dl>
+    </div></li>
+    <li><div>
+      <h3>Pass on a fraction K of it</h3>
+      <p>If the offspring's environment correlates ρ<sub>eff</sub> with the parent's at the moment selection acts, the offspring's expected squared mismatch is</p>
+      <div class="eq"><span class="t">loss(<span class="v">K</span>) = 1 − 2<span class="v">K</span>ρ<sub>eff</sub><span class="v">R</span> + <span class="v">K</span><sup>2</sup><span class="v">R</span></span></div>
+      <p class="words">A sealed barrier (K = 0) leaves the offspring at its genetic expectation, with loss 1. Each unit of K gains from the shared part of the environment and pays for passing on noise.</p>
+    </div></li>
+    <li><div>
+      <h3>Minimise</h3>
+      <p>Setting the derivative −2ρ<sub>eff</sub><span class="v">R</span> + 2<span class="v">K</span><span class="v">R</span> to zero:</p>
+      <div class="eq"><span class="t"><span class="v">K</span>* = ρ<sub>eff</sub></span></div>
+      <p class="words">The best leak equals the parent–offspring correlation, whatever the cue noise: R cancels.</p>
+    </div></li>
+    <li><div>
+      <h3>When full transmission is worse than none</h3>
+      <div class="eq"><span class="t">loss(1) − loss(0) = <span class="v">R</span>(1 − 2ρ<sub>eff</sub>) &gt; 0 &nbsp;⇔&nbsp; ρ<sub>eff</sub> &lt; ½</span></div>
+      <p class="words">Writing the whole acquired state into the germline is worse than a sealed barrier whenever the parent's environment predicts the offspring's with correlation below one half.</p>
+    </div></li>
+    <li><div>
+      <h3>Where ρ<sub>eff</sub> comes from</h3>
+      <div class="eq"><span class="t">ρ<sub>eff</sub> = (1 − <span class="v">m</span>) e<sup>−<span class="v">T</span>/τ</sup></span></div>
+      <dl class="sym"><div><dt>T</dt><dd>generation time</dd></div><div><dt>τ</dt><dd>correlation time of the environment</dd></div><div><dt>m</dt><dd>share of offspring that settle in independent patches</dd></div></dl>
+      <p class="words">Long generations relative to the environment's memory, or wide dispersal, push the optimal leak towards zero. That predicts more complete resetting of marks in such lineages.</p>
+    </div></li>
+  </ol>
+
+  <figure class="plate">
+    <div class="plate-label"><span>Plate 2 · the overfitting test</span><span>offspring mismatch against the fraction passed on</span></div>
+    <div class="plate-body">
+      <div class="cv-wrap"><canvas id="cv-ret" role="img" aria-label="Offspring loss as a function of the fraction K passed on, with the sealed barrier and the optimum marked."></canvas></div>
+      <div class="controls">
+        <div class="ctl"><label for="r-Tt">generation time / correlation time <output id="o-Tt">0.30</output></label><input type="range" id="r-Tt" min="0.05" max="3" step="0.05" value="0.3"></div>
+        <div class="ctl"><label for="r-m">dispersal m <output id="o-m">0.00</output></label><input type="range" id="r-m" min="0" max="0.9" step="0.05" value="0"></div>
+        <div class="ctl"><label for="r-a">cue noise a <output id="o-a">1.0</output></label><input type="range" id="r-a" min="0.1" max="4" step="0.1" value="1"></div>
+      </div>
+      <dl class="readout">
+        <div><dt>ρ<sub>eff</sub></dt><dd id="d-reff">–</dd></div>
+        <div><dt>best leak K*</dt><dd id="d-kstar">–</dd></div>
+        <div><dt>loss at K*</dt><dd id="d-lstar">–</dd></div>
+        <div><dt>loss if everything passes (K = 1)</dt><dd id="d-l1">–</dd></div>
+        <div><dt>verdict</dt><dd id="d-verdict" style="font-size:0.9rem">–</dd></div>
+      </dl>
+      <p class="plate-cap">The paper's examples: at T/τ = 0.3 the best leak is 0.74 with no dispersal and 0.37 with half the offspring dispersing; at T/τ = 3 it is below 0.05 whatever the dispersal. Moving the cue-noise slider changes the depth of the curve, not where its minimum sits.</p>
+    </div>
+  </figure>
+  <div class="col stack">
+    <p class="note">Two related results are stated in the paper but are known in substance. Over many generations the same filter weights ancestors geometrically, with ratio ρ(1 − K) for the steady-state Kalman gain K. And marks shield genes: after a permanent shift the genetic gap closes at rate k(1 − w), where w is the share of the mismatch the mark carries, so a mark that removes 80% of the mismatch slows genetic accommodation five-fold.</p>
+  </div>
+</section>
+
+<!-- 3 GAIN CURVE -->
+<section class="part" id="gain">
+  <div class="eyebrow">Part 3</div>
+  <h2>The gain curve</h2>
+  <div class="col stack">
+    <p>Now add the rare persistent shifts. The parent sees δ and must work out what the offspring will face. Its best estimate is a weighted mixture of three stories about where δ came from.</p>
+  </div>
+  <ol class="steps col">
+    <li><div>
+      <h3>Write down the parent's signal</h3>
+      <div class="eq"><span class="t">δ = <span class="v">x</span> + <span class="v">e</span> + <span class="v">J</span>·1[shift] + <span class="v">Y</span>·1[transient]</span></div>
+      <dl class="sym"><div><dt>e</dt><dd>cue noise, variance σ<sub>e</sub><sup>2</sup></dd></div><div><dt>V<sub>0</sub> = 1 + σ<sub>e</sub><sup>2</sup></dt><dd>variance of δ in familiar times</dd></div><div><dt>V<sub>1</sub> = S<sup>2</sup> + V<sub>0</sub></dt><dd>variance of δ after a jump</dd></div></dl>
+      <p class="words">Deviations are measured in units of √V<sub>0</sub>, the familiar standard deviation of the parent's signal. The offspring's optimum is θ<sub>o</sub> = ρ<span class="v">x</span> + η + <span class="v">J</span>·1[shift]: the familiar part carries over with correlation ρ, a shift carries over in full, a transient does not carry over at all.</p>
+    </div></li>
+    <li><div>
+      <h3>Weigh the three stories</h3>
+      <p>Each story predicts δ as a normal variable with its own variance. Bayes' rule gives their posterior weights:</p>
+      <div class="eq"><span class="t"><span class="v">p</span><sub>0</sub>(δ) ∝ (1 − π − π<sub>t</sub>)·φ(δ; V<sub>0</sub>)</span><span class="t"><span class="v">p</span><sub>1</sub>(δ) ∝ π·φ(δ; V<sub>1</sub>)</span><span class="t"><span class="v">p</span><sub>2</sub>(δ) ∝ π<sub>t</sub>·φ(δ; V<sub>1</sub>)</span></div>
+      <p class="words">φ(δ; V) is the normal density with variance V. A small δ is far likelier under the narrow familiar story; a large one is only plausible under a jump. Shift and transient share the same width, so the data alone cannot tell them apart: only their prior rates differ.</p>
+    </div></li>
+    <li><div>
+      <h3>Within each story, the best guess is linear</h3>
+      <p>Inside a single Gaussian story the posterior mean of θ<sub>o</sub> is the covariance of θ<sub>o</sub> with δ, divided by the variance of δ, times δ:</p>
+      <div class="eq"><span class="t"><span class="v">k</span><sub>0</sub> = <span class="frac"><span>ρ</span><span>V<sub>0</sub></span></span></span><span class="t"><span class="v">k</span><sub>1</sub> = <span class="frac"><span>S<sup>2</sup> + ρ</span><span>V<sub>1</sub></span></span></span><span class="t"><span class="v">k</span><sub>2</sub> = <span class="frac"><span>ρ</span><span>V<sub>1</sub></span></span></span></div>
+      <p class="words">Familiar: only the carried-over part ρ is worth sending. Shift: the whole jump carries over, so nearly everything goes through. Transient: the jump vanishes, so only the small familiar share remains, now diluted by the larger variance.</p>
+    </div></li>
+    <li><div>
+      <h3>Mix</h3>
+      <div class="eq"><span class="t"><span class="v">M</span>(δ) = δ · [<span class="v">p</span><sub>0</sub>(δ)<span class="v">k</span><sub>0</sub> + <span class="v">p</span><sub>1</sub>(δ)<span class="v">k</span><sub>1</sub> + <span class="v">p</span><sub>2</sub>(δ)<span class="v">k</span><sub>2</sub>]</span></div>
+      <p class="words">The share transmitted, M(δ)/δ, is the gain curve. With no transients it rises from k<sub>0</sub> to k<sub>1</sub> as the weight slides from the familiar story to the shift story.</p>
+    </div></li>
+    <li><div>
+      <h3>Where the switch happens</h3>
+      <p>Set <span class="v">p</span><sub>1</sub> = <span class="v">p</span><sub>0</sub> (no transients), take logs and solve for δ:</p>
+      <div class="eq"><span class="t">δ<sup>†2</sup> = V<sub>0</sub><span style="font-size:1.1em">(</span>1 + <span class="frac"><span>V<sub>0</sub></span><span>S<sup>2</sup></span></span><span style="font-size:1.1em">)</span><span style="font-size:1.1em">[</span>2 ln <span class="frac"><span>1 − π</span><span>π</span></span> + ln<span style="font-size:1.1em">(</span>1 + <span class="frac"><span>S<sup>2</sup></span><span>V<sub>0</sub></span></span><span style="font-size:1.1em">)</span><span style="font-size:1.1em">]</span></span></div>
+      <p class="words">ρ does not appear. The shift rate enters only through a logarithm and the shift size only weakly, so the threshold sits at about 2.3–4.6 familiar standard deviations across a hundredfold range of rates and sizes. At the paper's baseline (ρ = 0.5, σ<sub>e</sub><sup>2</sup> = 0.5, S<sup>2</sup> = 16, π = 0.02) it is 3.35.</p>
+    </div></li>
+  </ol>
+
+  <figure class="plate">
+    <div class="plate-label"><span>Plate 3 · the gain curve</span><span>share of the parent's deviation worth transmitting</span></div>
+    <div class="plate-body">
+      <div class="cv-wrap"><canvas id="cv-gain" role="img" aria-label="Optimal share of the parent's deviation transmitted against deviation size, with the linear-theory constant share and the threshold marked."></canvas><div class="tip" id="tip-gain" hidden></div></div>
+      <div class="legend"><span><i style="background:var(--c-rule)"></i>optimal share M(δ)/δ</span><span><i class="dash" style="color:var(--c-fam)"></i>linear theory (constant k<sub>0</sub>)</span><span><i style="background:var(--c-shift)"></i>posterior weight on a lasting shift</span><span><i style="background:var(--c-trans)"></i>weight on a transient</span></div>
+      <div class="controls">
+        <div class="ctl"><label for="g-pi">shift rate π <output id="go-pi">0.020</output></label><input type="range" id="g-pi" min="-3" max="-0.7" step="0.05" value="-1.699"></div>
+        <div class="ctl"><label for="g-ratio">transients per shift π<sub>t</sub>/π <output id="go-ratio">0.0</output></label><input type="range" id="g-ratio" min="0" max="6" step="0.25" value="0"></div>
+        <div class="ctl"><label for="g-S2">shift size S<sup>2</sup> <output id="go-S2">16</output></label><input type="range" id="g-S2" min="0.6" max="3" step="0.05" value="1.2041"></div>
+        <div class="ctl"><label for="g-rho">ρ <output id="go-rho">0.50</output></label><input type="range" id="g-rho" min="0" max="0.95" step="0.05" value="0.5"></div>
+        <div class="ctl"><label for="g-se2">cue noise σ<sub>e</sub><sup>2</sup> <output id="go-se2">0.50</output></label><input type="range" id="g-se2" min="0.05" max="2" step="0.05" value="0.5"></div>
+        <button id="g-reset" type="button">Paper's baseline</button>
+      </div>
+      <dl class="readout">
+        <div><dt>k<sub>0</sub> (familiar)</dt><dd id="gd-k0">–</dd></div>
+        <div><dt>k<sub>1</sub> (shift)</dt><dd id="gd-k1">–</dd></div>
+        <div><dt>k<sub>2</sub> (transient)</dt><dd id="gd-k2">–</dd></div>
+        <div><dt>threshold δ<sup>†</sup> <small>familiar SD</small></dt><dd id="gd-thr">–</dd></div>
+        <div><dt>flat ratio π<sub>t</sub>/π</dt><dd id="gd-flat">–</dd></div>
+        <div><dt>shape at large δ</dt><dd id="gd-shape" style="font-size:0.9rem">–</dd></div>
+      </dl>
+      <p class="plate-cap">Hover the curve to read the share and the posterior weights at any deviation. The threshold shown is the no-transient formula above. Add transients and watch the curve flatten, and then fall once transients outnumber shifts by more than the flat ratio.</p>
+    </div>
+  </figure>
+</section>
+
+<!-- 4 SIGN RULE -->
+<section class="part" id="sign">
+  <div class="eyebrow">Part 4</div>
+  <h2>The sign rule</h2>
+  <div class="col stack">
+    <p>A large deviation is worth transmitting only if large deviations tend to last. At large δ the familiar story drops out and only the two jump stories compete, so the share tends to their prior-weighted average:</p>
+    <div class="eq"><span class="t"><span class="frac"><span><span class="v">M</span>(δ)</span><span>δ</span></span> → <span class="frac"><span>π<span class="v">k</span><sub>1</sub> + π<sub>t</sub><span class="v">k</span><sub>2</sub></span><span>π + π<sub>t</sub></span></span></span></div>
+    <p>Compare that with the share at small δ, which is <span class="v">k</span><sub>0</sub>. The curve is flat when the two are equal, which happens at</p>
+    <div class="eq"><span class="t"><span class="frac"><span>π<sub>t</sub></span><span>π</span></span> = <span class="frac"><span><span class="v">k</span><sub>1</sub> − <span class="v">k</span><sub>0</sub></span><span><span class="v">k</span><sub>0</sub> − <span class="v">k</span><sub>2</sub></span></span></span></div>
+    <p>At the paper's baseline that ratio is exactly 2. Fewer transients than that, and the curve rises; more, and it falls. At the flat ratio it is flat at every deviation, because the shift and transient stories share a likelihood and their mixed gain then equals <span class="v">k</span><sub>0</sub>.</p>
+    <div class="callout"><p>The curvature of the transmission function is set by a measurable property of the environment: whether large anomalies in this lineage's history have tended to persist. "Transgenerational effects should scale with novelty" is not an unconditional prediction. Measure persistence first, from climate or habitat records, then predict the shape.</p></div>
+    <h3>How an experiment would see it</h3>
+    <p>In a fully factorial design that crosses parental and offspring environments, the matched-minus-mismatched interaction equals <span class="v">s</span><span class="v">u</span>δ under quadratic log fitness, where <span class="v">u</span> is what the parent transmits and <span class="v">s</span> = 1/ω<sup>2</sup> the strength of selection. Divide the contrast by δ<sup>2</sup> and you get <span class="v">s</span> times the gain: flat under a linear rule, stepped under the optimal one. Main effects, where non-adaptive damage shows up, drop out of the contrast.</p>
+  </div>
+</section>
+
+<!-- 5 MODES -->
+<section class="part" id="modes">
+  <div class="eyebrow">Part 5</div>
+  <h2>Mean, variance or nothing</h2>
+  <div class="col stack">
+    <p>A parent has a second option. Instead of shifting its offspring's mean, it can spread its brood out, a hedge. The lineage's expected log growth when the brood has mean <span class="v">u</span>, added variance <span class="v">v</span> and developmental noise <span class="v">v</span><sub>0</sub> is exactly</p>
+    <div class="eq"><span class="t"><span class="v">L</span>(<span class="v">u</span>, <span class="v">v</span> | δ) = −½ ln[1 + <span class="v">s</span>(<span class="v">v</span><sub>0</sub> + <span class="v">v</span>)] − <span class="frac"><span><span class="v">s</span>[(<span class="v">M</span>(δ) − <span class="v">u</span>)<sup>2</sup> + <span class="v">V</span>(δ)]</span><span>2[1 + <span class="v">s</span>(<span class="v">v</span><sub>0</sub> + <span class="v">v</span>)]</span></span></span></div>
+    <dl class="sym"><div><dt>M(δ), V(δ)</dt><dd>predictive mean and variance of the offspring's optimum</dd></div><div><dt>s = 1/ω<sup>2</sup></dt><dd>strength of stabilising selection</dd></div></dl>
+    <p>Maximising over <span class="v">u</span> gives <span class="v">u</span>* = <span class="v">M</span>(δ). Maximising over <span class="v">v</span> gives a conditional version of Bull's rule for bet-hedging:</p>
+    <div class="eq"><span class="t"><span class="v">V</span>*(δ) = max[0, <span class="v">V</span>(δ) − ω<sup>2</sup> − <span class="v">v</span><sub>0</sub>]</span></div>
+    <p class="words">Add variance only when your uncertainty about the offspring's world exceeds the width of the fitness peak plus the noise development already adds. In a purely Gaussian world V(δ) does not depend on δ, so hedging is favoured at every cue or at none. Under the change-point mixture V(δ) is humped, peaking just past the threshold, where "familiar" and "shift" are equally likely.</p>
+  </div>
+
+  <figure class="plate">
+    <div class="plate-label"><span>Plate 4 · when to hedge</span><span>predictive variance against the hedging bar ω<sup>2</sup> + v<sub>0</sub></span></div>
+    <div class="plate-body">
+      <div class="cv-wrap"><canvas id="cv-modes" role="img" aria-label="Predictive variance of the offspring optimum against deviation size, with a horizontal bar at omega squared plus v0; the shaded region above the bar is where adding brood variance pays."></canvas></div>
+      <div class="legend"><span><i style="background:var(--c-rule)"></i>predictive variance V(δ)</span><span><i style="background:var(--c-trans)"></i>bar ω<sup>2</sup> + v<sub>0</sub>; shaded = hedge</span></div>
+      <div class="controls">
+        <div class="ctl"><label for="h-om">width of fitness peak ω<sup>2</sup> <output id="ho-om">1.50</output></label><input type="range" id="h-om" min="0.1" max="4" step="0.05" value="1.5"></div>
+        <div class="ctl"><label for="h-v0">developmental noise v<sub>0</sub> <output id="ho-v0">0.20</output></label><input type="range" id="h-v0" min="0" max="1" step="0.05" value="0.2"></div>
+      </div>
+      <dl class="readout">
+        <div><dt>V at δ = 0</dt><dd id="hd-v0">–</dd></div>
+        <div><dt>peak of V</dt><dd id="hd-vp">–</dd></div>
+        <div><dt>V at large δ</dt><dd id="hd-vinf">–</dd></div>
+        <div><dt>silent → hedge → shift window <small>ω²</small></dt><dd id="hd-win">–</dd></div>
+        <div><dt>pattern at this ω²</dt><dd id="hd-pat" style="font-size:0.9rem">–</dd></div>
+      </dl>
+      <p class="plate-cap">Baseline parameters as in Plate 3 (no transients). The silent-hedge-shift sequence needs V(∞) &lt; ω² + v<sub>0</sub> &lt; V<sub>peak</sub>. Estimates of stabilising selection suggest that window is often missed.</p>
+    </div>
+  </figure>
+  <div class="col stack">
+    <div class="callout warn"><p><strong>The variance mode is weakly selected where it matters.</strong> With ω² = 1.5, inside the window, the optimal induced variance raises expected log growth by about 0.0002 per generation, against 0.13 for the optimal mean response. It becomes large only when selection is so strong that hedging pays at every deviation (0.14 at ω² = 0.25), and then it no longer depends on novelty. It also needs risk shared across all carriers of the rule, not just siblings.</p></div>
+    <p><strong>The offspring's own cue.</strong> Large persistent shifts are exactly what an offspring can detect for itself. Giving the offspring its own cue, with noise equal to the familiar variance, removes most of the parental signal's value at large deviations. So the gain-curve prediction applies to traits fixed before the offspring can sense its world: egg and seed size, provisioning, dormancy and early development.</p>
+  </div>
+</section>
+
+<!-- 6 EXPOSURE -->
+<section class="part" id="exposure">
+  <div class="eyebrow">Part 6</div>
+  <h2>Longer exposure, larger transmission</h2>
+  <div class="col stack">
+    <p>One generation of an unusual environment is weak evidence that the world has shifted; several in a row are strong evidence. In a two-state environment (familiar or shifted, switching in with probability 0.02 and back out with probability 0.05 per generation, cue noise 0.5), a lineage that passes on its updated belief transmits</p>
+    <div class="eq"><span class="t">transmitted shift = <span class="v">D</span> · Pr(shifted next generation | all cues so far)</span></div>
+    <p class="words">The belief is updated each generation by Bayes' rule and then by the switching probabilities: a standard hidden Markov forward filter. Plate 5 runs that filter live, averaged over cue noise.</p>
+  </div>
+  <figure class="plate">
+    <div class="plate-label"><span>Plate 5 · exposure length</span><span>share of a shift transmitted after n generations of exposure</span></div>
+    <div class="plate-body">
+      <div class="cv-wrap"><canvas id="cv-exp" role="img" aria-label="Bar chart of the share of a shift transmitted after 1 to 20 generations of parental exposure."></canvas></div>
+      <div class="controls">
+        <div class="ctl"><label for="e-D">shift size D <small>(familiar SD)</small> <output id="eo-D">1.5</output></label><input type="range" id="e-D" min="0.5" max="3" step="0.25" value="1.5"></div>
+        <div class="ctl"><label for="e-q10">chance a shift ends per generation <output id="eo-q10">0.05</output></label><input type="range" id="e-q10" min="0.01" max="0.3" step="0.01" value="0.05"></div>
+      </div>
+      <dl class="readout">
+        <div><dt>after 1 generation</dt><dd id="ed-1">–</dd></div>
+        <div><dt>after 3</dt><dd id="ed-3">–</dd></div>
+        <div><dt>after 5</dt><dd id="ed-5">–</dd></div>
+        <div><dt>after 8</dt><dd id="ed-8">–</dd></div>
+        <div><dt>after 20</dt><dd id="ed-20">–</dd></div>
+      </dl>
+      <p class="plate-cap">The paper reports 0.19, 0.45, 0.62, 0.75 and 0.82 for a 1.5-SD shift; this page recomputes them by simulation (1,500 runs per bar), so the last digit moves slightly. Larger shifts saturate sooner. A non-adaptive mechanism that accumulates over generations would also give a dose-duration effect; the adaptive reading is told apart by the sign of the interaction contrast and by saturation.</p>
+    </div>
+  </figure>
+</section>
+
+<!-- 7 EVOLVE -->
+<section class="part" id="evolve">
+  <div class="eyebrow">Part 7</div>
+  <h2>Does the rule evolve?</h2>
+  <div class="col stack">
+    <p>Optimal rules need not be reachable. The paper simulates populations of 2,000 asexual individuals for 40,000 generations. Each carries a genetic expectation <span class="v">g</span>, an inherited mark μ and four heritable rule traits, and gives its offspring the mark</p>
+    <div class="eq"><span class="t">μ<sub>o</sub> = <span class="v">r</span>μ + δ · [<span class="v">a</span> + <span class="v">b</span> σ(3(|δ|/√V<sub>0</sub> − <span class="v">c</span>))]</span></div>
+    <dl class="sym"><div><dt>r</dt><dd>retention of the inherited mark</dd></div><div><dt>a</dt><dd>baseline gain</dd></div><div><dt>b</dt><dd>extra gain beyond the gate (b &gt; 0 rises, b &lt; 0 falls)</dd></div><div><dt>c</dt><dd>gate position, in familiar SD</dd></div><div><dt>σ</dt><dd>logistic function</dd></div></dl>
+    <p>Runs that differ only in whether the gate can evolve share identical environmental histories, so their fitness can be compared pair by pair.</p>
+  </div>
+  <figure class="plate">
+    <div class="plate-label"><span>Plate 6 · what evolved</span><span>mean evolved rules, six replicates per scenario</span></div>
+    <div class="plate-body">
+      <div class="cv-wrap"><canvas id="cv-ibm" role="img" aria-label="Evolved transmission rules: share transmitted against deviation size for five environmental scenarios."></canvas><div class="tip" id="tip-ibm" hidden></div></div>
+      <div class="legend" id="ibm-legend"></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Scenario</th><th class="n">extra gain b (mean ± SD)</th><th class="n">replicates with b &gt; 0</th><th class="n">gate c (familiar SD)</th><th class="n">retention r</th></tr></thead>
+        <tbody id="ibm-rows"></tbody>
+      </table></div>
+      <p class="plate-cap">With persistent shifts the gate opens (b &gt; 0) in every replicate; with transient extremes it closes (b &lt; 0) in every replicate. Retention evolves to nearly one whenever shifts occur: the mark becomes an integrator that carries the regime level while genes catch up. Removing marks altogether costs 3.8 units of log fitness per generation at π = 0.02.</p>
+    </div>
+  </figure>
+  <div class="col stack">
+    <h3>But the gate is only weakly selected</h3>
+    <p>Pooled over 36 paired runs, the gated rule beats a linear rule evolved in the same environments by <strong>0.0062</strong> per generation in mean log fitness (SE 0.0026; paired t-test P = 0.02; 26 of 36 pairs positive). The reason is retention. A linear rule with gain <span class="v">a</span> and retention one leaves a residual <span class="v">J</span>(1 − <span class="v">a</span>)<sup><span class="v">j</span></sup> in the <span class="v">j</span>-th generation after a shift, so it catches up within a few generations anyway. Summing the extra squared mismatch gives an upper bound on the gate's advantage:</p>
+    <div class="eq"><span class="t">advantage ≲ <span class="frac"><span>π<span class="v">S</span><sup>2</sup>(1 − <span class="v">a</span>)<sup>2</sup></span><span>2ω<sup>2</sup>[1 − (1 − <span class="v">a</span>)<sup>2</sup>]</span></span></span></div>
+  </div>
+  <figure class="plate">
+    <div class="plate-label"><span>Plate 7 · the size of the prize</span><span>upper bound on the gate's advantage per generation</span></div>
+    <div class="plate-body">
+      <div class="controls">
+        <div class="ctl"><label for="b-pi">shift rate π <output id="bo-pi">0.020</output></label><input type="range" id="b-pi" min="0.001" max="0.08" step="0.001" value="0.02"></div>
+        <div class="ctl"><label for="b-S2">shift size S² <output id="bo-S2">16</output></label><input type="range" id="b-S2" min="2" max="40" step="1" value="16"></div>
+        <div class="ctl"><label for="b-om">ω² <output id="bo-om">4.0</output></label><input type="range" id="b-om" min="0.5" max="10" step="0.5" value="4"></div>
+        <div class="ctl"><label for="b-a">linear gain a <output id="bo-a">0.586</output></label><input type="range" id="b-a" min="0.1" max="0.95" step="0.001" value="0.586"></div>
+      </div>
+      <dl class="readout">
+        <div><dt>bound on advantage</dt><dd id="bd-bound">–</dd></div>
+        <div><dt>observed in simulation</dt><dd style="font-size:0.9rem">0.0067 at π = 0.02<br>0.0056 at π = 0.005</dd></div>
+        <div><dt>scale πS²/ω²</dt><dd id="bd-scale">–</dd></div>
+      </dl>
+      <p class="plate-cap">At the simulation's settings (π = 0.02, evolved linear gain a = 0.586) the bound is 0.0083 against 0.0067 observed; at π = 0.005 (a = 0.488) it is 0.0036 against 0.0056, a difference well within sampling error. The bound ignores familiar fluctuation. Selection on the shape is real, since b evolves in a consistent direction, but weak: visible in large populations over long times, easily swamped in small ones.</p>
+    </div>
+  </figure>
+</section>
+
+<!-- 8 DATA -->
+<section class="part" id="data">
+  <div class="eyebrow">Part 8</div>
+  <h2>What the data can say</h2>
+  <div class="col stack">
+    <p>The sharpest test needs parent × offspring factorial experiments with a continuous stressor, all four cell means with their variances, and either three or more treatment levels or a treatment whose distance from the population's familiar conditions can be read from environmental records. Before analysing anything, the paper set a gate of <strong>30 such studies</strong>.</p>
+    <p>It rebuilt 420 interaction contrasts from 82 studies in the two public meta-analytic datasets that contain factorial cells (Yin et al.'s compilation as redistributed by Sánchez-Tójar et al. 2020, and the factorial studies of Uller et al. 2013). The contrast for each study is matched minus mismatched on the log scale, with the sign set so that positive means matched offspring did better.</p>
+    <div class="callout warn"><p><strong>The gate failed.</strong> Only 13 studies qualify (133 contrasts, about 11 independent systems), and only two have more than two parental treatment levels. Neither dataset records treatment values or collection sites. The shape of the gain curve cannot yet be tested with published data.</p></div>
+  </div>
+  <figure class="plate">
+    <div class="plate-label"><span>Plate 8 · exploratory estimates</span><span>multilevel random-effects meta-analysis · log scale · 95% CI</span></div>
+    <div class="plate-body">
+      <div class="cv-wrap"><canvas id="cv-meta" role="img" aria-label="Three estimates with confidence intervals: pooled interaction contrast 0.031, gate studies minus 0.036, early-stage traits difference minus 0.066."></canvas></div>
+      <p class="plate-cap">Pooled: 301 contrasts from 59 studies, mean 0.031 (−0.005 to 0.066), 52.5% positive. Gate studies: 109 contrasts from 11 studies, −0.036 (−0.091 to 0.019). Early-stage traits minus others, a crude keyword test of the own-cue restriction: −0.066 (−0.147 to 0.014), the wrong direction. These were run after the gate failed and are descriptive only.</p>
+    </div>
+  </figure>
+  <div class="col stack">
+    <p>Matched offspring do slightly better on average, with large unexplained heterogeneity. That reproduces the weak evidence of earlier meta-analyses with a contrast matched to the theory. It is what the theory expects if most treatments sit on the flat part of the curve, but the data cannot tell that reading apart from others. Because these effects have now been seen, distances from familiar conditions for a future test should be coded by someone who has not seen them.</p>
+    <p><strong>A decisive test</strong> needs three or more stressor levels spanning the familiar range and beyond, varied numbers of generations of parental exposure, and organisms whose environmental records show whether large anomalies persist. <em>Daphnia</em>, <em>C. elegans</em> and annual plants are natural candidates.</p>
+  </div>
+</section>
+
+<!-- 9 PREDICT -->
+<section class="part" id="predict">
+  <div class="eyebrow">Part 9</div>
+  <h2>Predictions and limits</h2>
+  <div class="two">
+    <div class="stack">
+      <h3>What the theory predicts</h3>
+      <ul class="plain">
+        <li>Small deviations from what genes predict are passed on at the low constant share of existing linear theory.</li>
+        <li>Beyond roughly 3–4 familiar standard deviations the share rises steeply, but only where large anomalies in the lineage's history have tended to persist; where they have tended to pass, it falls.</li>
+        <li>The interaction contrast divided by δ² is flat under a linear rule and stepped under the optimal one.</li>
+        <li>Longer parental exposure gives a larger transmitted shift, saturating.</li>
+        <li>Strong effects should appear in traits fixed before offspring can sense their environment.</li>
+        <li>Lineages with long generations relative to environmental correlation time, or wide dispersal, should reset marks more completely.</li>
+        <li>Weak, heterogeneous anticipatory effects in meta-analyses are what you expect if most treatments sit on the flat part of the curve.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <h3>What it leaves out</h3>
+      <ul class="plain">
+        <li>Truly unprecedented conditions, outside the axes the cue system has met, get no tuned response. Novel toxicants and novel predators are out of scope.</li>
+        <li>Treatments beyond the threshold are the likeliest to cause damage, so the confound with non-adaptive effects is worst exactly where the prediction lives.</li>
+        <li>The gate's advantage is small, so the shape may be imperfectly realised, and evolved thresholds sat above the one-generation optimum in the simulations.</li>
+        <li>The simulation is asexual and treats the rule as four quantitative traits. Mechanism (small RNAs, chromatin, methylation, provisioning) and parent–offspring conflict are not modelled.</li>
+        <li>The variance mode needs shared risk and moderately strong selection, and is weakly selected.</li>
+        <li>The threshold depends on the unit chosen for familiar variation, which must be fixed in advance from the parental sampling window.</li>
+        <li>The mathematics is standard non-Gaussian filtering. What is new is the biological reading and the predictions it implies.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Based on the manuscript <em>What is worth writing into the germline? Persistence, novelty and the shape of transgenerational effects</em> (first complete version, November 2026). All curves on this page are computed in your browser from the paper's equations; simulation results (Plates 6 and 8) are quoted from the paper's code outputs.</p>
+  <p class="eyebrow">Baseline parameters: ρ = 0.5 · σ<sub>e</sub>² = 0.5 · S² = 16 · π = 0.02 · ω² = 4 · v<sub>0</sub> = 0.2</p>
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var root = document.documentElement;
+function css(n){ return getComputedStyle(root).getPropertyValue(n).trim(); }
+function $(id){ return document.getElementById(id); }
+var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+
+// ----- shared canvas helpers -----
+function setup(cv, aspect){
+  var w = cv.parentElement.clientWidth || 600;
+  var h = Math.max(220, Math.round(w * aspect));
+  cv.style.height = h + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  var ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx:ctx, w:w, h:h};
+}
+function frame(g, pad){ return {x0:pad.l, x1:g.w-pad.r, y0:pad.t, y1:g.h-pad.b}; }
+function scaler(d0,d1,r0,r1){ return function(v){ return r0 + (v-d0)/(d1-d0)*(r1-r0); }; }
+function axes(g, f, xs, ys, xt, yt, xlab, ylab, fmtx, fmty){
+  var c = g.ctx; c.save();
+  c.font = '12px ' + css('--f-mono'); c.fillStyle = css('--muted'); c.strokeStyle = css('--grid'); c.lineWidth = 1;
+  yt.forEach(function(v){ var y = ys(v); c.beginPath(); c.moveTo(f.x0, y); c.lineTo(f.x1, y); c.stroke();
+    c.textAlign='right'; c.textBaseline='middle'; c.fillText(fmty?fmty(v):v, f.x0-6, y); });
+  c.strokeStyle = css('--muted');
+  c.beginPath(); c.moveTo(f.x0, f.y1); c.lineTo(f.x1, f.y1); c.stroke();
+  xt.forEach(function(v){ var x = xs(v); c.beginPath(); c.moveTo(x, f.y1); c.lineTo(x, f.y1+4); c.stroke();
+    c.textAlign='center'; c.textBaseline='top'; c.fillText(fmtx?fmtx(v):v, x, f.y1+7); });
+  c.fillStyle = css('--ink-2');
+  if (xlab){ c.textAlign='center'; c.textBaseline='bottom'; c.fillText(xlab, (f.x0+f.x1)/2, g.h-2); }
+  if (ylab){ c.save(); c.translate(2, (f.y0+f.y1)/2); c.rotate(-Math.PI/2); c.textAlign='center'; c.textBaseline='top'; c.fillText(ylab, 0, 0); c.restore(); }
+  c.restore();
+}
+function line(c, pts, col, w, dash){ c.save(); c.strokeStyle=col; c.lineWidth=w||2; c.lineJoin='round'; c.lineCap='round'; if(dash) c.setLineDash(dash);
+  c.beginPath(); pts.forEach(function(p,i){ if(i) c.lineTo(p[0],p[1]); else c.moveTo(p[0],p[1]); }); c.stroke(); c.restore(); }
+function label(c, txt, x, y, col, align, base){ c.save(); c.font='12px ' + css('--f-mono'); c.fillStyle=col; c.textAlign=align||'left'; c.textBaseline=base||'middle'; c.fillText(txt,x,y); c.restore(); }
+function fmt(v, d){ return (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d); }
+
+// seeded RNG
+function rng(seed){ var s = seed>>>0; return function(){ s += 0x6D2B79F5; var t = s; t = Math.imul(t ^ t>>>15, t | 1); t ^= t + Math.imul(t ^ t>>>7, t | 61); return ((t ^ t>>>14)>>>0)/4294967296; }; }
+function gauss(r){ var u=0,v=0; while(u===0) u=r(); v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+
+// ----- model (ported from code/model.py) -----
+function npdf(x, v){ return Math.exp(-x*x/(2*v))/Math.sqrt(2*Math.PI*v); }
+function gains(rho, se2, S2){ var V0=1+se2, V1=S2+V0; return [rho/V0, (S2+rho)/V1, rho/V1]; }
+function post(d, rho, se2, pi, S2, pit){ var V0=1+se2, V1=S2+V0;
+  var w0=(1-pi-pit)*npdf(d,V0), w1=pi*npdf(d,V1), w2=pit*npdf(d,V1), W=w0+w1+w2;
+  if (W===0 || !isFinite(W)){ return [0, pi/(pi+pit||1), pit/(pi+pit||1)]; }
+  return [w0/W, w1/W, w2/W]; }
+function gainCurve(d, rho, se2, pi, S2, pit){ var p=post(d,rho,se2,pi,S2,pit), k=gains(rho,se2,S2); return p[0]*k[0]+p[1]*k[1]+p[2]*k[2]; }
+function threshold(se2, pi, S2){ var V0=1+se2; return Math.sqrt(V0*(1+V0/S2)*(2*Math.log((1-pi)/pi)+Math.log(1+S2/V0))); }
+function flatRatio(rho, se2, S2){ var k=gains(rho,se2,S2); return (k[1]-k[0])/(k[0]-k[2]); }
+function predVar(d, rho, se2, pi, S2, pit){ var V0=1+se2, V1=S2+V0, p=post(d,rho,se2,pi,S2,pit), k=gains(rho,se2,S2);
+  var m=[k[0]*d,k[1]*d,k[2]*d], v=[1-rho*rho/V0, (S2+1)-(S2+rho)*(S2+rho)/V1, 1-rho*rho/V1];
+  var mean=p[0]*m[0]+p[1]*m[1]+p[2]*m[2]; var s2=0; for(var i=0;i<3;i++) s2+=p[i]*(v[i]+m[i]*m[i]); return s2-mean*mean; }
+
+// ===== Plate 1: a lineage's record =====
+var recSeed = 1;
+function drawRecord(){
+  var pi=+$('r-pi').value, pit=+$('r-pit').value, S=+$('r-S').value, rho=+$('r-rho1').value;
+  $('o-pi').textContent=fmt(pi,3); $('o-pit').textContent=fmt(pit,3); $('o-S').textContent=fmt(S,1); $('o-rho1').textContent=fmt(rho,2);
+  var cv=$('cv-record'), g=setup(cv, 0.36), c=g.ctx, f=frame(g,{l:62,r:12,t:12,b:34});
+  var r=rng(recSeed), N=200, x=0, base=0, pts=[], lo=0, hi=0;
+  for (var t=0;t<N;t++){
+    x = rho*x + Math.sqrt(1-rho*rho)*gauss(r);
+    var u=r(), kind=0, val;
+    if (u<pi){ base += S*gauss(r); kind=1; val = base + x; }
+    else if (u<pi+pit){ kind=2; val = base + x + S*gauss(r); }
+    else val = base + x;
+    pts.push({t:t, v:val, b:base, k:kind}); lo=Math.min(lo,val,base); hi=Math.max(hi,val,base);
+  }
+  var span=Math.max(4, hi-lo); lo-=0.08*span; hi+=0.08*span;
+  var xs=scaler(0,N-1,f.x0,f.x1), ys=scaler(lo,hi,f.y1,f.y0);
+  var step=span>16?8:(span>8?4:2), yt=[]; for (var v=Math.ceil(lo/step)*step; v<=hi; v+=step) yt.push(v);
+  axes(g,f,xs,ys,[0,50,100,150,199],yt,'generation','optimum',function(v){return v===199?200:v;});
+  var bp=[]; pts.forEach(function(p,i){ if(i){ bp.push([xs(p.t), ys(pts[i-1].b)]); } bp.push([xs(p.t), ys(p.b)]); });
+  line(c,bp,css('--muted'),1.5,[4,3]);
+  var cols=[css('--c-fam'),css('--c-shift'),css('--c-trans')];
+  pts.forEach(function(p){ c.beginPath(); c.fillStyle=cols[p.k]; var rad=p.k?4.5:2.6; c.arc(xs(p.t),ys(p.v),rad,0,2*Math.PI); c.fill();
+    if (p.k){ c.strokeStyle=css('--surface'); c.lineWidth=1.5; c.stroke(); } });
+  cv._pts=pts; cv._xs=xs; cv._ys=ys;
+}
+$('cv-record').addEventListener('mousemove', function(e){
+  var cv=this, rect=cv.getBoundingClientRect(), mx=e.clientX-rect.left, tip=$('tip-record'); if(!cv._pts) return;
+  var best=null, bd=1e9; cv._pts.forEach(function(p){ var d=Math.abs(cv._xs(p.t)-mx); if(d<bd){bd=d;best=p;} });
+  if (!best || bd>8){ tip.hidden=true; return; }
+  var names=['familiar','persistent shift','transient extreme'];
+  tip.textContent='gen '+(best.t+1)+' · '+names[best.k]+' · optimum '+fmt(best.v,1)+' · baseline '+fmt(best.b,1);
+  tip.style.left=cv._xs(best.t)+'px'; tip.style.top=cv._ys(best.v)+'px'; tip.hidden=false; });
+$('cv-record').addEventListener('mouseleave', function(){ $('tip-record').hidden=true; });
+['r-pi','r-pit','r-S','r-rho1'].forEach(function(id){ $(id).addEventListener('input', drawRecord); });
+$('b-redraw').addEventListener('click', function(){ recSeed = (recSeed*7919+13)%100003; drawRecord(); });
+
+// ===== Plate 2: retention =====
+function drawRet(){
+  var Tt=+$('r-Tt').value, m=+$('r-m').value, a=+$('r-a').value;
+  $('o-Tt').textContent=fmt(Tt,2); $('o-m').textContent=fmt(m,2); $('o-a').textContent=fmt(a,1);
+  var reff=(1-m)*Math.exp(-Tt), R=1/(1+a);
+  function loss(K){ return 1-2*K*reff*R+K*K*R; }
+  var cv=$('cv-ret'), g=setup(cv,0.34), c=g.ctx, f=frame(g,{l:62,r:14,t:12,b:34});
+  var lmin=loss(reff), l1=loss(1), ymax=Math.max(1.3, l1+0.05), ymin=Math.max(0, Math.min(lmin, 1)-0.1);
+  ymin=Math.floor(ymin*10)/10;
+  var xs=scaler(0,1,f.x0,f.x1), ys=scaler(ymin,ymax,f.y1,f.y0), yt=[]; for(var v=ymin; v<=ymax+1e-9; v+=0.1) yt.push(Math.round(v*10)/10);
+  if (yt.length>8) yt=yt.filter(function(_,i){return i%2===0;});
+  axes(g,f,xs,ys,[0,0.25,0.5,0.75,1],yt,(g.w<560?'fraction K passed on':'fraction K of the acquired state passed on'),'offspring mismatch',null,function(v){return v.toFixed(1);});
+  line(c,[[f.x0,ys(1)],[f.x1,ys(1)]],css('--c-trans'),1.5,[5,4]);
+  label(c,'sealed barrier',f.x1-4,ys(1)-9,css('--c-trans'),'right');
+  var p=[]; for (var i=0;i<=100;i++){ var K=i/100; p.push([xs(K),ys(loss(K))]); }
+  line(c,p,css('--c-rule'),2.25);
+  c.beginPath(); c.fillStyle=css('--c-shift'); c.arc(xs(reff),ys(lmin),5,0,2*Math.PI); c.fill();
+  label(c,'K* = '+fmt(reff,2),xs(reff),ys(lmin)+14,css('--c-shift'),reff>0.8?'right':'left','top');
+  c.beginPath(); c.fillStyle=css('--c-rule'); c.arc(xs(1),ys(l1),4,0,2*Math.PI); c.fill();
+  $('d-reff').textContent=fmt(reff,3); $('d-kstar').textContent=fmt(reff,3);
+  $('d-lstar').textContent=fmt(lmin,3); $('d-l1').textContent=fmt(l1,3);
+  $('d-verdict').textContent = reff<0.5 ? 'full transmission is worse than a sealed barrier' : 'full transmission beats a sealed barrier, but K* is best';
+}
+['r-Tt','r-m','r-a'].forEach(function(id){ $(id).addEventListener('input', drawRet); });
+
+// ===== Plate 3: gain curve =====
+function gparams(){ var pi=Math.pow(10,+$('g-pi').value), ratio=+$('g-ratio').value, S2=Math.pow(10,+$('g-S2').value), rho=+$('g-rho').value, se2=+$('g-se2').value;
+  return {pi:pi, pit:pi*ratio, ratio:ratio, S2:S2, rho:rho, se2:se2}; }
+function drawGain(){
+  var P=gparams(); if (P.pi+P.pit>=0.95){ P.pit=0.95-P.pi; }
+  $('go-pi').textContent=fmt(P.pi,3); $('go-ratio').textContent=fmt(P.ratio,2); $('go-S2').textContent=P.S2<10?fmt(P.S2,1):Math.round(P.S2); $('go-rho').textContent=fmt(P.rho,2); $('go-se2').textContent=fmt(P.se2,2);
+  var V0=1+P.se2, sd=Math.sqrt(V0), k=gains(P.rho,P.se2,P.S2);
+  var cv=$('cv-gain'), g=setup(cv,0.42), c=g.ctx, f=frame(g,{l:62,r:14,t:14,b:34});
+  var xs=scaler(0,8,f.x0,f.x1), ys=scaler(0,1,f.y1,f.y0);
+  axes(g,f,xs,ys,[0,1,2,3,4,5,6,7,8],[0,0.25,0.5,0.75,1],'parent’s deviation |δ| (familiar standard deviations)','share transmitted',null,function(v){return v.toFixed(2);});
+  var thr = (P.pit===0) ? threshold(P.se2,P.pi,P.S2)/sd : null;
+  if (thr!==null && thr<8){ c.save(); c.fillStyle=css('--band'); c.fillRect(xs(thr),f.y0,f.x1-xs(thr),f.y1-f.y0); c.restore();
+    line(c,[[xs(thr),f.y0],[xs(thr),f.y1]],css('--c-shift'),1.25,[3,3]); label(c,'δ† = '+fmt(thr,2),xs(thr)+5,f.y0+8,css('--c-shift')); }
+  var p1=[],p2=[],gc=[]; for (var i=0;i<=320;i++){ var z=i/40, d=z*sd, q=post(d,P.rho,P.se2,P.pi,P.S2,P.pit);
+    p1.push([xs(z),ys(q[1])]); p2.push([xs(z),ys(q[2])]); gc.push([xs(z),ys(gainCurve(d,P.rho,P.se2,P.pi,P.S2,P.pit))]); }
+  line(c,p1,css('--c-shift'),1.5); if (P.pit>0) line(c,p2,css('--c-trans'),1.5);
+  line(c,[[f.x0,ys(k[0])],[f.x1,ys(k[0])]],css('--c-fam'),1.5,[6,4]);
+  line(c,gc,css('--c-rule'),2.75);
+  label(c,'k₀ = '+fmt(k[0],2),f.x0+6,ys(k[0])-9,css('--c-fam'));
+  cv._P=P; cv._xs=xs; cv._ys=ys; cv._sd=sd;
+  $('gd-k0').textContent=fmt(k[0],3); $('gd-k1').textContent=fmt(k[1],3); $('gd-k2').textContent=fmt(k[2],3);
+  $('gd-thr').innerHTML = thr!==null ? fmt(thr,2) : '<small>set transients to 0</small>';
+  var fr=flatRatio(P.rho,P.se2,P.S2); $('gd-flat').textContent = (isFinite(fr)&&fr>0)? fmt(fr,2) : '–';
+  var big=(P.pi*k[1]+P.pit*k[2])/(P.pi+P.pit), diff=big-k[0];
+  $('gd-shape').textContent = Math.abs(diff)<0.01 ? 'flat (≈ k₀)' : (diff>0 ? 'rises to '+fmt(big,2) : 'falls to '+fmt(big,2));
+}
+$('cv-gain').addEventListener('mousemove', function(e){
+  var cv=this, rect=cv.getBoundingClientRect(), mx=e.clientX-rect.left, tip=$('tip-gain'); if(!cv._P) return;
+  var z=(mx-cv._xs(0))/(cv._xs(8)-cv._xs(0))*8; if (z<0||z>8){ tip.hidden=true; return; }
+  var P=cv._P, d=z*cv._sd, q=post(d,P.rho,P.se2,P.pi,P.S2,P.pit), gv=gainCurve(d,P.rho,P.se2,P.pi,P.S2,P.pit);
+  tip.textContent='|δ| = '+fmt(z,2)+' SD · share '+fmt(gv,3)+' · P(shift) '+fmt(q[1],2)+(P.pit>0?' · P(transient) '+fmt(q[2],2):'');
+  tip.style.left=mx+'px'; tip.style.top=cv._ys(gv)+'px'; tip.hidden=false; });
+$('cv-gain').addEventListener('mouseleave', function(){ $('tip-gain').hidden=true; });
+['g-pi','g-ratio','g-S2','g-rho','g-se2'].forEach(function(id){ $(id).addEventListener('input', drawGain); });
+$('g-reset').addEventListener('click', function(){ $('g-pi').value=Math.log10(0.02); $('g-ratio').value=0; $('g-S2').value=Math.log10(16); $('g-rho').value=0.5; $('g-se2').value=0.5; drawGain(); });
+
+// ===== Plate 4: hedging =====
+function drawModes(){
+  var om=+$('h-om').value, v0=+$('h-v0').value, rho=0.5, se2=0.5, pi=0.02, S2=16, V0=1+se2, sd=Math.sqrt(V0);
+  $('ho-om').textContent=fmt(om,2); $('ho-v0').textContent=fmt(v0,2);
+  var cv=$('cv-modes'), g=setup(cv,0.38), c=g.ctx, f=frame(g,{l:62,r:14,t:14,b:34});
+  var vs=[], peak=0, peakz=0; for (var i=0;i<=320;i++){ var z=i/40, V=predVar(z*sd,rho,se2,pi,S2,0); vs.push([z,V]); if(V>peak){peak=V;peakz=z;} }
+  var vinf=predVar(40*sd,rho,se2,pi,S2,0), v00=vs[0][1], bar=om+v0, ymax=Math.max(3.2, Math.min(bar+0.4, 5));
+  var xs=scaler(0,8,f.x0,f.x1), ys=scaler(0,ymax,f.y1,f.y0), yt=[]; for (var y=0;y<=ymax+1e-9;y+=1) yt.push(y);
+  axes(g,f,xs,ys,[0,1,2,3,4,5,6,7,8],yt,'parent’s deviation |δ| (familiar standard deviations)','predictive variance',null,function(v){return v.toFixed(0);});
+  c.save(); c.fillStyle=css('--hedge'); c.beginPath(); var on=false;
+  vs.forEach(function(p){ var X=xs(p[0]); if (p[1]>bar){ if(!on){ c.moveTo(X, ys(Math.min(bar,ymax))); on=true; } c.lineTo(X, ys(Math.min(p[1],ymax))); } else if (on){ c.lineTo(X, ys(Math.min(bar,ymax))); c.closePath(); on=false; } });
+  if (on){ c.lineTo(xs(8), ys(Math.min(bar,ymax))); c.closePath(); } c.fill(); c.restore();
+  if (bar<=ymax){ line(c,[[f.x0,ys(bar)],[f.x1,ys(bar)]],css('--c-trans'),1.75,[6,4]); label(c,'ω² + v₀ = '+fmt(bar,2),f.x1-4,ys(bar)-9,css('--c-trans'),'right'); }
+  else label(c,'bar ω² + v₀ = '+fmt(bar,2)+' (above the chart)',f.x1-4,f.y0+8,css('--c-trans'),'right');
+  line(c,vs.map(function(p){return [xs(p[0]),ys(Math.min(p[1],ymax))];}),css('--c-rule'),2.75);
+  $('hd-v0').textContent=fmt(v00,2); $('hd-vp').innerHTML=fmt(peak,2)+' <small>at '+fmt(peakz,2)+' SD</small>'; $('hd-vinf').textContent=fmt(vinf,2);
+  $('hd-win').textContent=fmt(Math.max(0,vinf-v0),2)+' < ω² < '+fmt(peak-v0,2);
+  var pat; if (bar>=peak) pat='silent everywhere: shift the mean only';
+  else if (bar<vinf && bar<v00) pat='hedge at every deviation';
+  else if (bar<vinf) pat='hedge beyond a point';
+  else if (bar<v00) pat='hedge for small deviations';
+  else pat='silent → hedge → shift';
+  $('hd-pat').textContent=pat;
+}
+['h-om','h-v0'].forEach(function(id){ $(id).addEventListener('input', drawModes); });
+
+// ===== Plate 5: exposure (ported from code/exposure.py) =====
+var expTimer=null;
+function exposureCurve(D, q01, q10, se2, ns, reps, seed){
+  var r=rng(seed), V=1+se2, sdv=Math.sqrt(V), burn=80, out={};
+  var maxn=Math.max.apply(null, ns), sums=new Array(maxn+1).fill(0);
+  for (var k=0;k<reps;k++){
+    var p1=q01/(q01+q10);
+    for (var t=0;t<burn;t++){ var y=sdv*gauss(r); var l0=Math.exp(-y*y/(2*V)), l1=Math.exp(-(y-D)*(y-D)/(2*V)); var po=p1*l1/(p1*l1+(1-p1)*l0); p1=po*(1-q10)+(1-po)*q01; }
+    for (var n=1;n<=maxn;n++){ var y2=D+sdv*gauss(r); var a0=Math.exp(-y2*y2/(2*V)), a1=Math.exp(-(y2-D)*(y2-D)/(2*V)); var pp=p1*a1/(p1*a1+(1-p1)*a0); p1=pp*(1-q10)+(1-pp)*q01; sums[n]+=p1; }
+  }
+  ns.forEach(function(n){ out[n]=sums[n]/reps; }); return out;
+}
+function drawExp(){
+  var D=+$('e-D').value, q10=+$('e-q10').value; $('eo-D').textContent=fmt(D,2); $('eo-q10').textContent=fmt(q10,2);
+  var ns=[]; for (var n=1;n<=20;n++) ns.push(n);
+  var res=exposureCurve(D,0.02,q10,0.5,ns,1500,7);
+  var cv=$('cv-exp'), g=setup(cv,0.34), c=g.ctx, f=frame(g,{l:62,r:12,t:16,b:34});
+  var bw=(f.x1-f.x0)/20, xs=function(n){return f.x0+(n-0.5)*bw;}, ys=scaler(0,1,f.y1,f.y0);
+  axes(g,f,xs,ys,[1,3,5,8,12,20],[0,0.25,0.5,0.75,1],(g.w<560?'generations exposed':'generations of parental exposure'),'share transmitted',null,function(v){return v.toFixed(2);});
+  var hi=[1,3,5,8,20];
+  ns.forEach(function(n){ var v=res[n], x=xs(n)-bw*0.36, w=bw*0.72, y=ys(v);
+    c.fillStyle = hi.indexOf(n)>=0 ? css('--c-shift') : css('--c-fam'); c.globalAlpha = hi.indexOf(n)>=0 ? 1 : 0.55;
+    var rad=Math.min(4,w/2); c.beginPath(); c.moveTo(x, f.y1); c.lineTo(x, y+rad); c.quadraticCurveTo(x,y,x+rad,y); c.lineTo(x+w-rad,y); c.quadraticCurveTo(x+w,y,x+w,y+rad); c.lineTo(x+w,f.y1); c.closePath(); c.fill(); c.globalAlpha=1; });
+  hi.forEach(function(n){ label(c, fmt(res[n],2), xs(n), ys(res[n])-8, css('--ink'), 'center'); });
+  [1,3,5,8,20].forEach(function(n){ $('ed-'+n).textContent=fmt(res[n],2); });
+}
+['e-D','e-q10'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(expTimer); expTimer=setTimeout(drawExp, 60); }); });
+
+// ===== Plate 6: evolved rules (numbers from code/results/numbers.json) =====
+var IBM=[
+  {key:'no shifts', b:[0.064,0.495], a:0.348, c:5.326, r:0.570, pos:'4 / 6', col:'--muted', dash:[2,3]},
+  {key:'rare shifts (π = 0.005)', b:[0.361,0.305], a:0.455, c:5.364, r:0.967, pos:'6 / 6', col:'--c-shift', dash:[6,4]},
+  {key:'shifts (π = 0.02)', b:[0.463,0.158], a:0.488, c:4.180, r:0.994, pos:'6 / 6', col:'--c-shift', dash:null},
+  {key:'frequent shifts (π = 0.05)', b:[0.518,0.075], a:0.509, c:3.696, r:1.000, pos:'6 / 6', col:'--c-shift', dash:null, wide:true},
+  {key:'transients 4× shifts', b:[-0.515,0.062], a:0.495, c:4.244, r:0.995, pos:'0 / 6', col:'--c-trans', dash:null},
+  {key:'transients only (πₜ = 0.05)', b:[-0.372,0.032], a:0.372, c:3.361, r:0.526, pos:'0 / 6', col:'--c-trans', dash:[6,4]}
+];
+function sig(x){ return 1/(1+Math.exp(-x)); }
+function drawIBM(){
+  var cv=$('cv-ibm'), g=setup(cv,0.38), c=g.ctx, f=frame(g,{l:62,r:14,t:12,b:34});
+  var xs=scaler(0,8,f.x0,f.x1), ys=scaler(-0.2,1.1,f.y1,f.y0);
+  axes(g,f,xs,ys,[0,1,2,3,4,5,6,7,8],[0,0.25,0.5,0.75,1],(g.w<560?'deviation (familiar SD)':'deviation (familiar standard deviations)'),'share transmitted a + b·σ(…)',null,function(v){return v.toFixed(2);});
+  IBM.forEach(function(s){ var p=[]; for (var i=0;i<=160;i++){ var z=i/20; p.push([xs(z), ys(s.a+s.b[0]*sig(3*(z-s.c)))]); }
+    line(c,p,css(s.col),s.wide?3:2,s.dash); });
+  cv._xs=xs; cv._ys=ys;
+}
+(function(){
+  var lg=$('ibm-legend'), tb=$('ibm-rows');
+  IBM.forEach(function(s){ var sp=document.createElement('span'); var i=document.createElement('i'); i.style.background='var('+s.col+')'; if(s.dash){ i.className='dash'; i.style.color='var('+s.col+')'; } sp.appendChild(i); sp.appendChild(document.createTextNode(s.key)); lg.appendChild(sp);
+    var tr=document.createElement('tr'); tr.innerHTML='<td>'+s.key+'</td><td class="n">'+(s.b[0]>=0?'+':'−')+fmt(Math.abs(s.b[0]),2)+' ± '+fmt(s.b[1],2)+'</td><td class="n">'+s.pos+'</td><td class="n">'+fmt(s.c,1)+'</td><td class="n">'+fmt(s.r,2)+'</td>'; tb.appendChild(tr); });
+})();
+
+// ===== Plate 7: bound =====
+function drawBound(){
+  var pi=+$('b-pi').value, S2=+$('b-S2').value, om=+$('b-om').value, a=+$('b-a').value;
+  $('bo-pi').textContent=fmt(pi,3); $('bo-S2').textContent=S2; $('bo-om').textContent=fmt(om,1); $('bo-a').textContent=fmt(a,3);
+  var q=(1-a)*(1-a), bound=pi*S2*q/(2*om*(1-q));
+  $('bd-bound').textContent=fmt(bound,4); $('bd-scale').textContent=fmt(pi*S2/om,3);
+}
+['b-pi','b-S2','b-om','b-a'].forEach(function(id){ $(id).addEventListener('input', drawBound); });
+
+// ===== Plate 8: meta-analysis =====
+function drawMeta(){
+  var rows=[{l:'pooled, 59 studies',m:0.031,lo:-0.005,hi:0.066,col:'--c-fam'},{l:'gate studies, 11',m:-0.036,lo:-0.091,hi:0.019,col:'--c-shift'},{l:'early traits − others',m:-0.066,lo:-0.147,hi:0.014,col:'--c-trans'}];
+  var cv=$('cv-meta'), g=setup(cv,0.26), c=g.ctx; var lw=Math.min(190, g.w*0.38); var f=frame(g,{l:lw,r:16,t:10,b:34});
+  var xs=scaler(-0.2,0.1,f.x0,f.x1), rowh=(f.y1-f.y0)/rows.length;
+  axes(g,f,xs,function(){return f.y1;},[-0.2,-0.15,-0.1,-0.05,0,0.05,0.1],[],(g.w<560?'log contrast (+ = matched better)':'log-scale interaction contrast (positive = matched offspring do better)'),null,function(v){return v.toFixed(2);});
+  line(c,[[xs(0),f.y0],[xs(0),f.y1]],css('--muted'),1,[3,3]);
+  rows.forEach(function(r,i){ var y=f.y0+rowh*(i+0.5);
+    label(c,r.l,f.x0-10,y,css('--ink-2'),'right');
+    line(c,[[xs(r.lo),y],[xs(r.hi),y]],css(r.col),2.5);
+    c.beginPath(); c.fillStyle=css(r.col); c.arc(xs(r.m),y,5.5,0,2*Math.PI); c.fill(); c.strokeStyle=css('--surface'); c.lineWidth=2; c.stroke();
+    label(c,(r.m>=0?'+':'−')+fmt(Math.abs(r.m),3),xs(r.hi)+8,y,css('--ink'),'left'); });
+}
+
+function drawAll(){ drawRecord(); drawRet(); drawGain(); drawModes(); drawExp(); drawIBM(); drawBound(); drawMeta(); }
+drawAll();
+var rt=null; window.addEventListener('resize', function(){ clearTimeout(rt); rt=setTimeout(drawAll, 120); });
+if (window.matchMedia){ var mq=window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', drawAll); }
+new MutationObserver(drawAll).observe(root, {attributes:true, attributeFilter:['data-theme']});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+})();
+</script>

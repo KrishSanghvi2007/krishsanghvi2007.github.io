@@ -47,6 +47,7 @@
     $('#recentre').hidden = dx.every(v => v === 0);
     const nr = $('#norender'), allPlain = at.every(([k, r]) => r === plain(k));
     if (!allPlain) before = null;
+    bodyEl.classList.toggle('plain', allPlain);
     nr.setAttribute('aria-pressed', allPlain); nr.textContent = allPlain ? 'Back to colour' : 'No render';
   }
   const slide = (i, v) => {

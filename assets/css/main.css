@@ -664,3 +664,6 @@ dialog.zoom-box::backdrop{background:rgb(15 12 8/.75)}
   body.touched .desk-name p { display: none; }
   body.touched .desk-name { padding: 6px 14px; }
 }
+/* No render: one white sheet, so parts from different drawings read as one continuous drawing */
+.swap-body.plain,.swap-body.plain .band-cut{background:#fff}
+.swap-body.plain .band-cut+.band-cut{box-shadow:none}

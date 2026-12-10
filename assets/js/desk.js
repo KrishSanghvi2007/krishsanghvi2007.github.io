@@ -425,7 +425,7 @@ const tiers = [];
   add(board, rbox(0.04, 0.014, 0.42, mat('#3d3a44'), 0.004), -0.27, 0.016, 0); add(board, rbox(0.5, 0.008, 0.025, mat('#3d3a44'), 0.002), 0, 0.016, 0.06);
   put(board, 0, 0.1, -0.3, 0, 0.35); g.add(board);
   add(g, rbox(0.03, 0.08, 0.03, woodDark, 0.006), -0.24, 0.04, -0.36); add(g, rbox(0.03, 0.08, 0.03, woodDark, 0.006), 0.24, 0.04, -0.36);
-  thing(put(g, 0.66, 0, 0.12, -0.2), { obj: 'A drafting board', line: 'AIrchitect, an interface I designed with AI to convert architects’ drawings into fully explorable 3D worlds, with several mechanics that architects will find useful.', opens: 'The model, full screen', href: 'view-airchitect.html' });
+  thing(put(g, 0.66, 0, 0.12, -0.2), { obj: 'A drafting board', line: 'AIrchitect, an interface I designed with AI to convert architects’ drawings into fully explorable 3D worlds, with several mechanics that architects will find useful.', opens: 'AIrchitect, under Other projects', href: 'ai-papers.html#airchitect' });
 }
 // letters, sealed → about and contact
 {
@@ -551,6 +551,7 @@ el.addEventListener('pointerup', e => {
     pager.querySelector('[data-step="-1"]').disabled = k === 0; pager.querySelector('[data-step="1"]').disabled = k === STOPS.length - 1;
     return;
   }
+  if (swallow) { swallow = false; return; }
   if (was && moved < 6) pick(e);
 });
 el.addEventListener('pointercancel', e => { fingers.delete(e.pointerId); pinch = null; drag = null; });
@@ -608,7 +609,7 @@ const pick = e => {
 };
 
 /* ───────── the loop ───────── */
-let last = performance.now(), tType = 0;
+let last = performance.now(), tType = 0, raf = 0;
 const tick = now => {
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
   if (portrait && Math.abs(tZoom - zoom) > 1e-4) { zoom += (tZoom - zoom) * 0.18; dist = dNear + (dFar - dNear) * zoom; dirty = true; }
@@ -640,12 +641,13 @@ const tick = now => {
     dirty = true;
   }
   if (dirty) { place(); renderer.render(scene, camera); dirty = false; }
-  if (!document.hidden) requestAnimationFrame(tick);
+  if (!document.hidden) raf = requestAnimationFrame(tick);
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); requestAnimationFrame(tick); } });
+// a frame asked for just before the tab was hidden still runs when it comes back, so drop it first (else each return adds a loop)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } });
 new ResizeObserver(fit).observe(stage);
 if (reduce) typed.c = 999;
-drawScreen(); fit(); place(); requestAnimationFrame(tick);
+drawScreen(); fit(); place(); raf = requestAnimationFrame(tick);
 document.body.classList.add('ready');
 
 // the index panel lists everything on the desk, for keyboards and screen readers
@@ -655,8 +657,10 @@ const showIndex = open => { ix.hidden = !open; ib.setAttribute('aria-expanded', 
 ib?.addEventListener('click', e => { e.stopPropagation(); showIndex(ix.hidden); });
 document.getElementById('desk-index-x')?.addEventListener('click', () => { showIndex(false); ib.focus(); });
 // a tap or click anywhere outside the index closes it
-document.addEventListener('pointerdown', e => { if (ix && !ix.hidden && !ix.contains(e.target) && e.target !== ib) showIndex(false); }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && ix && !ix.hidden) { showIndex(false); ib.focus(); } });
+// (that click only closes it: it doesn't also open whatever is underneath)
+let swallow = false;
+document.addEventListener('pointerdown', e => { if (ix && !ix.hidden && !ix.contains(e.target) && e.target !== ib) { showIndex(false); swallow = e.target === el; } }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ix && !ix.hidden) { showIndex(false); ib.focus(); } else if (!tip.hidden) { pinned = null; setHot(null); } });
 
 // on a phone the label card has its own × to close it
 tip.addEventListener('click', e => { if (e.target.closest('[data-close-tip]')) { pinned = null; setHot(null); } });

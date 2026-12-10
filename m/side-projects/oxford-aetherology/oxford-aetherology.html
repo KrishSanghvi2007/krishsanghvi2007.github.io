@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Oxford Aetherology">
 <meta name="format-detection" content="telephone=no">
-<title>Oxford Aetherology — Phone Edition v19</title>
+<title>Oxford Aetherology</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none;}
   html,body{margin:0;height:100%;background:#0c0a08;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
@@ -507,7 +507,7 @@ try {
   window.addEventListener('error',function(e){ show((e&&e.message)||'script error'); });
   window.addEventListener('unhandledrejection',function(e){ var r=e&&e.reason; show(((r&&(r.message||r))||'promise error')+''); }); })();
 const TILE=32;
-const C={ // palette — lush Emerald/Platinum-inspired, Oxford stone
+const C={ // palette — lush greens, Oxford stone
   grass:'#6db24d', grassHi:'#84c862', grassLo:'#569c3c', grassDk:'#3f7f2f', blade:'#4c9138', bladeHi:'#9ad86a',
   dirt:'#d7b775', dirtHi:'#e6cd93', dirtLo:'#bd9a54',
   cob:'#b3a486', cobHi:'#c8ba9a', cobLo:'#9c8d6f', cobMortar:'#7f6f52',
@@ -575,7 +575,7 @@ function buildTown(){
     {x:9,y:6,dir:'down',pal:'porter',name:'College Porter',lines:['Sub fusc for exams, gown for formal hall, gilet for rowing — Oxford is 40% dress code.','No bicycles through the quad. I\u2019ve told that lad three times.']},
     {x:16,y:13,dir:'down',pal:'student',name:'Fresher Imo',wander:{x:15,y:11,w:3,h:4},lines:['Lectures start next week and I\u2019ve read *none* of the list.','They say the Radcliffe Camera hums at night. Probably nothing.']},
     {x:10,y:11,dir:'down',pal:'student',name:'DPhil Candidate',lines:['Year four of the thesis. My supervisor communicates exclusively via pigeonhole and disappointment.','If a folio wanders off\u2026 that\u2019s just the library breathing.']},
-    {x:16,y:11,dir:'left',pal:'tourist',name:'Tourist',wander:{x:15,y:10,w:3,h:3},lines:['*click* *click* — which one’s Hogwarts? Don’t tell me. It’s all Hogwarts.','So many spires. My neck aches from looking up.']},
+    {x:16,y:11,dir:'left',pal:'tourist',name:'Tourist',wander:{x:15,y:10,w:3,h:3},lines:['*click* *click* — which one’s the famous college? Don’t tell me. They’re all famous colleges.','So many spires. My neck aches from looking up.']},
     {x:14,y:9,dir:'down',pal:'tourist2',name:'Visitor',wander:{x:13,y:9,w:4,h:2},lines:['We did the walking tour \u2014 nine colleges before lunch!','Which one had the dining hall from you-know-what?']},
     {x:12,y:6,dir:'down',pal:'prof',name:'Professor Ade',wander:{x:10,y:5,w:4,h:3},lines:['Mind the cobbles — they’ve claimed three Nobel laureates and one very smug cyclist.','My lecture? Half asleep, half taking notes. The usual ratio.']},
     {x:6,y:9,dir:'right',pal:'resident',name:'Local Resident',wander:{x:4,y:9,w:5,h:2},lines:['Thirty years here. I’ve been photographed by strangers 4,000 times. I’m in albums in Osaka.','Best pint in Oxford? The Bird & Baby, obviously.']},
@@ -814,7 +814,7 @@ MAPS.london=(function(){ const R=[]; for(let y=0;y<20;y++){ let row='';
    {x:23,y:8,type:'signpost',text:'\u25b2 Thames Path \u00b7 \u25c0 the Downs \u00b7 \u25b6 the Fens \u00b7 Mind the gap'}];
  const npcs=[
    {x:10,y:4,dir:'right',pal:'porter',name:'Cabbie',wander:{x:9,y:4,w:5,h:1},lines:['The Knowledge? Twenty-five thousand streets, guv, and every one\u2019s got roadworks.','Brighton\u2019s west past the Downs. Cambridge is out east \u2014 tell \u2019em London sent you.']},
-   {x:6,y:4,dir:'left',pal:'tourist2',name:'Museum Docent',id:'docent',lines:['The Museum: eight million objects, six million of which are \u201con loan\u201d. Indefinitely.','Dame Halley\u2019s gym is along the row \u2014 she once peer-reviewed a lightning bolt.']},
+   {x:6,y:4,dir:'left',pal:'tourist2',name:'Museum Docent',id:'docent',lines:['The Museum: eight million objects, six million of which are \u201con loan\u201d. Indefinitely.','Dame Halley\u2019s Prelim hall is along the row \u2014 she once peer-reviewed a lightning bolt.']},
    {x:14,y:6,dir:'down',pal:'shop',name:'Trader Flo',shop:{stock:[['snare',18],['espresso',13],['tonic',22],['strongbrew',42],['focuscard',55]]},shopTitle:'Portobello Stall',lines:['']},
    {x:19,y:6,dir:'left',pal:'busker',name:'Pearly King',lines:['Buttons polished, patter ready \u2014 that\u2019s the whole job, sunshine.','Seen a grey-robed lot heading east muttering about \u201cthe quiet\u201d. Gave me the pip.']},
    {x:23,y:13,dir:'down',pal:'porter',name:'Beefeater Brand',trainer:{team:[{s:'pebblegoyle',lv:13},{s:'abaxis',lv:13}]},
@@ -867,13 +867,13 @@ MAPS.brighton=(function(){ const RS=[
    {x:14,y:6,w:4,h:2,name:'Pier Pavilion',type:'gym',roof:'S',style:'college',door:{x:15,y:7}}
  ];
  const decos=[{x:5,y:9,type:'bench'},{x:8,y:9,type:'bench'},{x:2,y:8,type:'lamp'},{x:20,y:8,type:'lamp'},{x:19,y:1,type:'tree'},
-   {x:12,y:8,type:'board',poi:1,pname:'Pier Notice',lines:['\u201cPIER PAVILION GYM \u2014 Leader Mari. Sea air included.\u201d','\u201cNO GULLS BEYOND THIS POINT (the gulls cannot read).\u201d']},
+   {x:12,y:8,type:'board',poi:1,pname:'Pier Notice',lines:['\u201cPIER PAVILION PRELIM \u2014 Leader Mari. Sea air included.\u201d','\u201cNO GULLS BEYOND THIS POINT (the gulls cannot read).\u201d']},
    {x:18,y:10,type:'punt'}];
  const npcs=[
    {x:16,y:11,dir:'down',pal:'busker',name:'Fisher Finn',
      lines:['Best pitch on the coast, this. Sea Anima bite at dusk \u2014 or whenever, honestly.','Take these \u2014 caught more snares than fish this week.'],
      onEnd:function(){ if(!FLAGS._finn){ FLAGS._finn=true; Battle.addItem('snare',3); toast('Received: 3 Aether Snares'); } }},
-   {x:7,y:9,dir:'down',pal:'tourist',name:'Deckchair Dan',lines:['I\u2019ve been assembling this deckchair since Tuesday.','The pier gym? Straight out, over the water. Mind the planks.']},
+   {x:7,y:9,dir:'down',pal:'tourist',name:'Deckchair Dan',lines:['I\u2019ve been assembling this deckchair since Tuesday.','The pier Prelim? Straight out, over the water. Mind the planks.']},
    {x:11,y:7,dir:'left',pal:'student',name:'Beachcomber',trainer:{team:[{s:'cygnip',lv:14},{s:'retortoise',lv:14}]},
      preDlg:['Found a tenner, a theory, and a fight. Want the fight?'],postLines:['Keeping the tenner though.'],lines:['']}];
  return finalize({cols:22,rows:14,ground:rowsToGround(RS),buildings:buildings,decos:decos,npcs:npcs,heal:true,
@@ -907,7 +907,7 @@ MAPS.cambridge=(function(){ const RS=[
  ];
  const decos=[{x:19,y:2,type:'tree'},{x:1,y:9,type:'tree'},{x:8,y:5,type:'lamp'},{x:14,y:5,type:'lamp'},{x:6,y:9,type:'bench'},
    {x:4,y:11,type:'punt'},{x:12,y:11,type:'punt'},
-   {x:16,y:9,type:'board',poi:1,pname:'College Notice',lines:['\u201cKEEP OFF THE GRASS. Yes, you. Especially you.\u201d','\u201cKING\u2019S COURT GYM \u2014 Professor Wren. Visitors from The Other Place tolerated.\u201d']}];
+   {x:16,y:9,type:'board',poi:1,pname:'College Notice',lines:['\u201cKEEP OFF THE GRASS. Yes, you. Especially you.\u201d','\u201cKING\u2019S COURT PRELIM \u2014 Professor Wren. Visitors from The Other Place tolerated.\u201d']}];
  const npcs=[
    {x:7,y:5,dir:'right',pal:'porter',name:'Cam Porter',wander:{x:6,y:4,w:5,h:2},lines:['OFF the grass, if you please.','Oxford, are you? Hm. Wren will enjoy this.']},
    {x:13,y:9,dir:'left',pal:'student',name:'Tab Student',trainer:{team:[{s:'retortoise',lv:16},{s:'abaxis',lv:16}]},
@@ -1001,7 +1001,7 @@ MAPS.bookshop2=(function(){ const g=interiorGrid(11,9);
   {x:9,y:7,type:'stairs'},
   {x:6,y:2,type:'sparkle',poi:1,pname:'Something glints\u2026',lines:['A heavy folio, bound in grey \u2014 \u201cAETHEROLOGY, VOL. I: ON THE FIRST WORD.\u201d','Someone has underlined every mention of \u201cthe seal beneath the Camera\u201d. Recently.'],
    flagSet:'hasBook',toast:'Found: Aetherology Folio \ud83d\udcd6',vanish:true}];
- const npcs=[{x:3,y:5,dir:'right',pal:'student',name:'Bibliophile Byrd',trainer:{team:[{s:'abaxis',lv:9}]},
+ const npcs=[{x:3,y:5,dir:'right',pal:'student',name:'Bibliophile Byrd',trainer:{team:[{s:'abaxis',lv:6}]},
   preDlg:['SHH! \u2026actually, a quiet debate IS allowed down here.'],postLines:['Shelved under \u201cdefeats, mine\u201d.'],lines:['']}];
  return finalize({cols:11,rows:9,ground:g,indoor:true,floor:'wood3',name:'Norrington Room',decos:decos,npcs:npcs,
   exits:[{x:9,y:7,target:'bookshop',spawn:{x:9,y:6,dir:'left'}}]});
@@ -1255,9 +1255,9 @@ MAPS.brighton_lanes=(function(){ const cols=20,rows=14,G=blank(cols,rows,'G');fi
  const npcs=[{x:8,y:5,dir:'down',pal:'busker',name:'Lanes Musician',trainer:{team:[{s:'pigmentimp',lv:16},{s:'choruscape',lv:17}]},preDlg:['The alley acoustics demand a duet. Unfortunately, mine has combat rules.'],postLines:['Encore postponed.'],lines:['']},{x:12,y:12,dir:'left',pal:'resident',name:'Brightonian',lines:['The Pavilion is north, the market south, and the sea west.','The pier gate now leads to the whole pier—not straight into the leader’s office.']}];
  return finalize({cols,rows,ground:G,buildings,decos,npcs,route:true,wild:['pigmentimp','choruscape','quidling'],rare:['turneray'],superRare:['museion'],wildLv:[15,19],loot:['snare','espresso','palettepin'],name:'Brighton · The Lanes',music:'sea',exits:[{x:0,y:7,target:'brighton',spawn:{x:20,y:6,dir:'left'}}]});})();
 MAPS.brighton_pier=(function(){ const cols=12,rows=24,G=blank(cols,rows,'w');fillRect(G,4,0,4,24,'p');fillRect(G,2,3,8,3,'p');fillRect(G,2,10,8,3,'p');fillRect(G,2,17,8,3,'p');
- const buildings=[{x:2,y:20,w:8,h:3,name:'Pier Pavilion Gym',type:'gym',roof:'S',style:'college',door:{x:5,y:22},target:'gym3',spawn:{x:5,y:7,dir:'up'}}];
+ const buildings=[{x:2,y:20,w:8,h:3,name:'Pier Pavilion · Prelim',type:'gym',roof:'S',style:'college',door:{x:5,y:22},target:'gym3',spawn:{x:5,y:7,dir:'up'}}];
  const decos=[{x:2,y:4,type:'stall',col:'#c85a8a'},{x:8,y:4,type:'stall',col:'#2f8a7a'},{x:2,y:11,type:'bench'},{x:8,y:11,type:'bench'},{x:2,y:18,type:'lamp'},{x:9,y:18,type:'lamp'}];
- const npcs=[{x:6,y:8,dir:'down',pal:'tourist',name:'Arcade Regular',trainer:{team:[{s:'quidling',lv:16},{s:'pigmentimp',lv:17}]},preDlg:['Two-pence machine rules: what falls out belongs to the winner.'],postLines:['Keep the plastic ring. It suits you.'],lines:['']},{x:5,y:15,dir:'down',pal:'porter',name:'Pier Attendant',lines:['Leader Mari is at the far pavilion. The walk is part of the challenge.','Gulls have stolen three rulebooks. The gym is freer now.']}];
+ const npcs=[{x:6,y:8,dir:'down',pal:'tourist',name:'Arcade Regular',trainer:{team:[{s:'quidling',lv:16},{s:'pigmentimp',lv:17}]},preDlg:['Two-pence machine rules: what falls out belongs to the winner.'],postLines:['Keep the plastic ring. It suits you.'],lines:['']},{x:5,y:15,dir:'down',pal:'porter',name:'Pier Attendant',lines:['Leader Mari is at the far pavilion. The walk is part of the challenge.','Gulls have stolen three rulebooks. The Prelim hall is freer now.']}];
  return finalize({cols,rows,ground:G,buildings,decos,npcs,fish:['cygnip','quidling'],fishLv:[15,19],loot:['snare','tonic','palettepin'],name:'Brighton Palace Pier',music:'sea',exits:[{x:5,y:0,target:'brighton',spawn:{x:15,y:8,dir:'up'}},{x:6,y:0,target:'brighton',spawn:{x:15,y:8,dir:'up'}}]});})();
 
 MAPS.chilternforest=(function(){ const cols=18,rows=24,G=blank(cols,rows,'G');fillRect(G,8,0,2,24,'p');for(let y=2;y<22;y++)for(let x=2;x<16;x++)if((x*5+y*7)%9<3&&!(x>=7&&x<=10))G[y][x]='E';
@@ -1265,18 +1265,18 @@ MAPS.chilternforest=(function(){ const cols=18,rows=24,G=blank(cols,rows,'G');fi
  const npcs=[{x:6,y:11,dir:'right',pal:'resident',name:'Forester Ada',trainer:{team:[{s:'quillox',lv:21},{s:'geargoyle',lv:21}]},preDlg:['The old coaching road tests feet, maps, and arguments.'],postLines:['North path is clear. Mostly.'],lines:['']},{x:11,y:6,dir:'left',pal:'don',name:'Blank Page Scout',trainer:{team:[{s:'caucuskit',lv:21},{s:'quarkite',lv:22}]},preDlg:['Rector Null has found a second silence under the northern stones. Turn back.'],postLines:['The Compass is already moving...'],lines:['']}];
  return finalize({cols,rows,ground:G,buildings:[],decos,npcs,route:true,wild:['quillox','geargoyle','mossdon','rivettern'],rare:['herbarion','bridgineer'],superRare:['palimpsire'],wildLv:[20,24],loot:['snare','strongbrew','herbariumleaf','brassgear'],name:'Chiltern Forest',music:'route',exits:[{x:8,y:23,target:'overworld',spawn:{x:24,y:3,dir:'down'}},{x:9,y:23,target:'overworld',spawn:{x:24,y:3,dir:'down'}},{x:8,y:0,target:'peakdistrict',spawn:{x:11,y:16,dir:'up'}},{x:9,y:0,target:'peakdistrict',spawn:{x:12,y:16,dir:'up'}}]});})();
 MAPS.peakdistrict=(function(){ const cols=24,rows=18,G=blank(cols,rows,'G');fillRect(G,11,0,2,18,'p');fillRect(G,0,8,24,3,'p');for(let y=3;y<17;y++)for(let x=2;x<22;x++)if((x*11+y*3)%10<3&&!(x>=10&&x<=13)&&!(y>=7&&y<=11))G[y][x]='E';
- const buildings=[{x:8,y:1,w:8,h:3,name:'Millstone Hall Gym',type:'gym',roof:'S',style:'college',door:{x:11,y:3},target:'gym5',spawn:{x:5,y:7,dir:'up'}}];
+ const buildings=[{x:8,y:1,w:8,h:3,name:'Millstone Hall · Prelim',type:'gym',roof:'S',style:'college',door:{x:11,y:3},target:'gym5',spawn:{x:5,y:7,dir:'up'}}];
  const decos=[{x:3,y:4,type:'tree'},{x:20,y:4,type:'tree'},{x:4,y:14,type:'tree'},{x:19,y:14,type:'tree'},{x:7,y:8,type:'crate',pushable:true},{x:8,y:8,type:'plate',flagSet:'peakGear',toast:'The old mill gear engages.'},{x:3,y:9,type:'signpost',text:'Peak District · west Snowdonia · east Edinburgh · south Oxford'}];
  const npcs=[{x:14,y:12,dir:'left',pal:'student',name:'Imo',id:'imoPeak',lines:['There you are. Null’s scouts jammed the old mill gate with a gear-crate. Push it onto the metal plate; I’ll keep the mechanism from biting.','After that, I’ll patch your team. Group quest rules: you do the dangerous bit, I provide commentary.'],onEnd:function(){if(!FLAGS.imoPeak){FLAGS.imoPeak=true;Battle.healParty();Battle.addItem('brassgear',1);toast('Imo restored the party and handed over a Brass Gear.');}}},{x:18,y:9,dir:'left',pal:'don',name:'Blank Page Engineer',trainer:{team:[{s:'rivettern',lv:24},{s:'marketmole',lv:24},{s:'bridgineer',lv:25}]},preDlg:['Structures fail. Institutions fail. Meaning fails. We merely accelerate the load test.'],postLines:['The Rector is already in Edinburgh...'],lines:['']}];
  const m=finalize({cols,rows,ground:G,buildings,decos,npcs,route:true,wild:['rivettern','geargoyle','marketmole','quarkite'],rare:['bridgineer','turneray'],superRare:['isambardian'],wildLv:[23,27],loot:['snare','strongbrew','brassgear','prismcharm'],name:'Peak District · Millstone Way',music:'route',exits:[{x:11,y:17,target:'chilternforest',spawn:{x:8,y:1,dir:'down'}},{x:12,y:17,target:'chilternforest',spawn:{x:9,y:1,dir:'down'}},{x:0,y:9,target:'snowdonia',spawn:{x:18,y:10,dir:'left'}},{x:23,y:9,target:'edinburgh',spawn:{x:1,y:20,dir:'right'}}]}); return m;})();
 MAPS.snowdonia=(function(){ const cols=20,rows=20,G=blank(cols,rows,'G');fillRect(G,9,0,2,20,'p');fillRect(G,0,9,20,3,'p');for(let y=4;y<18;y++)for(let x=2;x<18;x++)if((x*7+y*5)%11<3&&!(x>=8&&x<=11)&&!(y>=8&&y<=12))G[y][x]='E';for(let y=5;y<=12;y++)G[y][4]='i';for(let x=4;x<=15;x++)G[5][x]='i';
- const buildings=[{x:6,y:1,w:8,h:3,name:'Eryri Observatory Gym',type:'gym',roof:'S',style:'college',door:{x:9,y:3},target:'gym6',spawn:{x:5,y:7,dir:'up'}}];
+ const buildings=[{x:6,y:1,w:8,h:3,name:'Eryri Observatory · Prelim',type:'gym',roof:'S',style:'college',door:{x:9,y:3},target:'gym6',spawn:{x:5,y:7,dir:'up'}}];
  const decos=[{x:2,y:3,type:'tree'},{x:17,y:3,type:'tree'},{x:2,y:16,type:'tree'},{x:17,y:16,type:'tree'},{x:16,y:5,type:'sparkle',poi:1,pname:'Glacial Prism',lines:['The ice corridor flings you around a right angle. At its end, a prism hums with mountain light.'],items:[['prismcharm',1]],flagSet:'glacialPrism',toast:'Found: Prism Charm',vanish:true},{x:12,y:14,type:'signpost',text:'Snowdonia / Eryri · ice carries you until stone or a turning marker'}];
  const npcs=[{x:7,y:14,dir:'right',pal:'resident',name:'Mountain Warden',lines:['Step onto the ice from the south. It will carry you north, then the marker turns you east.','That is the polite version of “you cannot stop”.']},{x:14,y:10,dir:'left',pal:'don',name:'Blank Page Naturalist',trainer:{team:[{s:'herbarion',lv:27},{s:'prismidge',lv:27},{s:'turneray',lv:28}]},preDlg:['Mountains erase footprints. We will erase the walkers.'],postLines:['The old city keeps deeper records...'],lines:['']}];
  const m=finalize({cols,rows,ground:G,buildings,decos,npcs,route:true,wild:['mossdon','quillox','prismidge','quarkite'],rare:['herbarion','turneray'],superRare:['cantorion'],wildLv:[26,30],loot:['strongbrew','tonic','prismcharm','herbariumleaf'],name:'Snowdonia · Eryri Pass',music:'route',weather:'rain',exits:[{x:19,y:10,target:'peakdistrict',spawn:{x:1,y:9,dir:'right'}}]});m.bounce={'4,5':'right'};return m;})();
 MAPS.edinburgh=(function(){ const cols=24,rows=24,G=blank(cols,rows,'G');fillRect(G,10,0,4,24,'c');fillRect(G,0,19,24,3,'c');fillRect(G,3,7,18,3,'c');
- const buildings=[{x:7,y:1,w:10,h:4,name:'Edinburgh Castle',type:'college',roof:'S',style:'college',door:{x:11,y:4},target:'edinburghvault',spawn:{x:7,y:14,dir:'up'}},{x:2,y:5,w:6,h:3,name:'Old College Gym',type:'gym',roof:'dome',style:'college',door:{x:5,y:7},target:'gym7',spawn:{x:5,y:7,dir:'up'}},{x:15,y:5,w:6,h:3,name:'St Giles’',type:'college',roof:'S',style:'college'},{x:2,y:14,w:6,h:3,name:'National Museum',type:'college',roof:'S',style:'college'},{x:16,y:14,w:5,h:3,name:'Waverley Market',type:'shop',roof:'S',style:'shop',awning:'#2f8a5a'}];
- const decos=[];for(let y=10;y<=18;y+=3)decos.push({x:11,y,type:'stairs'});decos.push({x:8,y:20,type:'statue'},{x:15,y:20,type:'statue'},{x:4,y:11,type:'postbox'},{x:19,y:11,type:'postbox'},{x:1,y:20,type:'signpost',text:'Edinburgh · Royal Mile climbs north · Peak District west'});
+ const buildings=[{x:7,y:1,w:10,h:4,name:'Edinburgh Castle',type:'college',roof:'S',style:'college',door:{x:11,y:4},target:'edinburghvault',spawn:{x:7,y:14,dir:'up'}},{x:2,y:5,w:6,h:3,name:'Old College · Prelim',type:'gym',roof:'dome',style:'college',door:{x:5,y:7},target:'gym7',spawn:{x:5,y:7,dir:'up'}},{x:15,y:5,w:6,h:3,name:'St Giles’',type:'college',roof:'S',style:'college'},{x:2,y:14,w:6,h:3,name:'National Museum',type:'college',roof:'S',style:'college'},{x:16,y:14,w:5,h:3,name:'Waverley Market',type:'shop',roof:'S',style:'shop',awning:'#2f8a5a'}];
+ const decos=[];for(let y=10;y<=18;y+=3)decos.push({x:11,y,type:'stairs'});decos.push({x:8,y:20,type:'statue'},{x:15,y:20,type:'statue'},{x:4,y:11,type:'postbox'},{x:19,y:11,type:'postbox'},{x:1,y:20,type:'signpost',text:'Edinburgh · The Royal Mile climbs to the Castle · Peak District west'});
  const npcs=[{x:8,y:12,dir:'right',pal:'student',name:'Imo',lines:['Stairs. More stairs. Edinburgh has weaponised verticality.','Provost Hume holds the city seal. Null is above him in the Castle vault. I’ll watch the closes.']},{x:15,y:12,dir:'left',pal:'porter',name:'Close Keeper',trainer:{team:[{s:'glossling',lv:29},{s:'portfolion',lv:30}]},preDlg:['Every close has a story. This one ends with a battle.'],postLines:['A new ending, then.'],lines:['']},{x:18,y:18,dir:'down',pal:'shop',name:'Waverley Trader',shop:{stock:[['snare',15],['strongbrew',35],['archivebookmark',60],['markettoken',60],['brassgear',60]]},shopTitle:'Waverley Market',lines:['']}];
  return finalize({cols,rows,ground:G,buildings,decos,npcs,route:true,wild:['glossling','geargoyle','quidling','caucuskit'],rare:['bardolph','portfolion','bridgineer'],superRare:['palimpsire','keynesian'],wildLv:[28,33],loot:['strongbrew','archivebookmark','markettoken'],name:'Edinburgh · Old Town',music:'cam',exits:[{x:0,y:20,target:'peakdistrict',spawn:{x:22,y:9,dir:'left'}},{x:11,y:4,target:'edinburghvault',spawn:{x:7,y:14,dir:'up'},req:'seal7',reqMsg:'The Castle vault admits only the holder of Provost Hume’s Edinburgh Seal.'}]});})();
 MAPS.edinburghvault=(function(){ const g=[];for(let y=0;y<16;y++){const r=[];for(let x=0;x<14;x++)r.push((x===0||y===0||x===13||y===15)?'#':'s');g.push(r);}const decos=[];for(let x=2;x<12;x++){if(x!==6&&x!==7)decos.push({x,y:5,type:'bookwall'});}for(let x=2;x<12;x++){if(x!==3&&x!==4)decos.push({x,y:10,type:'bookwall'});}decos.push({x:7,y:15,type:'mat'},{x:2,y:2,type:'lampfloor'},{x:11,y:2,type:'lampfloor'});
@@ -1306,7 +1306,7 @@ MAPS.gym7=makeGym('gym7','Old College Court','wood3',{x:5,y:2,dir:'down',pal:'do
  // First spatial puzzle: each Mote has one movable obstruction and three fixed sides.
  const w=MAPS.wolvercote;[[2,4],[4,4],[3,3],[14,9],[14,11],[15,10],[7,13],[9,13],[8,14]].forEach(q=>w.decos.push({x:q[0],y:q[1],type:'tree'}));w.decos.push({x:3,y:5,type:'crate',pushable:true},{x:13,y:10,type:'crate',pushable:true},{x:8,y:12,type:'crate',pushable:true});finalize(w);
  // Type-focused gym rosters and corrected Keeper Marlowe flow.
- MAPS.gym1.npcs[0].trainer.team=[{s:'mossdon',lv:9},{s:'prismidge',lv:10},{s:'cygnip',lv:11}];MAPS.gym1.npcs[1].trainer.team=[{s:'quillox',lv:9}];MAPS.gym1.npcs[0].preDlg=['Keeper Marlowe. Three Motes prove you can navigate a problem before arguing with it.','My field is Biology crossed with Physics: current, wing, and momentum. Steady stroke!'];
+ MAPS.gym1.npcs[0].trainer.team=[{s:'mossdon',lv:9},{s:'aetherwisp',lv:10},{s:'cygnip',lv:11}];/* a pure-Physics partner: Prismidge (Physics/Fine Art) has no weakness at all and quartered the Biology starter */MAPS.gym1.npcs[1].trainer.team=[{s:'quillox',lv:9}];MAPS.gym1.npcs[0].preDlg=['Keeper Marlowe. Three Motes prove you can navigate a problem before arguing with it.','My field is Biology crossed with Physics: current, wing, and momentum. Steady stroke!'];
  MAPS.gym2.npcs[0].trainer.team=[{s:'quarkite',lv:13},{s:'rivettern',lv:13},{s:'bridgineer',lv:14}];MAPS.gym2.npcs[1].trainer.team=[{s:'prismidge',lv:12}];
  MAPS.gym3.npcs[0].trainer.team=[{s:'pigmentimp',lv:15},{s:'herbarion',lv:15},{s:'turneray',lv:16}];MAPS.gym3.npcs[1].trainer.team=[{s:'choruscape',lv:14}];
  MAPS.gym4.npcs[0].trainer.team=[{s:'lemniscat',lv:17},{s:'glossling',lv:17},{s:'cantorion',lv:18}];MAPS.gym4.npcs[1].trainer.team=[{s:'abaxis',lv:16}];
@@ -1378,9 +1378,9 @@ function chapterInfo(){
   if(f.seal3) return {n:'Chapter V',title:'The Other Place',summary:'The last southern Seal waits at King’s Court in Cambridge.',steps:[['Cross the Fens',player.map==='fens'||player.map==='cambridge'],['Defeat Professor Wren',!!f.seal4],['Return to Oxford',!!f.seals4]]};
   if(f.seal2) return {n:'Chapter IV',title:'Salt, Stone and Silence',summary:'Brighton’s Lanes, Pavilion and full pier lead to Leader Mari.',steps:[['Cross the South Downs',player.map==='downs'||player.map.indexOf('brighton')===0],['Walk the Palace Pier',player.map==='brighton_pier'||!!f.seal3],['Win the Pier Seal',!!f.seal3]]};
   if(f.seal1) return {n:'Chapter III',title:'The London Papers',summary:'London now spans Bloomsbury, Soho, South Bank, the City and Notting Hill.',steps:[['Reach London',player.map==='london'||player.map==='soho'||player.map==='southbank'||player.map==='citylondon'||!!f.seal2],['Explore a London district',!!f.londonDistrict],['Win the Royal Seal',!!f.seal2]]};
-  if(f.motesDone) return {n:'Chapter II',title:'Standing to Argue',summary:'Keeper Marlowe’s Biology/Physics gym waits at the Boathouse.',steps:[['Gather three Aether Motes',true],['Defeat the gym researcher',!!(MAPS.gym1.npcs[1]&&MAPS.gym1.npcs[1].beaten)],['Defeat Keeper Marlowe',!!f.seal1]]};
+  if(f.motesDone) return {n:'Chapter II',title:'Standing to Argue',summary:'Keeper Marlowe’s Biology/Physics Prelim waits at the Boathouse.',steps:[['Gather three Aether Motes',true],['Defeat the Prelim researcher',!!(MAPS.gym1.npcs[1]&&MAPS.gym1.npcs[1].beaten)],['Defeat Keeper Marlowe',!!f.seal1]]};
   if(f.bookReturned) return {n:'Chapter II',title:'The Stone That Listens',summary:'Each Wolvercote Mote is boxed behind a movable obstruction.',steps:[['Return the Folio',true],['Choose an investigative approach',!!f.investigationChoice],['Push blocks aside and gather three Motes',!!f.motesDone]]};
-  if(f.starter) return {n:'Chapter I',title:'The Stolen Folio',summary:'Dr Fenwick’s first edition has been taken into Blackwell’s lower rooms.',steps:[['Choose a super-rare companion',true],['Find the Folio in the Norrington Room',!!f.hasBook],['Return it to Dr Fenwick',!!f.bookReturned]]};
+  if(f.starter) return {n:'Chapter I',title:'The Stolen Folio',summary:'Dr Fenwick’s first edition has been taken into Blackwell’s lower rooms.',steps:[['Choose your first Anima',true],['Find the Folio in the Norrington Room',!!f.hasBook],['Return it to Dr Fenwick',!!f.bookReturned]]};
   return {n:'Prologue',title:'A Fresher in the Aether',summary:'Your first morning in Oxford begins with an invitation from Dr Fenwick.',steps:[['Leave your lodgings',player.map!=='room'],['Meet Dr Fenwick',false],['Choose your first Anima',false]]};
 }
 function sideQuestInfo(){ return [
@@ -1950,6 +1950,13 @@ function ensureInvestigationChoice(){ if(FLAGS.investigationChoice)return; story
 const STARTERS=[['cygnip','Cygnip \u00b7 Biology','The Naturalist\u2019s Path \u2014 life, growth, and stubborn adaptation.'],
   ['retortoise','Retortoise \u00b7 Chemistry','The Alchemist\u2019s Path \u2014 patience, pressure, transformation.'],
   ['aetherwisp','Aetherwisp \u00b7 Physics','The Metaphysician\u2019s Path \u2014 the unseen, made briefly visible.']];
+/* Two of the three starters arrived knowing only moves of their own subject, and the first trainers and Keeper Marlowe
+   field Anima that resist them: a Physics Aetherwisp could not touch Humanities at all and dealt a quarter damage to
+   Biology/Politics; a Biology Cygnip had nothing for Physics. Each now starts with one off-subject argument as well. */
+const STARTER_COVER={cygnip:[['pollenveil','footnote']],aetherwisp:[['refract','footnote'],['quantumstep','improvisation']]};
+function starterCoverage(m){ try{ const M=Battle.moveData(); (STARTER_COVER[m.id]||[]).forEach(function(r){ const to=r[1]; if(!M[to]||m.moves.some(function(v){return v.id===to;}))return;
+  let i=m.moves.findIndex(function(v){return v.id===r[0];}); if(i<0)i=m.moves.findIndex(function(v){return M[v.id]&&M[v.id].cat==='status';});
+  const mv={id:to,pp:M[to].pp,maxPp:M[to].pp}; if(i>=0)m.moves[i]=mv; else if(m.moves.length<4)m.moves.push(mv); }); }catch(e){} }
 function fenwickTalk(npc){
   if(!FLAGS.starter){ startDlg({name:'Dr Fenwick',lines:[
     'Ah \u2014 the new student. Good. Walk with me a moment, in mind if not in step.',
@@ -1987,7 +1994,7 @@ function renderStarter(){ const ov=document.getElementById('starter');
   }).join('')+'</div>'; }
 document.addEventListener('click',function(e){ if(!starterOpen) return; const c=e.target.closest('.st-card'); if(!c) return;
   const i=+c.dataset.i;
-  if(starterPick===i){ const id=STARTERS[i][0]; FLAGS.starter=id; const first=Battle.makeMon(id,8); first.held='revisionnotes'; Battle.setParty([first]); starterOpen=false;
+  if(starterPick===i){ const id=STARTERS[i][0]; FLAGS.starter=id; const first=Battle.makeMon(id,8); first.held='revisionnotes'; starterCoverage(first); Battle.setParty([first]); starterOpen=false;
     document.getElementById('starter').classList.remove('on'); toast('Received: '+STARTERS[i][1].split(' \u00b7')[0]+'!');
     setTimeout(function(){ startDlg({name:'Dr Fenwick',lines:['So \u2014 '+STARTERS[i][1].split(' \u00b7')[0]+'. '+'A lifetime of arguments, then. Excellent.','Now: my folio. Blackwell\u2019s. Norrington Room. Off you go.']}); },250); }
   else { starterPick=i; renderStarter(); } });
@@ -2336,7 +2343,7 @@ window.addEventListener('keydown',function(e){ const k=e.key.toLowerCase();
   function closeV11Overlays(){document.getElementById('save-ov')?.classList.add('v11-hidden');document.getElementById('debug-ov')?.classList.add('v11-hidden');}
   document.addEventListener('click',function(e){const b=e.target.closest('[data-v11]');if(!b)return;const a=b.dataset.v11;if(a==='savepanel'){renderSavePanel();document.getElementById('save-ov').classList.remove('v11-hidden');}else if(a==='close')closeV11Overlays();else if(a.startsWith('save:'))saveSlot(a.split(':')[1]);else if(a.startsWith('load:'))loadSlot(a.split(':')[1]);else if(a==='export')exportSave();else if(a==='import')importSave();else if(a==='selftest')toast(selfTest());else if(a==='debug')renderDebug();else if(a==='history')showHistory();else if(a==='teleport'){const id=document.getElementById('v11-map').value,m=MAPS[id],p=nearestSafe(id,Math.floor(m.cols/2),Math.floor(m.rows/2));closeV11Overlays();toggleMenu(false);doFade(()=>setMap(id,{x:p.x,y:p.y,dir:'down'}));}else if(a==='heal'){Battle.healParty();toast('Party restored.');}else if(a==='kit'){FLAGS.crowns=(FLAGS.crowns||0)+999;['snare','greatsnare','revivetea','tonic'].forEach(id=>Battle.addItem(id,5));toast('Testing kit granted.');}else if(a.startsWith('phase:'))phase(a.split(':')[1]);else if(a.startsWith('toggle:')){const k=a.split(':')[1];if(k==='autosave')FLAGS.autosave=!FLAGS.autosave;if(k==='perf'){FLAGS.perfOverlay=!FLAGS.perfOverlay;document.getElementById('perf').style.display=FLAGS.perfOverlay?'block':'none';}if(k==='motion')FLAGS.reducedMotion=!FLAGS.reducedMotion;renderMenu();}});
   document.addEventListener('change',function(e){const k=e.target&&e.target.dataset&&e.target.dataset.v11set;if(k){FLAGS[k]=e.target.value;queueAutosave();}});
-  window.addEventListener('keydown',function(e){if(e.key==='`'&&!Battle.isActive()){e.preventDefault();renderDebug();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveSlot(1);}});
+  window.addEventListener('keydown',function(e){/* the developer overlay is no longer bound to a key for players */if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveSlot(1);}});
 
   let pf=performance.now(),frames=0,fps=0;function perfTick(now){frames++;if(now-pf>700){fps=Math.round(frames*1000/(now-pf));frames=0;pf=now;const el=document.getElementById('perf');if(el&&FLAGS.perfOverlay){const ents=(cur&&cur.npcs?cur.npcs.length:0)+1;el.textContent='FPS '+fps+'\nMap '+player.map+'\nEntities '+ents+'\nTile '+player.tx+','+player.ty+'\nBattle '+(Battle.isActive()?'active':'idle');}}requestAnimationFrame(perfTick);}requestAnimationFrame(perfTick);
   window.addEventListener('load',function(){installUI();repairCriticalRoutes();setTimeout(()=>{const issues=routeAudit();if(issues.length)console.warn('Route audit',issues);queueAutosave();},1200);});
@@ -2401,8 +2408,8 @@ const rawBattleEnd=onBattleEnd;onBattleEnd=function(res){for(const m of Object.v
 // Battle API guards preserve the current party and reject overlapping encounter launches.
 let battleGuardsInstalled=false;
 function installBattleGuards(){if(battleGuardsInstalled||typeof Battle==='undefined')return;battleGuardsInstalled=true;const rawWild=Battle.startWild.bind(Battle),rawTrainer=Battle.startTrainer.bind(Battle),rawRestore=Battle.restore.bind(Battle);
- Battle.startWild=function(id,lv,cb){if(Battle.isActive())return false;if(!(Battle.getParty()||[]).length){toast('Choose an Anima before entering a debate.');return false;}window.__v12BattleTheme='wildbattle';const r=rawWild(id,lv,cb);setTimeout(ensureBattleSurface,80);return r;};
- Battle.startTrainer=function(team,cb,name,gym){if(Battle.isActive())return false;if(!(Battle.getParty()||[]).length){toast('Choose an Anima before entering a debate.');return false;}window.__v12BattleTheme=gym?'prelim':(/Magister|Rector|Champion|Vane|Null/i.test(name||'')?'boss':'battle');const r=rawTrainer(team,cb,name,gym);setTimeout(ensureBattleSurface,80);return r;};
+ Battle.startWild=function(id,lv,cb){if(Battle.isActive())return false;if(!(Battle.getParty()||[]).length){toast(FLAGS.starter?'Your party is empty. Bring an Anima back from the archive first.':'You need an Anima first. Dr Fenwick in Radcliffe Square will help you choose one.');return false;}window.__v12BattleTheme='wildbattle';const r=rawWild(id,lv,cb);setTimeout(ensureBattleSurface,80);return r;};
+ Battle.startTrainer=function(team,cb,name,gym){if(Battle.isActive())return false;if(!(Battle.getParty()||[]).length){toast(FLAGS.starter?'Your party is empty. Bring an Anima back from the archive first.':'You need an Anima first. Dr Fenwick in Radcliffe Square will help you choose one.');return false;}window.__v12BattleTheme=gym?'prelim':(/Magister|Rector|Champion|Vane|Null/i.test(name||'')?'boss':'battle');const r=rawTrainer(team,cb,name,gym);setTimeout(ensureBattleSurface,80);return r;};
  Battle.restore=function(data){try{rawRestore(data||{});}catch(e){console.error('save party repair',e);Battle.setParty([]);}const p=Battle.getParty();if(p.length>6){const box=Battle.getBox();box.push(...p.splice(6));}return true;};}
 function ensureBattleSurface(){if(typeof Battle==='undefined')return;const root=document.getElementById('bt-root'),canvas=document.getElementById('bt-scene');if(Battle.isActive()){root&&root.classList.add('on');if(canvas&&(canvas.width<2||canvas.height<2))window.dispatchEvent(new Event('resize'));}else root&&root.classList.remove('on');}
 
@@ -2462,9 +2469,9 @@ function showReport(){const a=audit(),el=document.getElementById('v12-report'),p
 function downloadReport(){const a=audit(),blob=new Blob([reportText(a)],{type:'text/plain'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='Oxford_Aetherology_v12_QC_Report.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1200);}
 function install(){repairWorld();installBattleGuards();let pill=document.getElementById('v12-qc-pill');if(!pill){pill=document.createElement('div');pill.id='v12-qc-pill';pill.textContent='v12 QC';document.getElementById('game').appendChild(pill);}if(!document.getElementById('v12-report')){const el=document.createElement('div');el.id='v12-report';el.className='v12-hidden';el.innerHTML='<div class="v12-panel"><h2>Quality-Control Report</h2><p data-v12-status></p><pre class="v12-report"></pre><div class="v12-actions"><button data-v12="rerun">Run again</button><button data-v12="download">Download report</button><button data-v12="close">Close</button></div></div>';document.body.appendChild(el);}const ver=document.getElementById('ver');if(ver)ver.textContent='Oxford Aetherology · Quality Control v12';document.title='Oxford Aetherology — Quality Control Playtest v12';setTimeout(()=>{const a=audit();console.info('Oxford v12 QC',a);if(!a.ok)console.error('v12 blocking QC issues',a.issues);},900);}
 // Add the QC report to the existing menu without replacing any prior controls.
-const rawRenderMenu=renderMenu;renderMenu=function(){rawRenderMenu();const p=document.getElementById('mo-panel');if(p&&!p.querySelector('[data-v12="report"]')){const d=document.createElement('div');d.className='v11-grid';d.style.marginTop='8px';d.innerHTML='<button class="v11-btn alt" data-v12="report">Quality-Control Report</button><button class="v11-btn alt" data-v12="recover">Repair Current Position</button>';const close=p.querySelector('[data-mo="close"]');p.insertBefore(d,close&&close.parentElement?close.parentElement:null);}};
+const rawRenderMenu=renderMenu;renderMenu=function(){rawRenderMenu();const p=document.getElementById('mo-panel');if(p&&!p.querySelector('[data-v12="report"]')){const d=document.createElement('div');d.className='v11-grid';d.style.marginTop='8px';d.innerHTML='<button class="v11-btn alt" data-v12="report">Quality-Control Report</button><button class="v11-btn alt" data-v12="recover">Get unstuck: move to a safe spot</button>';const close=p.querySelector('[data-mo="close"]');p.insertBefore(d,close&&close.parentElement?close.parentElement:null);}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v12]');if(!b)return;const a=b.dataset.v12;if(a==='report'||a==='rerun')showReport();else if(a==='close')document.getElementById('v12-report').classList.add('v12-hidden');else if(a==='download')downloadReport();else if(a==='recover'){repairWorld();const m=MAPS[player.map]||MAPS.overworld,s=nearestOpen(m,player.tx,player.ty,true);setMap(player.map,Object.assign(s,{dir:player.dir||'down'}));toast('Position and route links repaired.');}});
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){const r=document.getElementById('v12-report');if(r&&!r.classList.contains('v12-hidden')){r.classList.add('v12-hidden');e.preventDefault();}}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='q'){e.preventDefault();showReport();}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){const r=document.getElementById('v12-report');if(r&&!r.classList.contains('v12-hidden')){r.classList.add('v12-hidden');e.preventDefault();}}});
 // Low-impact watchdog: only repairs impossible UI/map states, never normal gameplay.
 let encounterSince=0;setInterval(()=>{try{ensureBattleSurface();const fx=document.getElementById('encounter-fx');if(fx&&fx.classList.contains('on')&&!Battle.isActive()){if(!encounterSince)encounterSince=Date.now();if(Date.now()-encounterSince>2500){fx.classList.remove('on');encounterPending=false;encounterSince=0;}}else encounterSince=0;if(!Battle.isActive()&&cur&&(!inBounds(cur,player.tx,player.ty))){const s=nearestOpen(cur,player.tx,player.ty,true);setMap(player.map,Object.assign(s,{dir:player.dir||'down'}));}}catch(e){console.warn('v12 watchdog recovered',e);}},1500);
 window.addEventListener('load',install);
@@ -3067,7 +3074,7 @@ if(window.OxfordTown){window.OxfordTown.MAPS=MAPS;window.OxfordTown.setMap=setMa
 
 const showPlaceBefore15=showPlace;
 showPlace=function(name){showPlaceBefore15(name);const el=document.getElementById('place'),m=MAPS[player.map]||{},th=m.v15Theme||'';el.className='v14-place v15-place '+(th==='oxford'?'v15-oxford':/london/.test(th)?'v15-london':/brighton/.test(th)?'v15-brighton':th==='edinburgh'?'v15-edinburgh':th==='peak'?'v15-peak':'');el.innerHTML='<span>'+String(name||'').replace(/</g,'&lt;')+'</span><small>'+(m.v15Subtitle||m.archTheme||'Exploration District')+'</small>';showMapKey15(m);};
-function showMapKey15(m){let el=document.getElementById('v15-mapkey');if(!el){el=document.createElement('div');el.id='v15-mapkey';document.getElementById('game').appendChild(el);}const keys={oxford:'Broad St · Catte St · Radcliffe Sq',london:'Bloomsbury · Westminster · Thames',londonRiver:'South Bank · Millennium Bridge',londonCity:'St Paul’s · Tower · Shard',brighton:'Lanes · Seafront · Pier',brightonLanes:'Pavilion · Dome · Arcades',brightonPier:'Arcades · Rides · Prelim',edinburgh:'Castle · Royal Mile · Holyrood',peak:'Villages · Ridges · Trails'};el.textContent=keys[m.v15Theme]||'';el.classList.toggle('on',!!keys[m.v15Theme]);clearTimeout(showMapKey15.t);showMapKey15.t=setTimeout(()=>el.classList.remove('on'),4200);}
+function showMapKey15(m){let el=document.getElementById('v15-mapkey');if(!el){el=document.createElement('div');el.id='v15-mapkey';document.getElementById('game').appendChild(el);}const keys={oxford:'Broad St · Catte St · Radcliffe Sq',london:'Bloomsbury · Westminster · Thames',londonRiver:'South Bank · Globe · Shard',londonCity:'St Paul’s · Tower · Monument',brighton:'Lanes · Seafront · Pier',brightonLanes:'Pavilion · Dome · Arcades',brightonPier:'Arcades · Rides · Prelim',edinburgh:'Castle · Royal Mile · Holyrood',peak:'Villages · Ridges · Trails'};el.textContent=keys[m.v15Theme]||'';el.classList.toggle('on',!!keys[m.v15Theme]);clearTimeout(showMapKey15.t);showMapKey15.t=setTimeout(()=>el.classList.remove('on'),4200);}
 
 function architectureAudit15(){const issues=[];for(const id in MAPS){const m=MAPS[id];if(!m||!m.blocked||!m.trigger)issues.push(id+': missing collision/trigger grid');for(const b of(m.buildings||[])){if(b.target&&MAPS[b.target]){if(!b.door)issues.push(id+': '+b.name+' lacks door');else if(!in15(m,b.door.x,b.door.y))issues.push(id+': '+b.name+' door out of bounds');else if(m.blocked[b.door.y][b.door.x])issues.push(id+': '+b.name+' door blocked');}}for(const e of(m.exits||[])){if(!MAPS[e.target])issues.push(id+': exit target missing '+e.target);else if(!in15(m,e.x,e.y))issues.push(id+': exit out of bounds to '+e.target);}}
  for(const id of['overworld','london','soho','southbank','citylondon','brighton','brighton_lanes','brighton_pier','edinburgh','peakdistrict'])if(!MAPS[id]||!MAPS[id].v15Theme)issues.push(id+': reconstruction missing');return issues;}
@@ -3357,7 +3364,7 @@ window.addEventListener('keydown',function(e){
   const k=(e.key||'').toLowerCase();
   if(k==='shift'||k==='x'||k==='b'){ if(!e.repeat)bPress(); }
   else if(k==='escape'){ if(closeTopOverlay())e.preventDefault(); }
-  else if(k==='m'){ if(!(window.Battle&&Battle.isActive())){ toggleMenu(); } }
+  /* 'm' is handled once by the base key handler; toggling here as well cancelled it out */
   else if(/^arrow|^[wasd]$/.test(k)){ clearPath(); }
 },true);
 window.addEventListener('keyup',function(e){const k=(e.key||'').toLowerCase();if(k==='shift'||k==='x'||k==='b')S.run=false;},true);
@@ -3429,7 +3436,7 @@ const SKY='<svg class="v19-skyline" viewBox="0 0 400 170" preserveAspectRatio="x
  '<rect x="160" y="76" width="10" height="16" fill="#1c1322"/><path d="M165 60l4 16h-8z" fill="#1c1322"/>'+
  '<g fill="#f3c86a" opacity=".85"><rect x="118" y="126" width="4" height="6"/><rect x="132" y="126" width="4" height="6"/><rect x="188" y="130" width="4" height="6"/><rect x="232" y="118" width="4" height="6"/><rect x="286" y="134" width="4" height="6"/><rect x="52" y="140" width="4" height="6"/><rect x="340" y="140" width="4" height="6"/></g></svg>';
 function titleHome(){ const b=bestSave(), prev=readSave('oxaeth_v19_prev');
-  return '<div class="v19-tcard"><div class="v19-sub" style="margin:0 0 6px">\u2726 \u00a0A Pok\u00e9mon-style journey\u00a0 \u2726</div><h1>Oxford<br><span>Aetherology</span></h1><p class="v19-sub">Phone Edition \u00b7 v19</p><div class="v19-tbtns">'+
+  return '<div class="v19-tcard"><div class="v19-sub" style="margin:0 0 6px">\u2726 \u00a0A field guide to living ideas\u00a0 \u2726</div><h1>Oxford<br><span>Aetherology</span></h1><p class="v19-sub">Oxford and beyond</p><div class="v19-tbtns">'+
    (b?'<button class="v19-big" data-v19t="continue">Continue<small>'+summary(b.d)+'</small></button>':'')+
    '<button '+(b?'':'class="v19-big" ')+'data-v19t="new">'+(b?'New Game':'Begin your first term')+'</button>'+
    '<button data-v19t="load">Load \u00b7 Save codes'+(prev&&!b?'<small>A previous journey is stored</small>':'')+'</button>'+
@@ -3493,8 +3500,8 @@ drawMiniAnima=function(g,id,x,y,t){ try{ let c=miniCache[id];
 /* ---------- 12. Install ---------- */
 function install(){
   renderTitle('home');
-  const ver=$('ver'); if(ver) ver.textContent='Oxford Aetherology \u00b7 Phone Edition v19';
-  document.title='Oxford Aetherology \u2014 Phone Edition v19';
+  const ver=$('ver'); if(ver) ver.textContent='Oxford Aetherology';
+  document.title='Oxford Aetherology';
   const hint=$('hint'); if(hint) hint.style.display='none';
   try{resize();}catch(e){}
 }
@@ -3523,10 +3530,13 @@ shiftMap('vaults',0,6);
 /* northern arc: starts above the southern finale */
 ['northroad','chilternforest','peakdistrict','snowdonia','edinburgh','gym5','gym6','gym7','edinburghvault'].forEach(function(id){ shiftMap(id,4,4); });
 
-/* adaptive Prelim leaders: at least one level above the player's top-3 average (max +8, never below design) */
-function adaptTeam(team){ try{ const lv=Battle.getParty().map(function(m){return m.level||1;}).sort(function(a,b){return b-a;}).slice(0,3);
-  if(!lv.length)return team; const ref=Math.round(lv.reduce(function(a,b){return a+b;},0)/lv.length), ace=Math.max.apply(null,team.map(function(t){return t.lv||8;}));
-  const shift=Math.max(0,Math.min(8,ref+1-ace)); if(!shift)return team;
+/* adaptive Prelim leaders: one level above the middle of the player's top three (empty slots count at the
+   leader's own level), at most +4 and never below design. Keying on the middle Anima stops one far-ahead
+   partner (or a lone Anima) from dragging the whole Prelim team up beyond the rest of the party. */
+function adaptTeam(team){ try{ const ace=Math.max.apply(null,team.map(function(t){return t.lv||8;}));
+  const lv=Battle.getParty().map(function(m){return m.level||1;}).sort(function(a,b){return b-a;}).slice(0,3);
+  if(!lv.length)return team; while(lv.length<3)lv.push(ace); lv.sort(function(a,b){return b-a;}); const ref=lv[1];
+  const shift=Math.max(0,Math.min(4,ref+1-ace)); if(!shift)return team;
   return team.map(function(t){return Object.assign({},t,{lv:(t.lv||8)+shift});}); }catch(e){ return team; } }
 
 /* old saves: give any Anima without a dependable attack its subject's basic move (same rule as the engine) */
@@ -3547,6 +3557,336 @@ setTimeout(install,0);
 })();
 
 
+/* ===== v20 BEGIN ===== */
+/* ===================== v20 COMPLETE EDITION — landmarks, interiors, guidance and an ending =====================
+   Recognisable landmark silhouettes, bespoke interiors, mountain Snowdonia, clear first-Anima guidance,
+   tidier labels, filled backdrops for small rooms, and a closing screen after the Crown of Bearings. */
+(function(){
+'use strict';
+const V20='20.0';
+FLAGS.storyVersion=20;
+function in20(m,x,y){return !!m&&x>=0&&y>=0&&x<m.cols&&y<m.rows;}
+function partySize20(){try{return (Battle.getParty()||[]).length;}catch(e){return 0;}}
+function repair20(id){try{if(window.OxfordV16&&OxfordV16.repairMap)OxfordV16.repairMap(id);}catch(e){console.error('v20 repair',id,e);}}
+
+/* ---------- 1. Portals: read every live doorway of a map so rebuilt rooms keep their connections ---------- */
+function portals20(m){const out=[];if(!m||!m.trigger)return out;for(let y=0;y<m.rows;y++)for(let x=0;x<m.cols;x++){const t=m.trigger[y]&&m.trigger[y][x];if(t&&t.target)out.push({x,y,target:t.target,spawn:t.spawn?Object.assign({},t.spawn):null,req:t.req||undefined,reqMsg:t.reqMsg||undefined});}return out;}
+function placeNpc20(n,x,y,dir){n.x=x;n.y=y;if(dir)n.dir=dir;delete n.tx;delete n.ty;delete n.px;delete n.py;n.moving=false;if(n.wander)n.wander={x:Math.max(1,x-1),y:Math.max(1,y-1),w:3,h:2};}
+/* Rebuild a room in place (same object, same size unless asked), keeping its doorways and people. */
+function refit20(id,spec){const m=MAPS[id];if(!m)return null;const ports=portals20(m);
+ if(spec.cols&&spec.rows&&(spec.cols!==m.cols||spec.rows!==m.rows)){m.cols=spec.cols;m.rows=spec.rows;}
+ if(spec.ground)m.ground=spec.ground;else if(m.indoor)m.ground=interiorGrid(m.cols,m.rows);
+ const moves=spec.moves||{};
+ m.exits=ports.map(p=>{const k=p.x+','+p.y;if(moves[k]){p.x=moves[k][0];p.y=moves[k][1];}if(spec.retarget&&spec.retarget[p.target]){const r=spec.retarget[p.target];p.target=r.target;p.spawn=Object.assign({},r.spawn);}return p;}).concat((spec.extraExits||[]).filter(e=>!ports.some(p=>p.x===e.x&&p.y===e.y)));delete m.exit;
+ if(spec.decos){const keep=(m.decos||[]).filter(d=>d.poi&&(d.flagSet||d.items||d.req||d.act));m.decos=spec.decos.concat(keep.filter(k=>!spec.decos.some(d=>d.x===k.x&&d.y===k.y)));}
+ if(spec.npcs)for(const n of(m.npcs||[])){const p=spec.npcs[n.name];if(p)placeNpc20(n,p[0],p[1],p[2]);}
+ for(const k of['floor','wallA','wallB','archTheme','name'])if(spec[k])m[k]=spec[k];
+ finalize(m);repair20(id);return m;}
+/* After moving a doorway, point every incoming spawn at the new arrival tile. */
+function retarget20(fromId,toId,spawn){const m=MAPS[fromId];if(!m)return;for(const e of(m.exits||[]))if(e.target===toId)e.spawn=Object.assign({},spawn);if(m.exit&&m.exit.target===toId)m.exit.spawn=Object.assign({},spawn);for(const b of(m.buildings||[]))if(b.target===toId)b.spawn=Object.assign({},spawn);if(m.trigger)for(let y=0;y<m.rows;y++)for(let x=0;x<m.cols;x++){const t=m.trigger[y][x];if(t&&t.target===toId)t.spawn=Object.assign({},spawn);}}
+
+/* ---------- 2. New drawing vocabulary (same flat, warm style as the existing decor) ---------- */
+const NEW20=new Set(['monument20','longtable20','hightable20','canvas20','ottoman20','easel20','banquet20','chinoiserie20','peak20','cairn20','pillar20','domefloor20','lectern20','vitrine20']);
+function shade20(g,x,y,w,h){g.fillStyle='rgba(30,18,8,.22)';g.beginPath();g.ellipse(x+w/2,y+h,w/2,4,0,0,7);g.fill();}
+function plate20(g,x,y){g.fillStyle='#f1ead8';g.beginPath();g.arc(x,y,3.2,0,7);g.fill();g.fillStyle='#c9bfa6';g.beginPath();g.arc(x,y,1.6,0,7);g.fill();}
+function candle20(g,x,y){g.fillStyle='#c8a24a';g.fillRect(x-1,y-7,2,8);g.fillStyle='#f6eed8';g.fillRect(x-1,y-11,2,5);g.fillStyle='#ffcf5a';g.beginPath();g.ellipse(x,y-13,1.6,2.6,0,0,7);g.fill();}
+function drawNew20(g,d,t){const x=d.x*TILE,y=d.y*TILE,w=(d.w||1)*TILE,h=(d.h||1)*TILE;g.save();
+ switch(d.type){
+ case 'longtable20':{ // refectory table with benches; vertical unless d.h===1
+  const vert=(d.h||1)>1;if(vert){shade20(g,x+4,y+h-6,24,8);g.fillStyle='#4a2c18';g.fillRect(x+1,y+3,5,h-6);g.fillRect(x+26,y+3,5,h-6);g.fillStyle='#6b4226';g.fillRect(x+8,y+1,16,h-3);g.fillStyle='#8a5a34';g.fillRect(x+9,y+2,14,h-5);g.fillStyle='rgba(255,240,200,.16)';g.fillRect(x+10,y+3,3,h-8);for(let yy=y+12;yy<y+h-6;yy+=18){plate20(g,x+12,yy);plate20(g,x+20,yy+9);}for(let yy=y+22;yy<y+h-10;yy+=48)candle20(g,x+16,yy);}
+  else{shade20(g,x+2,y+26,w-4,6);g.fillStyle='#4a2c18';g.fillRect(x+3,y+3,w-6,5);g.fillRect(x+3,y+25,w-6,5);g.fillStyle='#6b4226';g.fillRect(x+1,y+9,w-2,15);g.fillStyle='#8a5a34';g.fillRect(x+2,y+10,w-4,13);for(let xx=x+12;xx<x+w-6;xx+=18){plate20(g,xx,y+14);plate20(g,xx+9,y+20);}for(let xx=x+22;xx<x+w-10;xx+=48)candle20(g,xx,y+17);}
+  break;}
+ case 'hightable20':{shade20(g,x+2,y+28,w-4,6);g.fillStyle='#5b2a1e';g.fillRect(x,y+22,w,8);g.fillStyle='#7a3a28';g.fillRect(x,y+20,w,3);g.fillStyle='#3e2414';for(let xx=x+8;xx<x+w-4;xx+=22){g.fillRect(xx,y+1,12,9);g.fillRect(xx+1,y+10,10,3);}g.fillStyle='#efe6cf';g.fillRect(x+2,y+11,w-4,10);g.fillStyle='#d8cdb2';g.fillRect(x+2,y+18,w-4,3);for(let xx=x+14;xx<x+w-6;xx+=22)plate20(g,xx,y+15);for(let xx=x+26;xx<x+w-10;xx+=44)candle20(g,xx,y+16);break;}
+ case 'canvas20':{ // a gilt-framed painting hung on the wall
+  const v=d.v||0,fx=x+3,fy=y-12,fw=w-6,fh=d.tall?36:30;g.fillStyle='rgba(20,10,0,.25)';g.fillRect(fx+2,fy+3,fw,fh);g.fillStyle='#b08a3a';g.fillRect(fx,fy,fw,fh);g.fillStyle='#e2c46a';g.fillRect(fx+1,fy+1,fw-2,2);g.fillStyle='#6d5320';g.fillRect(fx+3,fy+3,fw-6,fh-6);const ix=fx+4,iy=fy+4,iw=fw-8,ih=fh-8;
+  if(v===0){g.fillStyle='#d8b54a';g.fillRect(ix,iy,iw,ih);g.fillStyle='#c98a2a';g.fillRect(ix,iy+ih*.62,iw,ih*.38);g.fillStyle='#b9803c';g.fillRect(ix+iw/2-3,iy+ih*.45,6,ih*.4);for(let i=0;i<4;i++){g.fillStyle=i%2?'#f0c23a':'#e8a62a';g.beginPath();g.arc(ix+iw/2-6+i*4,iy+ih*.3+(i%2)*4,3.4,0,7);g.fill();g.fillStyle='#6b4a1a';g.beginPath();g.arc(ix+iw/2-6+i*4,iy+ih*.3+(i%2)*4,1.2,0,7);g.fill();}}
+  else if(v===1){const gr=g.createLinearGradient(0,iy,0,iy+ih);gr.addColorStop(0,'#5a7fa8');gr.addColorStop(.55,'#f0a24a');gr.addColorStop(1,'#3e5a72');g.fillStyle=gr;g.fillRect(ix,iy,iw,ih);g.fillStyle='#fff1b0';g.beginPath();g.arc(ix+iw*.72,iy+ih*.55,3,0,7);g.fill();g.fillStyle='#e9e2d0';g.fillRect(ix+iw*.18,iy+ih*.25,2,ih*.45);g.fillRect(ix+iw*.3,iy+ih*.2,2,ih*.5);g.fillStyle='#2c2a2a';g.fillRect(ix+iw*.12,iy+ih*.68,iw*.36,3);}
+  else if(v===2){g.fillStyle='#9cc3d8';g.fillRect(ix,iy,iw,ih*.5);g.fillStyle='#6f9a54';g.fillRect(ix,iy+ih*.5,iw,ih*.5);g.fillStyle='#4f7a3a';g.beginPath();g.arc(ix+iw*.3,iy+ih*.5,ih*.3,Math.PI,0);g.fill();g.fillStyle='#8a6a3a';g.fillRect(ix+iw*.6,iy+ih*.35,iw*.18,ih*.3);g.fillStyle='#f4f0e0';g.fillRect(ix+iw*.2,iy+ih*.12,iw*.18,3);}
+  else{g.fillStyle='#3a2a22';g.fillRect(ix,iy,iw,ih);g.fillStyle='#e0b896';g.beginPath();g.arc(ix+iw/2,iy+ih*.38,ih*.2,0,7);g.fill();g.fillStyle=d.robe||'#6f1f2e';g.beginPath();g.moveTo(ix+iw*.18,iy+ih);g.lineTo(ix+iw/2,iy+ih*.52);g.lineTo(ix+iw*.82,iy+ih);g.closePath();g.fill();g.fillStyle='#f1ead8';g.fillRect(ix+iw/2-2,iy+ih*.58,4,4);}
+  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(ix,iy,iw,2);break;}
+ case 'ottoman20':{shade20(g,x+2,y+24,w-4,6);g.fillStyle='#3a2418';g.fillRect(x+4,y+22,4,6);g.fillRect(x+w-8,y+22,4,6);g.fillStyle=d.col||'#7a2a2a';roundRect(g,x+2,y+8,w-4,16,5);g.fill();g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x+6,y+10,w-12,3);g.fillStyle='rgba(0,0,0,.18)';for(let xx=x+12;xx<x+w-6;xx+=12){g.beginPath();g.arc(xx,y+16,1.3,0,7);g.fill();}break;}
+ case 'easel20':{shade20(g,x+6,y+28,20,4);g.strokeStyle='#6b4a2b';g.lineWidth=2.5;g.beginPath();g.moveTo(x+9,y+29);g.lineTo(x+16,y+4);g.lineTo(x+23,y+29);g.moveTo(x+16,y+4);g.lineTo(x+16,y+30);g.stroke();g.fillStyle='#b08a3a';g.fillRect(x+6,y+6,20,16);g.fillStyle=d.col||'#8fb0c8';g.fillRect(x+8,y+8,16,12);g.fillStyle='#e8cf7a';g.beginPath();g.arc(x+19,y+12,2.5,0,7);g.fill();g.fillStyle='#5f8a4a';g.fillRect(x+8,y+16,16,4);break;}
+ case 'banquet20':{ // Royal Pavilion banqueting table with its dragon-hung chandelier
+  shade20(g,x+2,y+28,w-4,6);g.fillStyle='#3e2414';for(let xx=x+10;xx<x+w-6;xx+=26){g.fillRect(xx,y+2,12,8);g.fillRect(xx,y+28,12,4);}g.fillStyle='#f3ead6';g.fillRect(x+2,y+9,w-4,18);g.fillStyle='#c8a24a';g.fillRect(x+2,y+24,w-4,3);for(let xx=x+14;xx<x+w-8;xx+=26){plate20(g,xx,y+15);plate20(g,xx+12,y+21);}candle20(g,x+w/2-20,y+19);candle20(g,x+w/2+20,y+19);
+  const cx=x+w/2,cy=y-6;g.strokeStyle='#8a6a2a';g.lineWidth=1.5;g.beginPath();g.moveTo(cx,cy-30);g.lineTo(cx,cy-8);g.stroke();g.fillStyle='#2f8a6a';g.beginPath();g.moveTo(cx-16,cy-30);g.quadraticCurveTo(cx,cy-44,cx+16,cy-30);g.quadraticCurveTo(cx,cy-36,cx-16,cy-30);g.fill();g.fillStyle='rgba(255,236,170,.9)';g.beginPath();g.ellipse(cx,cy-4,14,6,0,0,7);g.fill();g.fillStyle='#d9a93a';g.beginPath();g.ellipse(cx,cy-4,14,6,0,0,Math.PI);g.fill();for(let i=-2;i<=2;i++){g.fillStyle='#fff6d0';g.beginPath();g.arc(cx+i*6,cy+3+Math.abs(i),1.6,0,7);g.fill();}
+  const glow=g.createRadialGradient(cx,cy,2,cx,cy,40);glow.addColorStop(0,'rgba(255,220,140,.30)');glow.addColorStop(1,'rgba(255,220,140,0)');g.fillStyle=glow;g.fillRect(cx-40,cy-40,80,80);break;}
+ case 'chinoiserie20':{const fx=x+2,fy=y-12,fw=w-4,fh=34;g.fillStyle='#7a1f2b';g.fillRect(fx,fy,fw,fh);g.fillStyle='#c8a24a';g.fillRect(fx,fy,fw,2);g.fillRect(fx,fy+fh-2,fw,2);g.fillStyle='#e8c46a';g.fillRect(fx+3,fy+4,fw-6,fh-8);g.fillStyle='#2f6a7a';g.beginPath();g.moveTo(fx+6,fy+fh-6);g.quadraticCurveTo(fx+fw/2,fy+6,fx+fw-6,fy+fh-10);g.lineWidth=3;g.strokeStyle='#2f6a7a';g.stroke();g.fillStyle='#c0392b';g.beginPath();g.arc(fx+fw/2,fy+12,3,0,7);g.fill();for(let i=0;i<3;i++){g.fillStyle='#3f7a4a';g.beginPath();g.ellipse(fx+7+i*7,fy+fh-9,3,1.6,-.5,0,7);g.fill();}break;}
+ case 'pillar20':{shade20(g,x+8,y+28,16,4);g.fillStyle=d.col||'#3f8a8a';g.fillRect(x+11,y-8,10,36);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x+12,y-8,3,36);g.fillStyle='#c8a24a';g.fillRect(x+9,y-10,14,4);g.fillRect(x+9,y+26,14,4);if(d.palm){g.fillStyle='#3f7a4a';for(let i=-2;i<=2;i++){g.beginPath();g.ellipse(x+16+i*5,y-12,5,2,i*.5,0,7);g.fill();}}break;}
+ case 'domefloor20':{ // floor inlay beneath St Paul's dome
+  const cx=x+w/2,cy=y+h/2,r=Math.min(w,h)/2-2;g.fillStyle='#d9d1bf';g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.strokeStyle='#3a3a42';g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();g.beginPath();g.arc(cx,cy,r*.62,0,7);g.stroke();g.fillStyle='#3a3a42';for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(cx+Math.cos(a)*r*.95,cy+Math.sin(a)*r*.95);g.lineTo(cx+Math.cos(a+.18)*r*.3,cy+Math.sin(a+.18)*r*.3);g.lineTo(cx+Math.cos(a-.18)*r*.3,cy+Math.sin(a-.18)*r*.3);g.closePath();g.fill();}g.fillStyle='#c8a24a';g.beginPath();g.arc(cx,cy,r*.16,0,7);g.fill();break;}
+ case 'lectern20':{shade20(g,x+8,y+28,16,4);g.fillStyle='#8a6a2a';g.fillRect(x+14,y+12,4,16);g.fillRect(x+10,y+26,12,3);g.fillStyle='#c8a24a';g.beginPath();g.moveTo(x+6,y+12);g.lineTo(x+16,y+4);g.lineTo(x+26,y+12);g.lineTo(x+16,y+15);g.closePath();g.fill();g.fillStyle='#f1ead8';g.fillRect(x+10,y+8,12,4);break;}
+ case 'vitrine20':{shade20(g,x+3,y+28,26,4);g.fillStyle='#5a3a22';g.fillRect(x+3,y+16,26,12);g.fillStyle='rgba(190,225,235,.75)';g.fillRect(x+4,y+5,24,12);g.strokeStyle='#3a2a1a';g.lineWidth=1.5;g.strokeRect(x+4,y+5,24,12);g.fillStyle='#d9c79a';g.fillRect(x+8,y+11,8,5);g.fillStyle='#8a2a2a';g.fillRect(x+18,y+10,6,6);break;}
+ case 'peak20':{ // a mountain massif drawn in elevation: rock, scree shoulders and a snow cap
+  const base=y+h,top=y-(d.rise||40),cx=x+w*(d.apex||.5);g.fillStyle='rgba(20,24,30,.25)';g.beginPath();g.ellipse(x+w/2,base-2,w/2,6,0,0,7);g.fill();
+  g.fillStyle='#5d6670';g.beginPath();g.moveTo(x-2,base);g.lineTo(x+w*.12,base-h*.45);g.lineTo(cx-w*.08,top+18);g.lineTo(cx,top);g.lineTo(cx+w*.1,top+22);g.lineTo(x+w*.86,base-h*.5);g.lineTo(x+w+2,base);g.closePath();g.fill();
+  g.fillStyle='#7a838c';g.beginPath();g.moveTo(cx,top);g.lineTo(cx+w*.1,top+22);g.lineTo(x+w*.86,base-h*.5);g.lineTo(x+w+2,base);g.lineTo(cx+w*.05,base);g.closePath();g.fill();
+  g.fillStyle='#4a525b';for(let i=0;i<5;i++){const sx=x+w*(.18+i*.15),sy=base-h*(.15+((i*7)%3)*.08);g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+8,sy-10);g.lineTo(sx+14,sy);g.closePath();g.fill();}
+  if(d.snow!==false){g.fillStyle='#f4f7fa';g.beginPath();g.moveTo(cx,top);g.lineTo(cx+w*.1,top+22);g.lineTo(cx+w*.05,top+28);g.lineTo(cx-w*.01,top+21);g.lineTo(cx-w*.05,top+29);g.lineTo(cx-w*.08,top+18);g.closePath();g.fill();g.fillStyle='rgba(180,200,220,.55)';g.beginPath();g.moveTo(cx,top);g.lineTo(cx+w*.1,top+22);g.lineTo(cx+w*.05,top+28);g.closePath();g.fill();}
+  g.fillStyle='rgba(90,120,70,.55)';g.beginPath();g.moveTo(x-2,base);g.quadraticCurveTo(x+w*.3,base-h*.22,x+w*.55,base-6);g.quadraticCurveTo(x+w*.8,base-h*.18,x+w+2,base);g.closePath();g.fill();break;}
+ case 'monument20':{shade20(g,x+4,y+28,24,4);g.fillStyle='#bdb4a0';g.fillRect(x+5,y+14,22,16);g.fillStyle='#a49b87';g.fillRect(x+5,y+26,22,4);g.fillStyle='#8f8672';g.fillRect(x+9,y+17,14,7);
+  const top=y-74;g.fillStyle='#cfc6b2';g.fillRect(x+10,top,12,y+14-top);g.fillStyle='rgba(0,0,0,.13)';for(let xx=x+12;xx<x+22;xx+=3)g.fillRect(xx,top+2,1,y+12-top);g.fillStyle='#bdb4a0';g.fillRect(x+8,top-4,16,5);g.fillRect(x+9,y+10,14,5);
+  g.fillStyle='#3d3a36';g.fillRect(x+11,top-10,10,6);g.fillStyle='#d9a630';g.beginPath();g.arc(x+16,top-15,6,0,7);g.fill();g.fillStyle='#f0c955';for(let i=0;i<5;i++){g.beginPath();g.moveTo(x+11+i*2.5,top-16);g.lineTo(x+12.2+i*2.5,top-27+(i%2)*4);g.lineTo(x+13.5+i*2.5,top-16);g.fill();}break;}
+ case 'cairn20':{shade20(g,x+6,y+28,20,4);const st=[[16,25,9],[10,24,6],[22,24,6],[16,17,7],[13,11,5],[19,11,4],[16,6,4]];for(const s of st){g.fillStyle='#8a8f94';g.beginPath();g.ellipse(x+s[0],y+s[1],s[2],s[2]*.7,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(x+s[0]-2,y+s[1]-2,s[2]*.5,s[2]*.3,0,0,7);g.fill();}break;}
+ }
+ g.restore();}
+
+/* signposts: a neutral finger-post (the text is read on interaction, never hard-coded Oxford street names) */
+function drawSignpost20(g,d){const px=d.x*TILE,py=d.y*TILE;g.save();g.fillStyle=C.shadow;g.beginPath();g.ellipse(px+16,py+30,5,2,0,0,7);g.fill();g.fillStyle=C.woodDk;g.fillRect(px+14,py+6,4,24);g.fillStyle=C.sign;g.strokeStyle=C.woodDk;g.lineWidth=1.5;
+ g.beginPath();g.moveTo(px+4,py+8);g.lineTo(px+24,py+8);g.lineTo(px+29,py+12);g.lineTo(px+24,py+16);g.lineTo(px+4,py+16);g.closePath();g.fill();g.stroke();
+ g.beginPath();g.moveTo(px+28,py+18);g.lineTo(px+9,py+18);g.lineTo(px+4,py+22);g.lineTo(px+9,py+26);g.lineTo(px+28,py+26);g.closePath();g.fill();g.stroke();
+ g.fillStyle='rgba(60,40,20,.55)';g.fillRect(px+8,py+11,13,1.5);g.fillRect(px+12,py+21,13,1.5);g.fillStyle='#e1bd5f';g.beginPath();g.arc(px+16,py+6,2,0,7);g.fill();g.restore();}
+
+const drawDecoBefore20=drawDeco;
+drawDeco=function(g,d,t){if(d&&NEW20.has(d.type))return drawNew20(g,d,t);if(d&&d.type==='signpost')return drawSignpost20(g,d);if(d&&d.type==='mosaic')return drawInlay20(g,d);return drawDecoBefore20(g,d,t);};
+/* the old 'mosaic' looked like a missing texture: draw it as a worn stone floor inlay instead */
+function drawInlay20(g,d){const x=d.x*TILE,y=d.y*TILE;g.save();g.fillStyle='rgba(120,92,60,.22)';g.fillRect(x+3,y+3,26,26);g.strokeStyle='rgba(110,80,46,.55)';g.lineWidth=1.5;g.strokeRect(x+4.5,y+4.5,23,23);g.strokeRect(x+9.5,y+9.5,13,13);g.fillStyle='rgba(200,162,74,.55)';g.beginPath();g.moveTo(x+16,y+9);g.lineTo(x+23,y+16);g.lineTo(x+16,y+23);g.lineTo(x+9,y+16);g.closePath();g.fill();g.restore();}
+
+/* ground: scree 'r' and snow 'n' for the mountains; heather tint on Snowdonia's long grass */
+const drawGroundBefore20=drawGround;
+drawGround=function(g,m,x,y){const t=m.ground[y][x],px=x*TILE,py=y*TILE;
+ if(t==='r'||t==='n'){g.save();g.fillStyle=t==='n'?'#e9eef2':'#8e9087';g.fillRect(px,py,TILE,TILE);const s=(x*73856093^y*19349663)>>>0;for(let i=0;i<7;i++){const rx=px+((s>>(i*3))%28)+2,ry=py+((s>>(i*2+5))%28)+2;g.fillStyle=t==='n'?(i%2?'rgba(170,190,210,.45)':'rgba(255,255,255,.9)'):(i%2?'#74766e':'#a3a59b');g.beginPath();g.ellipse(rx,ry,t==='n'?3:2.5,t==='n'?1.6:1.8,0,0,7);g.fill();}if(t==='r'){g.fillStyle='rgba(98,120,70,.35)';g.fillRect(px+((s>>4)%20),py+((s>>9)%22),6,3);}g.restore();return;}
+ drawGroundBefore20(g,m,x,y);
+ if(m&&m.v20Mountain&&t==='p'){g.save();g.fillStyle='rgba(112,104,92,.62)';g.fillRect(px,py,TILE,TILE);const s=(x*40503^y*2654435)>>>0;for(let i=0;i<6;i++){g.fillStyle=i%2?'rgba(70,66,60,.55)':'rgba(196,190,176,.6)';g.beginPath();g.ellipse(px+((s>>(i*3))%26)+3,py+((s>>(i*2+4))%26)+3,2.4,1.6,0,0,7);g.fill();}g.restore();}
+ if(m&&m.v20Mountain&&(t==='E'||t==='G'||t==='g')){g.save();g.fillStyle=t==='E'?'rgba(110,70,100,.3)':'rgba(96,92,62,.34)';g.fillRect(px,py,TILE,TILE);if(t==='E'){const s=(x*92821^y*68917)>>>0;for(let i=0;i<4;i++){g.fillStyle='rgba(176,98,168,.7)';g.fillRect(px+((s>>(i*4))%26)+2,py+((s>>(i*3+7))%24)+3,2,2);}}g.restore();}
+};
+
+/* ---------- 3. Landmark silhouettes ---------- */
+function door20(g,b){if(!b.door)return;const dx=b.door.x*TILE,dy=b.door.y*TILE;g.save();g.fillStyle='#3f2a1b';g.fillRect(dx+8,dy+4,16,28);g.beginPath();g.arc(dx+16,dy+4,8,Math.PI,0);g.fill();g.fillStyle='#b98446';g.fillRect(dx+11,dy+7,10,23);g.fillStyle='#d8c49c';g.fillRect(dx+4,dy+29,24,4);g.fillStyle='#e1bd5f';g.beginPath();g.arc(dx+19,dy+18,1.6,0,7);g.fill();g.restore();}
+function crenel20(g,x,y,w,col,step){g.fillStyle=col;for(let xx=x;xx<x+w-2;xx+=step||8)g.fillRect(xx,y-5,(step||8)/2+1,6);}
+function lancet20(g,x,y,w,h,col){g.fillStyle=col||'#2e3a48';g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+w/2);g.quadraticCurveTo(x,y,x+w/2,y-w*.3);g.quadraticCurveTo(x+w,y,x+w,y+w/2);g.lineTo(x+w,y+h);g.closePath();g.fill();}
+function elizabethTower20(g,b){const px=b.x*TILE,py=b.y*TILE,w=b.w*TILE,h=b.h*TILE,cx=px+w/2,bot=py+h;
+ g.fillStyle='rgba(35,25,15,.25)';g.fillRect(cx-26,bot-4,56,8);
+ g.fillStyle='#b99d68';g.fillRect(cx-24,bot-22,48,22);g.fillStyle='#d4bc88';g.fillRect(cx-19,py+44,38,bot-66-py);g.fillStyle='#a88f5e';for(let xx=cx-15;xx<cx+16;xx+=7)g.fillRect(xx,py+48,2,bot-74-py);for(let yy=py+60;yy<bot-30;yy+=22)g.fillRect(cx-19,yy,38,2);
+ g.fillStyle='#c9ae78';g.fillRect(cx-23,py-6,46,52);g.fillStyle='#a88f5e';g.fillRect(cx-23,py+40,46,6);g.fillRect(cx-23,py-6,46,4);
+ g.fillStyle='#c8a24a';g.beginPath();g.arc(cx,py+19,17,0,7);g.fill();g.fillStyle='#2b2b33';g.beginPath();g.arc(cx,py+19,15,0,7);g.fill();g.fillStyle='#f4ecd2';g.beginPath();g.arc(cx,py+19,13,0,7);g.fill();g.fillStyle='#2b2b33';for(let i=0;i<12;i++){const a=i*Math.PI/6;g.fillRect(cx+Math.cos(a)*10.5-1,py+19+Math.sin(a)*10.5-1,2,2);}g.strokeStyle='#1d1d24';g.lineWidth=2;g.beginPath();g.moveTo(cx,py+19);g.lineTo(cx,py+10);g.moveTo(cx,py+19);g.lineTo(cx+7,py+21);g.stroke();
+ g.fillStyle='#d4bc88';g.fillRect(cx-19,py-34,38,28);g.fillStyle='#3a3530';for(let i=0;i<3;i++)lancet20(g,cx-15+i*11,py-28,8,18,'#2f2a26');
+ g.fillStyle='#3d4f66';g.beginPath();g.moveTo(cx-23,py-34);g.lineTo(cx,py-86);g.lineTo(cx+23,py-34);g.closePath();g.fill();g.fillStyle='#55708c';g.beginPath();g.moveTo(cx,py-86);g.lineTo(cx+23,py-34);g.lineTo(cx+6,py-34);g.closePath();g.fill();
+ g.fillStyle='#c8a24a';g.fillRect(cx-1,py-98,2,14);g.beginPath();g.arc(cx,py-98,2.5,0,7);g.fill();for(const sx of[cx-23,cx+21]){g.fillStyle='#b99d68';g.fillRect(sx,py-44,3,12);g.fillStyle='#c8a24a';g.beginPath();g.moveTo(sx-1,py-44);g.lineTo(sx+1.5,py-52);g.lineTo(sx+4,py-44);g.closePath();g.fill();}
+ g.fillStyle='#e9ddb8';g.fillRect(cx-7,py-52,14,7);g.fillStyle='#3d4f66';g.fillRect(cx-5,py-50,10,4);}
+function edinburghCastle20(g,b){const px=b.x*TILE,py=b.y*TILE,w=b.w*TILE,h=b.h*TILE,bot=py+h;
+ // Castle Rock: a dark volcanic crag with a ramp (the Esplanade) up to the gatehouse
+ g.fillStyle='#3d3a38';g.beginPath();g.moveTo(px-6,bot);g.lineTo(px+4,py+h*.62);g.lineTo(px+w*.18,py+h*.5);g.lineTo(px+w*.45,py+h*.56);g.lineTo(px+w*.72,py+h*.48);g.lineTo(px+w*.95,py+h*.54);g.lineTo(px+w+6,bot);g.closePath();g.fill();
+ g.fillStyle='#55504b';g.beginPath();g.moveTo(px+w*.08,bot);g.lineTo(px+w*.2,py+h*.62);g.lineTo(px+w*.34,py+h*.7);g.lineTo(px+w*.3,bot);g.closePath();g.fill();g.beginPath();g.moveTo(px+w*.7,bot);g.lineTo(px+w*.8,py+h*.6);g.lineTo(px+w*.93,py+h*.7);g.lineTo(px+w*.96,bot);g.closePath();g.fill();
+ g.fillStyle='rgba(98,130,70,.65)';for(let i=0;i<9;i++){const tx=px+w*(.06+i*.1),ty=bot-10-((i*13)%28);g.beginPath();g.ellipse(tx,ty,7,3,0,0,7);g.fill();}
+ const dx=b.door?b.door.x*TILE+16:px+w/2;g.fillStyle='#8a8070';g.beginPath();g.moveTo(dx-14,bot);g.lineTo(dx-8,py+h*.58);g.lineTo(dx+8,py+h*.58);g.lineTo(dx+14,bot);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.08)';g.fillRect(dx-6,py+h*.6,12,bot-py-h*.6);
+ // curtain wall along the crag top
+ const wallY=py+h*.36;g.fillStyle='#8f8778';g.fillRect(px+10,wallY,w-20,h*.2);crenel20(g,px+10,wallY,w-20,'#8f8778',9);g.fillStyle='rgba(0,0,0,.12)';for(let yy=wallY+8;yy<wallY+h*.2;yy+=8)g.fillRect(px+10,yy,w-20,1);
+ // Royal Palace / Great Hall block with crown-capped tower (left)
+ g.fillStyle='#a39a88';g.fillRect(px+20,py+30,w*.34,wallY-py-30+4);g.fillStyle='#6b6f76';g.beginPath();g.moveTo(px+16,py+32);g.lineTo(px+20+w*.17,py+16);g.lineTo(px+24+w*.34,py+32);g.closePath();g.fill();
+ for(let i=0;i<5;i++)lancet20(g,px+30+i*(w*.34-20)/5,py+44,7,12,'#30404e');
+ g.fillStyle='#978e7c';g.fillRect(px+20+w*.1,py+4,22,32);crenel20(g,px+20+w*.1,py+4,22,'#978e7c',6);g.fillStyle='#30404e';lancet20(g,px+27+w*.1,py+14,8,12,'#30404e');
+ // gatehouse over the ramp
+ g.fillStyle='#9d9482';g.fillRect(dx-24,wallY-22,48,h*.2+22);crenel20(g,dx-24,wallY-22,48,'#9d9482',8);for(const sx of[dx-30,dx+18]){g.fillStyle='#8f8778';g.fillRect(sx,wallY-30,12,h*.2+30);crenel20(g,sx,wallY-30,12,'#8f8778',6);}
+ g.fillStyle='#2b2622';g.beginPath();g.moveTo(dx-9,wallY+h*.2);g.lineTo(dx-9,wallY+4);g.arc(dx,wallY+4,9,Math.PI,0);g.lineTo(dx+9,wallY+h*.2);g.closePath();g.fill();
+ // Half Moon Battery (right): a broad rounded drum
+ const hx=px+w*.8;g.fillStyle='#a09684';g.beginPath();g.moveTo(hx-40,wallY+h*.2);g.lineTo(hx-40,wallY-6);g.quadraticCurveTo(hx,wallY-22,hx+40,wallY-6);g.lineTo(hx+40,wallY+h*.2);g.closePath();g.fill();crenel20(g,hx-38,wallY-12,76,'#a09684',8);g.fillStyle='rgba(0,0,0,.12)';for(let yy=wallY;yy<wallY+h*.2;yy+=8)g.fillRect(hx-40,yy,80,1);
+ // St Margaret's Chapel and the barracks behind
+ g.fillStyle='#b3aa97';g.fillRect(hx-30,py+22,46,30);g.fillStyle='#5d636b';g.beginPath();g.moveTo(hx-34,py+24);g.lineTo(hx-7,py+10);g.lineTo(hx+20,py+24);g.closePath();g.fill();
+ g.fillStyle='#4a4f56';g.fillRect(hx-18,py+30,5,8);g.fillRect(hx-4,py+30,5,8);
+}
+function stGiles20(g,b){const px=b.x*TILE,py=b.y*TILE,w=b.w*TILE,h=b.h*TILE,bot=py+h,cx=px+w*.64;
+ g.fillStyle='rgba(35,25,15,.24)';g.fillRect(px+6,bot-2,w-4,7);
+ const stone='#8b7f6c',stone2='#a1957f';g.fillStyle=stone;g.fillRect(px+4,py+h*.42,w-8,h*.58);g.fillStyle=stone2;g.fillRect(px+8,py+h*.46,w-16,h*.54-4);
+ g.fillStyle='#4f5660';g.beginPath();g.moveTo(px,py+h*.44);g.lineTo(px+18,py+h*.3);g.lineTo(px+w-18,py+h*.3);g.lineTo(px+w,py+h*.44);g.closePath();g.fill();
+ for(let i=0;i<6;i++){const wx=px+18+i*(w-36)/5-6;if(Math.abs(wx+6-cx)<22)continue;lancet20(g,wx,py+h*.56,12,h*.3,'#33475a');g.fillStyle='rgba(200,170,90,.55)';g.fillRect(wx+5,py+h*.58,2,h*.27);}
+ // the great west window
+ lancet20(g,cx-14,py+h*.52,28,h*.36,'#33475a');g.strokeStyle='#a1957f';g.lineWidth=2;g.beginPath();g.moveTo(cx,py+h*.5);g.lineTo(cx,py+h*.88);g.moveTo(cx-14,py+h*.68);g.lineTo(cx+14,py+h*.68);g.stroke();
+ // central tower
+ g.fillStyle=stone;g.fillRect(cx-20,py+4,40,h*.42);g.fillStyle=stone2;g.fillRect(cx-16,py+8,32,h*.38);lancet20(g,cx-6,py+16,12,18,'#2c3640');g.fillStyle='#c8a24a';g.beginPath();g.arc(cx,py+h*.36,5,0,7);g.fill();crenel20(g,cx-20,py+4,40,stone,7);
+ // the crown spire: eight flying ribs meeting at a lantern and pinnacle
+ const ty=py+4;g.strokeStyle='#7d725f';g.lineWidth=4;for(const k of[-1,1]){g.beginPath();g.moveTo(cx+k*19,ty-6);g.quadraticCurveTo(cx+k*19,ty-30,cx+k*4,ty-34);g.stroke();g.beginPath();g.moveTo(cx+k*8,ty-6);g.quadraticCurveTo(cx+k*9,ty-24,cx+k*2,ty-32);g.stroke();}g.lineWidth=2;g.strokeStyle='#9a8e78';g.beginPath();g.moveTo(cx-17,ty-16);g.lineTo(cx+17,ty-16);g.stroke();
+ for(const k of[-19,-9,9,19]){g.fillStyle='#8b7f6c';g.fillRect(cx+k-2,ty-12,4,12);g.beginPath();g.moveTo(cx+k-3,ty-10);g.lineTo(cx+k,ty-17);g.lineTo(cx+k+3,ty-10);g.closePath();g.fill();}
+ g.fillStyle='#8b7f6c';g.fillRect(cx-5,ty-44,10,12);g.beginPath();g.moveTo(cx-6,ty-44);g.lineTo(cx,ty-60);g.lineTo(cx+6,ty-44);g.closePath();g.fill();g.fillStyle='#c8a24a';g.fillRect(cx-1,ty-66,2,7);}
+function towerBridge20(g,b){const px=b.x*TILE,py=b.y*TILE,w=b.w*TILE,h=b.h*TILE,bot=py+h;
+ const blue='#5f8fb8',blueDk='#3f6688',stone='#c9c0ae',stoneDk='#9e9584';const t1=px+w*.27,t2=px+w*.73,tw=34,deckY=py+h*.42,walkY=py-34;
+ // reflections and piers
+ g.fillStyle='rgba(255,255,255,.12)';g.fillRect(t1-tw/2,bot-10,tw,6);g.fillRect(t2-tw/2,bot-10,tw,6);g.fillStyle='#7d776b';g.fillRect(t1-tw/2-6,bot-26,tw+12,20);g.fillRect(t2-tw/2-6,bot-26,tw+12,20);
+ // side spans: suspension chains from towers to the banks
+ g.strokeStyle=blue;g.lineWidth=4;g.beginPath();g.moveTo(px-4,deckY-4);g.quadraticCurveTo(px+(t1-px)*.55,deckY-6,t1-tw/2,walkY+18);g.moveTo(px+w+4,deckY-4);g.quadraticCurveTo(t2+(px+w-t2)*.45,deckY-6,t2+tw/2,walkY+18);g.stroke();
+ g.fillStyle=blueDk;g.fillRect(px-4,deckY,t1-tw/2-px+4,7);g.fillRect(t2+tw/2,deckY,px+w+4-t2-tw/2,7);g.strokeStyle=blueDk;g.lineWidth=1.5;for(let xx=px+4;xx<t1-tw/2;xx+=9){g.beginPath();g.moveTo(xx,deckY);g.lineTo(xx,deckY-5-(xx-px)*.25);g.stroke();}for(let xx=t2+tw/2+6;xx<px+w;xx+=9){g.beginPath();g.moveTo(xx,deckY);g.lineTo(xx,deckY-5-(px+w-xx)*.25);g.stroke();}
+ // bascule road deck between the towers
+ g.fillStyle=blueDk;g.fillRect(t1+tw/2,deckY,t2-t1-tw,8);g.fillStyle='#e9e4d8';g.fillRect(t1+tw/2,deckY-2,t2-t1-tw,3);
+ // high-level walkways
+ for(const yy of[walkY,walkY+11]){g.fillStyle=blue;g.fillRect(t1+tw/2-2,yy,t2-t1-tw+4,8);g.strokeStyle='#e9eef2';g.lineWidth=1;g.beginPath();for(let xx=t1+tw/2;xx<t2-tw/2;xx+=8){g.moveTo(xx,yy);g.lineTo(xx+4,yy+8);g.lineTo(xx+8,yy);}g.stroke();}
+ // the two Gothic towers
+ for(const cx of[t1,t2]){g.fillStyle=stoneDk;g.fillRect(cx-tw/2,walkY-26,tw,bot-26-walkY+26);g.fillStyle=stone;g.fillRect(cx-tw/2+3,walkY-24,tw-6,bot-26-walkY+22);
+  g.fillStyle='#2e3a48';g.beginPath();g.moveTo(cx-7,deckY+8);g.lineTo(cx-7,deckY-8);g.arc(cx,deckY-8,7,Math.PI,0);g.lineTo(cx+7,deckY+8);g.closePath();g.fill();for(const yy of[walkY-14,walkY+30]){lancet20(g,cx-9,yy,6,12,'#33475a');lancet20(g,cx+3,yy,6,12,'#33475a');}
+  g.fillStyle='#55708c';g.beginPath();g.moveTo(cx-tw/2-2,walkY-26);g.lineTo(cx,walkY-58);g.lineTo(cx+tw/2+2,walkY-26);g.closePath();g.fill();
+  for(const sx of[cx-tw/2-3,cx+tw/2-3]){g.fillStyle=stone;g.fillRect(sx,walkY-38,6,14);g.fillStyle='#55708c';g.beginPath();g.moveTo(sx-1,walkY-38);g.lineTo(sx+3,walkY-48);g.lineTo(sx+7,walkY-38);g.closePath();g.fill();}
+  g.fillStyle='#c8a24a';g.fillRect(cx-1,walkY-66,2,9);}
+}
+function whiteTower20(g,b){const px=b.x*TILE,py=b.y*TILE,w=b.w*TILE,h=b.h*TILE,bot=py+h,cx=px+w/2;
+ g.fillStyle='rgba(35,25,15,.24)';g.fillRect(px+6,bot-2,w-4,7);
+ // White Tower keep with four corner turrets and lead cupolas
+ const kx=cx-62,kw=124,ky=py+18,kh=h*.6;g.fillStyle='#e7e0cf';g.fillRect(kx,ky,kw,kh);g.fillStyle='rgba(0,0,0,.08)';g.fillRect(kx+kw-18,ky,18,kh);
+ for(let r=0;r<2;r++)for(let i=0;i<4;i++){const wx=kx+18+i*26,wy=ky+16+r*26;g.fillStyle='#3a3a42';g.beginPath();g.moveTo(wx,wy+12);g.lineTo(wx,wy+4);g.arc(wx+4,wy+4,4,Math.PI,0);g.lineTo(wx+8,wy+12);g.closePath();g.fill();}
+ crenel20(g,kx,ky,kw,'#e7e0cf',8);
+ for(const tx of[kx-8,kx+kw-12]){g.fillStyle='#ddd5c2';g.fillRect(tx,ky-14,20,kh+14);g.fillStyle='#6f7a80';g.beginPath();g.moveTo(tx-2,ky-14);g.quadraticCurveTo(tx+10,ky-40,tx+22,ky-14);g.closePath();g.fill();g.fillStyle='#c8a24a';g.fillRect(tx+9,ky-44,2,8);}
+ // curtain wall with drum towers and the main gate
+ const wy=py+h*.6;g.fillStyle='#b8ad97';g.fillRect(px+4,wy,w-8,bot-wy);crenel20(g,px+4,wy,w-8,'#b8ad97',9);g.fillStyle='rgba(0,0,0,.10)';for(let yy=wy+8;yy<bot;yy+=8)g.fillRect(px+4,yy,w-8,1);
+ for(const tx of[px+4,px+w-34,px+w*.28,px+w*.62]){g.fillStyle='#a99d85';g.fillRect(tx,wy-14,30,bot-wy+14);g.beginPath();g.arc(tx+15,wy-14,15,Math.PI,0);g.fill();crenel20(g,tx,wy-16,30,'#a99d85',7);g.fillStyle='#3a3a42';g.fillRect(tx+13,wy+2,4,9);}}
+
+const drawBuildingBefore20=drawBuilding;
+drawBuilding=function(g,b){const s=b&&b.v20Style;if(!s)return drawBuildingBefore20(g,b);g.save();
+ if(s==='elizabethTower'){elizabethTower20(g,b);drawSign(g,b,b.x*TILE-96,b.y*TILE-96,b.w*TILE+32);}
+ else if(s==='edinburghCastle'){edinburghCastle20(g,b);door20(g,b);drawSign(g,b,b.x*TILE,b.y*TILE+10,b.w*TILE);}
+ else if(s==='stGiles'){stGiles20(g,b);drawSign(g,b,b.x*TILE-8,b.y*TILE+b.h*TILE*.3-4,b.w*TILE*.56);}
+ else if(s==='towerBridge'){towerBridge20(g,b);drawSign(g,b,b.x*TILE,b.y*TILE-96,b.w*TILE);}
+ else if(s==='towerOfLondon'){whiteTower20(g,b);door20(g,b);drawSign(g,b,b.x*TILE,b.y*TILE,b.w*TILE);}
+ g.restore();};
+
+/* ---------- 4. Outdoor fixes: London, the City, Edinburgh ---------- */
+function bld20(m,re){return(m&&m.buildings||[]).find(b=>re.test(b.name||''));}
+function moveLabel20(m,text,x,y){const d=(m&&m.decos||[]).find(q=>q.type==='v15district'&&q.text===text);if(d){d.x=x;d.y=y;}}
+function landmarks20(){
+ const lo=MAPS.london;if(lo){const et=bld20(lo,/Elizabeth Tower/);if(et){et.x=28;et.y=16;et.w=3;et.h=4;et.v20Style='elizabethTower';}const hp=bld20(lo,/Houses of Parliament/);if(hp){hp.w=8;}}
+ const ci=MAPS.citylondon;if(ci){const tb=bld20(ci,/Tower Bridge/);if(tb){tb.x=21;tb.y=18;tb.w=8;tb.h=4;tb.v20Style='towerBridge';}ci.decos=(ci.decos||[]).filter(d=>!(d.type==='v15bridge'&&d.x===25));
+  for(let y=18;y<22;y++)for(let x=21;x<29;x++)if(ci.ground[y])ci.ground[y][x]='w';for(let y=12;y<18;y++)for(let x=25;x<28;x++)ci.ground[y][x]='s';
+  const tl=bld20(ci,/Tower of London/);if(tl){tl.v20Style='towerOfLondon';for(let y=tl.y;y<tl.y+tl.h;y++)for(let x=tl.x;x<tl.x+tl.w;x++)ci.ground[y][x]='g';}moveLabel20(ci,'Tower Hill',24,9);}
+ const ed=MAPS.edinburgh;if(ed){const ca=bld20(ed,/Edinburgh Castle/);if(ca){ca.v20Style='edinburghCastle';for(let y=ca.y;y<ca.y+ca.h;y++)for(let x=ca.x;x<ca.x+ca.w;x++)ed.ground[y][x]='g';if(ca.y===1&&ca.h===8){ca.y=2;ca.h=7;}}const sg=bld20(ed,/St Giles/);if(sg){sg.x=18;sg.y=2;sg.w=8;sg.h=7;sg.v20Style='stGiles';}
+  ed.decos=(ed.decos||[]).filter(d=>!(d.type==='v15cliff'&&d.y===10)&&!(d.type==='v15spire'));moveLabel20(ed,'Castlehill',9,9);moveLabel20(ed,'Royal Mile',19,10);}
+ for(const id of['london','citylondon','edinburgh']){const m=MAPS[id];if(!m)continue;finalize(m);repair20(id);}
+}
+
+/* ---------- 5. Snowdonia / Eryri: a real mountain pass ---------- */
+function snowdonia20(){const m=MAPS.snowdonia;if(!m)return;const cols=20,rows=20,G=blank(cols,rows,'g');
+ // scree and snow on the high ground, heather lower down, a tarn in the south-west
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const bx=x>>1,by=y>>1,n=(bx*7+by*13+((bx*by)%5))%11;if(y<=3)G[y][x]=n<8?'n':'r';else if(y<=6)G[y][x]=n<4?'n':(n<8?'r':'g');else if(n<2||((x<3||x>16)&&n<5))G[y][x]='r';}
+ for(let y=4;y<18;y++)for(let x=2;x<18;x++)if((x*7+y*5)%11<3&&!(x>=8&&x<=11)&&!(y>=8&&y<=12)&&y>6)G[y][x]='E';
+ fillRect(G,9,0,2,20,'p');fillRect(G,0,9,20,3,'p');fillRect(G,1,14,4,3,'w');G[13][2]='w';G[13][3]='w';
+ for(let y=5;y<=12;y++)G[y][4]='i';for(let x=4;x<=15;x++)G[5][x]='i';
+ m.ground=G;m.v20Mountain=true;m.weather='rain';m.name='Snowdonia · Eryri Pass';
+ const gym=(m.buildings||[])[0];if(gym){gym.name='Eryri Observatory · Prelim';}
+ const keep=(m.decos||[]).filter(d=>d.poi&&(d.flagSet||d.items));
+ m.decos=[{x:0,y:0,type:'peak20',w:6,h:5,rise:10,apex:.45,solid:true},{x:14,y:0,type:'peak20',w:6,h:5,rise:16,apex:.58,solid:true},{x:0,y:6,type:'peak20',w:3,h:4,rise:4,apex:.4,snow:false,solid:true},
+  {x:18,y:6,type:'v15rock',w:2,h:1},{x:17,y:13,type:'peak20',w:3,h:3,rise:6,snow:false,solid:true},{x:0,y:17,type:'v15rock',w:2,h:2},{x:6,y:17,type:'cairn20',solid:true},{x:14,y:15,type:'v15rock',w:2,h:1},{x:2,y:7,type:'cairn20',solid:true},{x:15,y:7,type:'peak20',w:3,h:2,rise:3,apex:.5,snow:false,solid:true},{x:5,y:13,type:'v15rock',w:1,h:1},{x:16,y:17,type:'cairn20',solid:true},
+  {x:12,y:14,type:'signpost',text:'Eryri · ▲ Observatory and the summit path · ▶ Peak District · Ice carries you on until stone or a turning marker'}].concat(keep);
+ m.decos.forEach(d=>{if(d.type==='peak20'||d.type==='cairn20')d.solid=true;});
+ finalize(m);repair20('snowdonia');}
+
+
+/* ---------- 5b. The Shard stands in Southwark, across the Thames; the City gets the Monument ---------- */
+function shard20(){const ci=MAPS.citylondon,sb=MAPS.southbank;if(!ci||!sb)return;const sh=bld20(ci,/The Shard/);if(!sh)return;
+ ci.buildings=ci.buildings.filter(b=>b!==sh);for(let y=sh.y;y<sh.y+sh.h;y++)for(let x=sh.x;x<sh.x+sh.w;x++)ci.ground[y][x]='s';
+ ci.decos=(ci.decos||[]).filter(d=>!(d.x>=sh.x&&d.x<sh.x+sh.w&&d.y>=sh.y&&d.y<sh.y+sh.h));
+ ci.decos.push({x:19,y:12,type:'monument20',solid:true},{x:17,y:13,type:'v15district',text:'The Monument'},{x:17,y:10,type:'tree'},{x:22,y:10,type:'tree'});
+ ci.name='London · City & the Tower';ci.v15Subtitle='Cathedral · Fortress · Monument';
+ const clerk=(ci.npcs||[]).find(n=>n.name==='Borough Clerk');if(clerk)clerk.lines=['St Paul’s to the west, the Tower to the east, and the Shard across the river in Southwark. London never learned moderation.','The Monument marks where the Great Fire of 1666 began, in Pudding Lane. Climb its 311 steps if you want to argue with the wind.'];
+ // the south bank grows southwards by a block: a walk past Borough Market to the foot of the Shard
+ const extra=7,oldRows=sb.rows;for(let i=0;i<extra;i++)sb.ground.push(new Array(sb.cols).fill('G'));sb.rows=oldRows+extra;
+ for(let y=15;y<sb.rows;y++)for(let x=17;x<=18;x++)sb.ground[y][x]='s';for(let x=10;x<26;x++)sb.ground[22][x]='c';
+ sh.x=19;sh.y=15;sh.w=6;sh.h=7;sh.door={x:20,y:21};sh.spawn=sh.spawn||{x:7,y:11,dir:'up'};sb.buildings.push(sh);
+ sb.decos=(sb.decos||[]);sb.decos.push({x:26,y:16,type:'tree'},{x:26,y:19,type:'tree'},{x:12,y:20,type:'bench'},{x:14,y:17,type:'tree'},{x:9,y:23,type:'v15district',text:'Southwark'});
+ if(!/Shard/.test(sb.name||''))sb.name=(sb.name||'London · South Bank')+' & the Shard';
+ const lob=MAPS.shardlobby;if(lob){const fix=e=>{if(e&&e.target==='citylondon'){e.target='southbank';e.spawn={x:20,y:22,dir:'down'};}};(lob.exits||[]).forEach(fix);fix(lob.exit);}
+ finalize(ci);finalize(sb);if(lob)finalize(lob);repair20('citylondon');repair20('southbank');if(lob)repair20('shardlobby');}
+
+/* ---------- 6. Bespoke interiors ---------- */
+function interiors20(){
+ // Bodleian: Duke Humfrey's-style bays of bookcases and desks around a long reading table
+ refit20('library',{decos:[{x:6,y:8,type:'mat'},{x:1,y:1,type:'bookwall'},{x:2,y:1,type:'bookwall'},{x:3,y:1,type:'bookwall'},{x:4,y:1,type:'bookwall'},{x:6,y:1,type:'canvas20',v:3,robe:'#2b2b33'},{x:8,y:1,type:'bookwall'},{x:9,y:1,type:'bookwall'},{x:10,y:1,type:'bookwall'},{x:11,y:1,type:'bookwall'},
+  {x:1,y:3,type:'bookwall'},{x:2,y:3,type:'readdesk'},{x:3,y:3,type:'readdesk'},{x:1,y:5,type:'bookwall'},{x:2,y:5,type:'readdesk'},{x:3,y:5,type:'readdesk'},
+  {x:11,y:3,type:'bookwall'},{x:10,y:3,type:'readdesk'},{x:9,y:3,type:'readdesk'},{x:9,y:5,type:'readdesk'},{x:10,y:5,type:'lectern20'},
+  {x:5,y:4,type:'longtable20',w:3,h:1,solid:true},{x:11,y:6,type:'stairs'}],npcs:{'Librarian':[5,2,'down']},extraExits:[{x:11,y:6,target:'library2',spawn:{x:10,y:7,dir:'left'}}]});
+ retarget20('library2','library',{x:10,y:6,dir:'left'});
+ // Christ Church Great Hall: long refectory tables beneath the portraits, high table at the top
+ const hall=refit20('christchurchhall',{moves:{'10,10':[11,11]},decos:[{x:6,y:12,type:'mat'},{x:2,y:1,type:'canvas20',v:3,robe:'#6f1f2e'},{x:4,y:1,type:'canvas20',v:3,robe:'#2b2b33'},{x:8,y:1,type:'canvas20',v:3,robe:'#2b4a7a'},{x:10,y:1,type:'canvas20',v:3,robe:'#6f1f2e'},
+  {x:3,y:2,type:'hightable20',w:7,solid:true},{x:2,y:5,type:'longtable20',h:5,solid:true},{x:4,y:5,type:'longtable20',h:5,solid:true},{x:8,y:5,type:'longtable20',h:5,solid:true},{x:10,y:5,type:'longtable20',h:5,solid:true},{x:11,y:11,type:'stairs'},{x:1,y:11,type:'lampfloor'}],
+  npcs:{'Hall Steward':[6,3,'down'],'Hall Monitor':[5,9,'right']}});
+ retarget20('christchurchgallery','christchurchhall',{x:11,y:10,dir:'up'});retarget20('christchurchquad','christchurchhall',{x:6,y:11,dir:'up'});
+ refit20('christchurchgallery',{decos:[{x:8,y:7,type:'stairs',down:true},{x:2,y:1,type:'canvas20',v:3,robe:'#6f1f2e'},{x:4,y:1,type:'canvas20',v:2},{x:6,y:1,type:'canvas20',v:3,robe:'#2b2b33'},{x:8,y:1,type:'canvas20',v:3,robe:'#2b4a7a'},{x:4,y:4,type:'ottoman20',w:3,solid:true},{x:1,y:6,type:'vitrine20'}],npcs:{'Portrait Guide':[5,3,'down']}});
+ // National Gallery: red-walled room of great canvases with central benches
+ refit20('nationalgallery',{decos:[{x:5,y:8,type:'mat'},{x:1,y:1,type:'canvas20',v:0,w:2},{x:4,y:1,type:'canvas20',v:1,w:3},{x:8,y:1,type:'canvas20',v:2,w:2},{x:2,y:4,type:'ottoman20',w:2,solid:true},{x:7,y:4,type:'ottoman20',w:2,solid:true},{x:1,y:6,type:'easel20',col:'#8fb0c8'},{x:9,y:6,type:'easel20',col:'#d8a24a'}],npcs:{'Gallery Keeper':[5,3,'down']},wallA:'#7a2f2f',wallB:'#8e3a36'});
+ // St Paul's: pews down the nave, the inlaid floor under the dome, the high altar beyond
+ const sp=refit20('stpauls',{decos:[{x:5,y:8,type:'mat'},{x:5,y:1,type:'altar'},{x:3,y:1,type:'stainedglass'},{x:7,y:1,type:'stainedglass'},{x:1,y:1,type:'organ'},{x:9,y:1,type:'organ'},{x:4,y:2,type:'domefloor20',w:3,h:3,solid:false},
+  {x:1,y:5,type:'pew'},{x:2,y:5,type:'pew'},{x:3,y:5,type:'pew'},{x:7,y:5,type:'pew'},{x:8,y:5,type:'pew'},{x:9,y:5,type:'pew'},{x:1,y:6,type:'pew'},{x:2,y:6,type:'pew'},{x:3,y:6,type:'pew'},{x:7,y:6,type:'pew'},{x:8,y:6,type:'pew'},{x:9,y:6,type:'pew'},{x:2,y:3,type:'lampfloor'},{x:8,y:3,type:'lampfloor'}],npcs:{'Canon Bell':[3,4,'right']}});
+ if(sp){const n=(sp.npcs||[]).find(q=>q.name==='Canon Bell');if(n)n.lines=['The dome carries a whisper farther than a shout. Up in the Whispering Gallery, a murmur against the wall reaches the far side.','Sir Christopher Wren built this cathedral after the Great Fire of 1666. The Order tried chanting here; the echo corrected their metre.'];}
+ // Royal Pavilion: the Banqueting Room, all chinoiserie, palm columns and a dragon-hung chandelier
+ refit20('royalpavilion',{decos:[{x:5,y:8,type:'mat'},{x:1,y:1,type:'chinoiserie20'},{x:3,y:1,type:'chinoiserie20'},{x:7,y:1,type:'chinoiserie20'},{x:9,y:1,type:'chinoiserie20'},{x:3,y:5,type:'banquet20',w:5,solid:true},{x:1,y:4,type:'pillar20',palm:true,solid:true},{x:9,y:4,type:'pillar20',palm:true,solid:true},{x:1,y:7,type:'plant'},{x:9,y:7,type:'plant'}],npcs:{'Pavilion Curator':[5,3,'down']},wallA:'#2f6a7a',wallB:'#3f7a7a'});
+ // Tate Modern: the Turbine Hall's long concrete space with a single installation
+ refit20('tate',{decos:[{x:5,y:8,type:'mat'},{x:1,y:1,type:'canvas20',v:1,w:2},{x:8,y:1,type:'canvas20',v:2,w:2},{x:4,y:1,type:'pillar20',col:'#6a6d72'},{x:6,y:1,type:'pillar20',col:'#6a6d72'},{x:2,y:5,type:'vitrine20'},{x:8,y:5,type:'vitrine20'}],npcs:{'Installation Artist':[5,3,'down']}});
+ // the shops lose the stray desk, globe and table from the old template room
+ for(const id of['selfridges','coventmarket','boroughmarket','brightonmarket']){const m=MAPS[id];if(!m)continue;const decos=(m.decos||[]).filter(d=>!((d.type==='readdesk'&&d.x===3&&d.y===4)||(d.type==='table'&&d.x===7&&d.y===4)||d.type==='globe'));refit20(id,{decos});}
+ // mosaics anywhere else now read as a stone inlay, but they no longer share a tile with solid decor
+ for(const id in MAPS){const m=MAPS[id];if(!m||!m.decos)continue;const solidAt=new Set(m.decos.filter(d=>d.type!=='mosaic'&&d.type!=='compassrose14').map(d=>d.x+','+d.y));m.decos=m.decos.filter(d=>!(d.type==='mosaic'&&solidAt.has(d.x+','+d.y)));}
+}
+
+/* ---------- 6b. Doorways that had lost their trigger (stairs drawn, but nowhere to go) ---------- */
+function links20(){
+ // Blackwell's: the stair down to the Norrington Room (the folio quest depends on it)
+ refit20('bookshop',{extraExits:[{x:9,y:7,target:'bookshop2',spawn:{x:8,y:7,dir:'left'}}]});
+ retarget20('bookshop2','bookshop',{x:8,y:7,dir:'left'});
+ // the Pier Pavilion returns you to the pier, not to a street with no door back in
+ refit20('gym3',{retarget:{brighton:{target:'brighton_pier',spawn:{x:7,y:25,dir:'up'}}}});
+ refit20('christchurchquad',{});
+ // Wolvercote: the second crate sat in a pocket nobody could reach, and the third Mote shared a tile with a tree
+ const w=MAPS.wolvercote;if(w){w.decos=(w.decos||[]).filter(d=>!(d.type==='tree'&&((d.x===15&&d.y===10)||(d.x===8&&d.y===14))));const m3=w.decos.find(d=>d.flagSet==='mote3');if(m3){m3.x=8;m3.y=14;}finalize(w);repair20('wolvercote');}
+ // anywhere: an interactive object must not share its tile with scenery that would swallow the button press
+ for(const id in MAPS){const m=MAPS[id];if(!m||!m.decos)continue;const pois=m.decos.filter(d=>d.poi);if(!pois.length)continue;const before=m.decos.length;m.decos=m.decos.filter(d=>d.poi||d.type==='plate'||d.type==='mat'||d.type==='rug'||!pois.some(q=>q.x===d.x&&q.y===d.y));if(m.decos.length!==before){finalize(m);repair20(id);}}
+ // no doorway should drop you onto another doorway's tile
+ for(const id in MAPS){const m=MAPS[id];for(const p of portals20(m)){const t=MAPS[p.target];const sp=p.spawn;if(!t||!sp||!in20(t,sp.x,sp.y)||!t.trigger[sp.y][sp.x])continue;let best=null;for(const [dx,dy,dir] of[[0,1,'down'],[1,0,'right'],[-1,0,'left'],[0,-1,'up']]){const x=sp.x+dx,y=sp.y+dy;if(in20(t,x,y)&&!t.blocked[y][x]&&!t.trigger[y][x]){best={x,y,dir};break;}}if(best)retarget20(id,p.target,best);}}
+}
+
+/* ---------- 7. People: no identical twins in Tom Quad ---------- */
+function people20(){PAL.chorister={skin:'#c98a5a',hair:'#2a1a12',coat:'#8a1f2b',scarf:'#efe6d2',scarf2:'#efe6d2',gown:false};PAL.student2={skin:'#e8c4a0',hair:'#b9772f',coat:'#5a4a7a',scarf:'#2b4a7a',scarf2:'#efe1bf'};
+ const q=MAPS.christchurchquad;if(q)for(const n of(q.npcs||[]))if(n.name==='Choral Scholar')n.pal='chorister';
+ // elsewhere, two plain 'student' NPCs side by side get a second uniform
+ for(const id in MAPS){const m=MAPS[id];const st=(m.npcs||[]).filter(n=>n.pal==='student');for(let i=1;i<st.length;i+=2)st[i].pal='student2';}}
+
+/* ---------- 8. First-Anima guidance: trainers talk properly before you have a partner ---------- */
+function noAnimaLine20(){return FLAGS.starter?['Your party is empty. Move an Anima back from the archive in the Menu, then we can debate.']:['But you have no Anima yet!','Dr Fenwick is waiting in Radcliffe Square, at the heart of Oxford. Choose your first Anima with him, then come back and we will debate properly.'];}
+const interactBefore20=interact;
+interact=function(){if(!dlgOpen&&!player.moving&&!fading&&!(window.Battle&&Battle.isActive())&&!menuOpen&&!starterOpen&&!shopOpen&&!bagOpen&&cur&&partySize20()===0){const f=faceTile();const npc=(cur.npcs||[]).find(n=>((n.tx===undefined?n.x:n.tx)===f.x)&&((n.ty===undefined?n.y:n.ty)===f.y)&&!n.noTalk);
+  if(npc&&npc.trainer&&!npc.beaten&&npc.id!=='don'){npc.dir=opp(player.dir);const intro=(npc.preDlg&&npc.preDlg.length?npc.preDlg.slice(0,1):((npc.lines||[]).filter(Boolean).slice(0,1)));startDlg({name:npc.name,lines:(intro.length?intro:['A debate? Gladly.']).concat(noAnimaLine20())});return;}}
+ return interactBefore20.apply(this,arguments);};
+const seesBefore20=trainerSeesPlayer;
+trainerSeesPlayer=function(m,n){if(partySize20()===0)return false;return seesBefore20(m,n);};
+
+/* ---------- 9. Map key: never show an empty pill ---------- */
+const st20=document.createElement('style');st20.textContent='#v15-mapkey:empty{display:none!important}html.v19 [data-v19m="dev"],html.v19 [data-v12="report"],#v12-qc-pill{display:none!important}#v20-end{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 18px);background:radial-gradient(circle at 50% 30%,#3a2a1a 0%,#120c07 75%);overflow:auto;font-family:Georgia,serif;color:#f4ead6}#v20-end.on{display:flex}#v20-end .card{max-width:440px;width:100%;text-align:center;border:2px solid #c8a24a;border-radius:16px;padding:22px 18px;background:linear-gradient(#2a1d12,#1b120a);box-shadow:0 10px 40px #000a}#v20-end .sub{font-size:12px;letter-spacing:.12em;color:#c8a24a;text-transform:uppercase}#v20-end h1{margin:8px 0 6px;font-size:30px;line-height:1.05;color:#f6e6c2}#v20-end p{font-size:14px;line-height:1.5;margin:8px 0;color:#eadcc0}#v20-end .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}#v20-end .stats div{border:1px solid #6b4a2b;border-radius:10px;padding:8px 4px;background:#24180e}#v20-end .stats b{display:block;font-size:20px;color:#f0cf7a}#v20-end .stats span{font-size:11px;color:#cdb98f}#v20-end .credits{font-size:12px;color:#bfae8a;border-top:1px dashed #6b4a2b;margin-top:14px;padding-top:10px}#v20-end .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}#v20-end button{min-height:44px;padding:8px 16px;border:2px solid #6b4a2b;border-radius:10px;font:800 14px Georgia,serif;color:#2b2117;background:linear-gradient(#ecd17c,#c99b35);cursor:pointer}#v20-end button.alt{background:#3a2a1a;color:#f4ead6;border-color:#c8a24a}#v20-end .seals{font-size:20px;letter-spacing:4px;color:#f0cf7a;margin-top:4px}';document.head.appendChild(st20);
+
+/* ---------- 10. The ending ---------- */
+function endingHtml20(){const seals=[1,2,3,4,5,6,7].filter(i=>FLAGS['seal'+i]).length,caught=Object.keys(FLAGS.dexCaught||{}).length,crowns=Math.max(0,Math.floor(FLAGS.crowns||0));
+ return '<div class="card"><div class="sub">✦ The Grand Tour is complete ✦</div><h1>Every Road<br>Remains</h1><div class="seals">'+'◆'.repeat(seals)+'◇'.repeat(7-seals)+'</div>'+
+ '<p>Rector Null is answered. The Compass of Bearings points outward again, and the Crown of Bearings is yours.</p><p>From a borrowed room in Oxford to the Castle vault in Edinburgh, you argued for ideas worth keeping and met the people who keep them.</p>'+
+ '<div class="stats"><div><b>'+seals+'/7</b><span>Prelim seals</span></div><div><b>'+caught+'</b><span>Anima recorded</span></div><div><b>'+crowns+'</b><span>crowns</span></div></div>'+
+ '<p>Dr Fenwick would like a word in Radcliffe Square. Imo, naturally, is pretending not to wait for you.</p>'+
+ '<div class="credits">Oxford Aetherology · a small game about living ideas, set in Oxford with excursions to London, Brighton, Cambridge, the Peak District, Snowdonia and Edinburgh.<br>Thank you for playing.</div>'+
+ '<div class="btns"><button data-v20="oxford">Return to Oxford</button><button class="alt" data-v20="stay">Keep exploring</button></div></div>';}
+function showEnding20(){let el=document.getElementById('v20-end');if(!el){el=document.createElement('div');el.id='v20-end';document.body.appendChild(el);el.addEventListener('click',function(e){const b=e.target.closest('[data-v20]');if(!b)return;e.preventDefault();el.classList.remove('on');FLAGS.endingSeen=true;try{saveGame();}catch(_){}
+  if(b.dataset.v20==='oxford'){try{setMap('overworld',{x:19,y:12,dir:'down'});}catch(err){console.error('v20 return',err);}}});}
+ el.innerHTML=endingHtml20();el.classList.add('on');try{clearInput();}catch(e){}held=null;}
+function endingWatch20(){try{const S=window.OxfordV19||{};if(FLAGS.grandChampion&&!FLAGS.endingSeen&&!dlgOpen&&!(window.Battle&&Battle.isActive())&&!S.title&&!fading){const el=document.getElementById('v20-end');if(!el||!el.classList.contains('on')){FLAGS.endingShownAt=Date.now();showEnding20();}}}catch(e){}}
+setInterval(function(){endingWatch20();if(document.title!=='Oxford Aetherology')document.title='Oxford Aetherology';const v=document.getElementById('ver');if(v&&v.textContent!=='Oxford Aetherology')v.textContent='Oxford Aetherology';},700);
+
+/* ---------- 11. Small rooms: fill the space around them instead of leaving black bars ---------- */
+function backdrop20(){if(!cur||!ctx)return;const mapW=cur.cols*TILE,mapH=cur.rows*TILE;if(mapW>=Wc&&mapH>=Hc)return;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='destination-over';
+ if(cur.indoor){const base=cur.wallA||'#4a3a2a';ctx.fillStyle='#120c08';ctx.fillRect(0,0,Wc,Hc);ctx.globalAlpha=.55;ctx.fillStyle=base;ctx.fillRect(0,0,Wc,Hc);ctx.globalAlpha=1;}
+ else{const gr=ctx.createLinearGradient(0,0,0,Hc);gr.addColorStop(0,'#9cc4dc');gr.addColorStop(1,'#d9e6dc');ctx.fillStyle=gr;ctx.fillRect(0,0,Wc,Hc);}
+ ctx.restore();
+ // a soft stone border and brick courses drawn over the empty margins only
+ const ox=-camX,oy=-camY;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.beginPath();ctx.rect(0,0,Wc,Hc);ctx.rect(ox,oy,mapW,mapH);ctx.clip('evenodd');
+ if(cur.indoor){ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=1;for(let y=((oy%16)+16)%16;y<Hc;y+=16){ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(Wc,y+.5);ctx.stroke();const off=(Math.floor((y-oy)/16)%2)?16:0;for(let x=((ox+off)%32+32)%32;x<Wc;x+=32){ctx.beginPath();ctx.moveTo(x+.5,y);ctx.lineTo(x+.5,y+16);ctx.stroke();}}
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(ox-6,oy-6,mapW+12,6);ctx.fillRect(ox-6,oy+mapH,mapW+12,6);ctx.fillRect(ox-6,oy,6,mapH);ctx.fillRect(ox+mapW,oy,6,mapH);}
+ ctx.restore();}
+const drawWorldBefore20=drawWorld;
+drawWorld=function(){const r=drawWorldBefore20.apply(this,arguments);try{backdrop20();}catch(e){}return r;};
+
+/* ---------- install ---------- */
+try{landmarks20();}catch(e){console.error('v20 landmarks',e);}
+try{shard20();}catch(e){console.error('v20 shard',e);}
+try{snowdonia20();}catch(e){console.error('v20 snowdonia',e);}
+try{interiors20();}catch(e){console.error('v20 interiors',e);}
+try{links20();}catch(e){console.error('v20 links',e);}
+try{people20();}catch(e){console.error('v20 people',e);}
+/* the northern Prelim towns rest your party like the southern ones do (Jericho, London, Brighton, Cambridge),
+   so a lost debate in the north no longer sends you all the way back south */
+['peakdistrict','snowdonia','edinburgh'].forEach(function(id){if(MAPS[id])MAPS[id].heal=true;});
+document.title='Oxford Aetherology';
+try{if(cur&&player&&MAPS[player.map]){cur=MAPS[player.map];bakeMap(cur);}}catch(e){}
+window.OxfordV20={version:V20,showEnding:showEnding20,portals:portals20};
+})();
+/* ===== v20 END ===== */
 } catch(err){ document.body.innerHTML='<pre style="color:#f6e6da;padding:20px;white-space:pre-wrap;font:14px system-ui">Oxford hit an error:\n\n'+(err&&err.stack||err)+'</pre>'; }
 
 const Battle=(function(){

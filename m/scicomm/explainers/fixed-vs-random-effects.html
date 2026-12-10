@@ -61,16 +61,16 @@ canvas { display: block; }
       <div class="mc-head">Fixed effects <span class="badge badge-warn">block + age</span></div>
       <div class="mc-item">Block absorbs means explicitly</div>
       <div class="mc-item">Age effect estimated within each block</div>
-      <div class="mc-item">Inference only to these 3 blocks</div>
-      <div class="mc-item">Uses more df — dangerous with 3 blocks</div>
+      <div class="mc-item">Block means are estimates for these 3 blocks only</div>
+      <div class="mc-item">Costs J − 1 = 2 df: trivial with 150 flies, and usually the safer choice with fewer than about 5 blocks</div>
       <div class="mc-item">block×age: tests if age effect differs per block</div>
     </div>
     <div class="mc-cell">
       <div class="mc-head">Random intercept <span class="badge badge-info">(1|block)</span></div>
       <div class="mc-item">Block variance estimated as σ²_b</div>
-      <div class="mc-item">Age effect shrunk/pooled across blocks</div>
-      <div class="mc-item">Generalises to population of blocks</div>
-      <div class="mc-item">Only 1 extra variance parameter</div>
+      <div class="mc-item">Block means shrunk towards the grand mean; age is still one fixed slope</div>
+      <div class="mc-item">Treats the blocks as a sample from a population of blocks</div>
+      <div class="mc-item">One variance, σ²_b, which 3 blocks estimate poorly</div>
       <div class="mc-item">Random slope: also estimates age×block σ²</div>
     </div>
   </div>
@@ -78,7 +78,7 @@ canvas { display: block; }
 </div>
 
 <div id="panel-averaging" class="panel">
-  <p class="muted">Fixed and random effects average data differently. Fixed effects use <b>unweighted</b> cell means (each block contributes equally regardless of n). Random effects use <b>partial pooling</b> — small or noisy blocks are shrunk toward the grand mean.</p>
+  <p class="muted">Fixed and random effects average data differently. Fixed effects estimate each block’s mean from that block’s data alone (<b>no pooling</b>). Random effects use <b>partial pooling</b>: small or noisy blocks are shrunk towards the grand mean. In a balanced design where every block has old and young fathers, the age effect comes out almost the same either way; what changes is how the block means are estimated.</p>
 
   <div class="section-title">Simulate partial pooling — daughters' fecundity</div>
   <div class="slider-row">
@@ -98,7 +98,7 @@ canvas { display: block; }
 </div>
 
 <div id="panel-df" class="panel">
-  <p class="muted">Degrees of freedom (df) determine how many data points are "spent" estimating nuisance parameters. Fixed block effects consume df; random effects spend a fraction.</p>
+  <p class="muted">Degrees of freedom (df) determine how many data points are "spent" estimating nuisance parameters. Fixed block effects cost J − 1 df; a random intercept replaces them with one variance parameter. With N = 150 either cost is small. What matters more is whether age varies within blocks or between them.</p>
 
   <div class="slider-row">
     <span class="slider-label">Total observations (N)</span>
@@ -113,7 +113,7 @@ canvas { display: block; }
 
   <div class="grid3" id="df-cards"></div>
   <div class="chart-wrap" style="height:200px"><canvas id="dfChart" role="img" aria-label="Stacked bar showing degrees of freedom allocated to block, age effect, and residual under fixed main, fixed interaction, and random models"></canvas></div>
-  <p class="muted" style="margin-top:12px">With J=3 blocks and block×age interaction, you lose 2 more df to the interaction. Random effects cost only the variance parameter (1 df equivalent), leaving more residual df for testing age.</p>
+  <p class="muted" style="margin-top:12px">Here every block contains both old and young fathers, so age is compared within blocks and the age test has about N − J − 1 residual df under either model. The block × age interaction costs J − 1 more df. Only if age differed between blocks (whole blocks old or young) would the test of age rest on the J blocks themselves, with about J − 2 df.</p>
 </div>
 
 <div id="panel-variance" class="panel">
@@ -132,11 +132,11 @@ canvas { display: block; }
 
   <div class="grid3" id="var-cards"></div>
   <div class="chart-wrap" style="height:180px"><canvas id="varChart" role="img" aria-label="Pie chart showing proportion of variance explained by blocks vs residual"></canvas></div>
-  <p class="muted" style="margin-top:12px">ICC = σ²_b / (σ²_b + σ²_e). High ICC → blocks dominate → critical to model correctly. For your fecundity data the block means differ dramatically, suggesting a high ICC.</p>
+  <p class="muted" style="margin-top:12px">ICC = σ²_b / (σ²_b + σ²_e). High ICC → much of the variation sits between blocks, so leaving block out of the model altogether would be a serious mistake (fixed or random both deal with it). For your fecundity data the block means differ dramatically, suggesting a high ICC.</p>
 </div>
 
 <div id="panel-ess" class="panel">
-  <p class="muted">Effective sample size (ESS) is the number of <em>independent</em> observations your model is equivalent to. Clustering within blocks reduces ESS below N. Random effects account for this; fixed effects (without random) do not correctly propagate uncertainty about block means.</p>
+  <p class="muted">Effective sample size (ESS) is the number of <em>independent</em> observations your model is equivalent to. For a quantity measured at the block level (the overall mean, or the effect of something that differs between blocks), clustering reduces ESS below N, and ignoring block altogether overstates your precision. For a comparison made within blocks, like old against young fathers here, block effects cancel and the information is close to N, whether block is fixed or random.</p>
 
   <div class="slider-row">
     <span class="slider-label">Total N</span>
@@ -155,12 +155,12 @@ canvas { display: block; }
   </div>
 
   <div class="grid3" id="ess-cards"></div>
-  <div class="chart-wrap" style="height:200px"><canvas id="essChart" role="img" aria-label="Line chart showing how effective sample size varies with ICC for fixed vs random effects models"></canvas></div>
-  <p class="muted" style="margin-top:12px">ESS = N / (1 + (m−1)·ICC). As ICC rises, clustered data become redundant. A random intercept model correctly uses the reduced ESS when testing fixed effects.</p>
+  <div class="chart-wrap" style="height:200px"><canvas id="essChart" role="img" aria-label="Line chart showing how the effective sample size for a block-level quantity falls as the ICC rises"></canvas></div>
+  <p class="muted" style="margin-top:12px">ESS = N / (1 + (m−1)·ICC), the design effect for equal-sized blocks. It describes the information about a block-level quantity such as the overall mean; it is not a general measure of the information for every coefficient in the model.</p>
 </div>
 
 <div id="panel-rcode" class="panel">
-  <p class="muted">Copy-paste ready R code for all four models. Use <code>lme4</code> for random effects. Compare with <code>AIC</code> / likelihood ratio tests — but note that with J=3 blocks, power to detect random slope variance is very low.</p>
+  <p class="muted">Copy-paste ready R code for all four models. Use <code>lme4</code> for random effects. Compare with <code>AIC</code> / likelihood ratio tests — but note that with J=3 blocks the block variance is poorly estimated and power to detect random slope variance is very low, so block as a fixed effect (model 1) is usually the safer default.</p>
 
   <div class="section-title">Install and load</div>
   <div class="code-block"><span class="highlight">library</span>(lme4)
@@ -177,10 +177,10 @@ canvas { display: block; }
 <span style="color:var(--color-text-tertiary)"># allows age effect to differ per block — costs 2 more df
 # compare: anova(m1, m2) — tests if age effect varies by block</span></div>
 
-  <div class="section-title">3. Random intercept (recommended starting point)</div>
+  <div class="section-title">3. Random intercept (gives almost the same age estimate as model 1 here)</div>
   <div class="code-block">m3 <span class="highlight2">&lt;-</span> lmer(fecundity <span class="highlight2">~</span> age + (1 <span class="highlight2">|</span> block), data = dat,
              REML = TRUE)
-<span style="color:var(--color-text-tertiary)"># block contributes σ²_b; age effect shrunk/pooled across blocks
+<span style="color:var(--color-text-tertiary)"># block means shrunk towards the grand mean (σ²_b); age is one fixed slope
 # lmerTest gives Satterthwaite-corrected df for age</span>
 summary(m3)
 VarCorr(m3)   <span style="color:var(--color-text-tertiary)"># see σ²_b and σ²_e</span></div>
@@ -274,6 +274,9 @@ window.addEventListener('load', () => {
 
 let poolChartInst = null;
 function initPoolChart() { updatePooling(); }
+function initDFChart() { updateDF(); }
+function initVarChart() { updateVar(); }
+function initESSChart() { updateESS(); }
 function updatePooling() {
   const s2b = +document.getElementById('sig2b').value;
   const s2e = +document.getElementById('sig2e').value;
@@ -335,13 +338,13 @@ function updateDF() {
   const fixInt_int = J - 1;
   const fixInt_res = N - 2*(J-1) - 2;
   const rand_varpar = 1;
-  const rand_age_df = J - 1;
+  const rand_age_df = N - J - 1; // age varies within blocks, so the Satterthwaite df is close to the fixed-effects residual df
   const rand_res = N - J - 1;
 
   const html = `
-    <div class="card"><div class="card-label">Fixed: block + age</div><div class="card-value">${fixMain_age}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">df for age test<br>block uses ${fixMain_block} df<br>residual: ${fixMain_res}</div></div>
-    <div class="card"><div class="card-label">Fixed: block × age</div><div class="card-value">${fixMain_age}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">df for age test<br>interaction uses ${fixInt_int} more df<br>residual: ${fixInt_res}</div></div>
-    <div class="card"><div class="card-label">Random: (1|block)</div><div class="card-value">${rand_age_df}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">Satterthwaite df<br>1 variance param<br>residual: ${rand_res}</div></div>`;
+    <div class="card"><div class="card-label">Fixed: block + age</div><div class="card-value">${fixMain_res}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">residual df for the age test<br>block uses ${fixMain_block} df</div></div>
+    <div class="card"><div class="card-label">Fixed: block × age</div><div class="card-value">${fixInt_res}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">residual df for the age test<br>interaction uses ${fixInt_int} more df</div></div>
+    <div class="card"><div class="card-label">Random: (1|block)</div><div class="card-value">${rand_age_df}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">≈ Satterthwaite df for age<br>(age varies within blocks)<br>1 variance parameter</div></div>`;
   document.getElementById('df-cards').innerHTML = html;
 
   destroyChart('df');
@@ -426,8 +429,8 @@ function updateESS() {
     data: {
       labels: iccRange.map(v => v.toFixed(2)),
       datasets: [
-        { label: 'ESS (random model)', data: essLine, borderColor: blue, backgroundColor: 'transparent', pointRadius: 0, tension: 0.3 },
-        { label: 'Naive N (ignores clustering)', data: fixLine, borderColor: coral, borderDash: [4,3], backgroundColor: 'transparent', pointRadius: 0 },
+        { label: 'ESS for a block-level quantity', data: essLine, borderColor: blue, backgroundColor: 'transparent', pointRadius: 0, tension: 0.3 },
+        { label: 'N (if blocks were ignored)', data: fixLine, borderColor: coral, borderDash: [4,3], backgroundColor: 'transparent', pointRadius: 0 },
         { label: 'Your ICC', data: iccRange.map(ic => Math.abs(ic - icc) < 0.03 ? N/(1+(m-1)*icc) : null), borderColor: teal, pointRadius: 6, pointStyle: 'circle', showLine: false }
       ]
     },

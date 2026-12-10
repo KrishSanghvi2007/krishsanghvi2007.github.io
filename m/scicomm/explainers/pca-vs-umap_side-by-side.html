@@ -772,7 +772,7 @@
               <div class="var-labels" id="varLabels"></div>
               <div class="var-track" id="varTrack"></div>
             </div>
-            <div class="flash-badge" id="pcaFlash">✓ Identical every run (Deterministic math)</div>
+            <div class="flash-badge" id="pcaFlash">✓ Same every run (exact maths; only the axes’ signs are arbitrary)</div>
             <canvas id="pcaCanvas"></canvas>
             <div class="hud-bottom" id="pcaHudBot"></div>
           </div>
@@ -800,7 +800,7 @@
         <span>💡 <strong>Real-World Single-Cell Pipeline (Why Biologists Use Both):</strong></span>
         <span class="pipe-step">20,000 Genes</span>
         <span>→</span>
-        <span class="pipe-step" style="border-color:var(--pca-border);color:var(--pca);">PCA (Top 30–50 PCs to denoise)</span>
+        <span class="pipe-step" style="border-color:var(--pca-border);color:var(--pca);">PCA (keep the top PCs, often 30–50, to cut noise)</span>
         <span>→</span>
         <span class="pipe-step" style="border-color:var(--umap-border);color:var(--umap);">UMAP (2D Visualization)</span>
       </div>
@@ -1818,7 +1818,7 @@
 
         document.getElementById('pcaHudTop').innerHTML = `<span class="pill-badge pca">PC1 (${pca.varPct[0].toFixed(0)}%) vs PC2 (${pca.varPct[1].toFixed(0)}%)</span>`;
         document.getElementById('umapHudTop').innerHTML = `<span class="pill-badge umap">Seed #${state.s6Seed} · Iter <strong>${state.s6Iter}</strong></span>`;
-        document.getElementById('pcaHudBot').innerHTML = `<span class="micro-note">Identical every run (Deterministic math).</span>`;
+        document.getElementById('pcaHudBot').innerHTML = `<span class="micro-note">Same every run (exact maths; only the axes’ signs are arbitrary).</span>`;
         document.getElementById('umapHudBot').innerHTML = `<span class="micro-note">Stochastic layout (Neighborhoods preserved, orientation varies).</span>`;
       }
 

@@ -371,7 +371,7 @@
       <div id="gsea-results-panel" class="stats-panel-row">
         <div class="stats-info">
           <strong>Enrichment Metrics</strong>
-          <p style="margin: 0; opacity: 0.8;">The Running Enrichment Score rises when matching target genes (hits) and falls for non-target genes. Normalization accounts for differences in pathway size by referencing a random shuffle background.</p>
+          <p style="margin: 0; opacity: 0.8;">The Running Enrichment Score rises when matching target genes (hits) and falls for non-target genes. Normalisation accounts for differences in pathway size by comparing the score with a null distribution built by permutation (shuffling the sample labels, or drawing random gene sets of the same size).</p>
         </div>
         <div class="stats-data-box" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center;">
           <div>
@@ -435,14 +435,14 @@ const ORA_TEXTS_SIG = [
   "<h3>1. Volcano Plot</h3>Every point is a gene. The x-axis shows the magnitude of change (Log2 Fold Change). The y-axis shows statistical significance (-Log10 FDR). Most genes don't change much and cluster at the bottom center.",
   "<h3>2. Apply Cutoffs</h3>We apply strict cutoffs (e.g., Log2FC > 1.0 and FDR < 0.05) to isolate a list of <b>Differentially Expressed (DE)</b> genes (shaded red).",
   "<h3>3. Highlight Significant Pathway</h3>We highlight the target Pathway genes in green. Notice how they are densely packed in the top-right DE region, indicating strong coordination with our treatment.",
-  "<h3>4. Hypergeometric Test (Enriched)</h3>The contingency table below calculates the probability of this distribution. Because the overlap of pathway genes within the DE set is significantly higher than expected by chance, we get an extremely significant result (p = 0.00014)."
+  "<h3>4. Hypergeometric Test (Enriched)</h3>The contingency table below calculates the probability of this distribution. Because the overlap of pathway genes within the DE set is significantly higher than expected by chance, we get a very small p-value (shown under the table)."
 ];
 
 const ORA_TEXTS_NS = [
   "<h3>1. Volcano Plot</h3>Every point is a gene. The background gene topology of expression remains identical to the significant scenario.",
   "<h3>2. Apply Cutoffs</h3>We select the exact same set of DE genes using standard Log2FC > 1.0 and FDR < 0.05 criteria.",
   "<h3>3. Highlight Non-Significant Pathway</h3>We highlight a non-significant pathway set. Notice how the green pathway circles are scattered randomly across the entire plot, showing no bias toward the treatment-affected regions.",
-  "<h3>4. Hypergeometric Test (No Enrichment)</h3>The contingency table shows that the pathway genes are found in the DE set in a ratio completely consistent with background noise. The hypergeometric calculation yields a high, non-significant p-value (p = 0.58)."
+  "<h3>4. Hypergeometric Test (No Enrichment)</h3>The contingency table shows that the pathway genes are found in the DE set in a ratio completely consistent with background noise. The hypergeometric calculation yields a large, non-significant p-value (shown under the table)."
 ];
 
 // Texts for GSEA
@@ -532,11 +532,16 @@ class ORASimulation {
     document.getElementById('t-not-not').innerText = (this.N - this.n) - (this.K - this.k);
     
     // Set p-value display
-    if (this.type === 'sig') {
-      document.getElementById('ora-p-val').innerHTML = "p-value = 0.00014 <span style='color:var(--sperm)'>** (Sig)</span>";
-    } else {
-      document.getElementById('ora-p-val').innerHTML = "p-value = 0.583 <span style='color:var(--female)'> (N.S.)</span>";
-    }
+    // one-sided hypergeometric (Fisher's exact) p-value, P(X >= k), computed from this table
+    const lf = [0]; for (let i = 1; i <= this.N; i++) lf[i] = lf[i - 1] + Math.log(i);
+    const lc = (n, r) => lf[n] - lf[r] - lf[n - r];
+    let p = 0;
+    for (let x = this.k; x <= Math.min(this.K, this.n); x++) p += Math.exp(lc(this.K, x) + lc(this.N - this.K, this.n - x) - lc(this.N, this.n));
+    p = Math.min(1, p);
+    const shown = p < 1e-4 ? p.toExponential(1).replace(/e([+-]?\d+)/, (_, e) => ` × 10<sup>${+e}</sup>`) : p.toFixed(p < 0.01 ? 4 : 3);
+    document.getElementById('ora-p-val').innerHTML = p < 0.05
+      ? `p-value = ${shown} <span style='color:var(--sperm)'>${p < 0.001 ? '***' : p < 0.01 ? '**' : '*'} (Sig)</span>`
+      : `p-value = ${shown} <span style='color:var(--female)'> (N.S.)</span>`;
   }
 
   mapX(val) { return (this.w / 2) + (val / this.maxX) * (this.w / 2 * 0.85); }

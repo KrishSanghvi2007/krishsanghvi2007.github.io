@@ -125,7 +125,8 @@
   document.addEventListener('click', e => {
     const o = e.target.closest('[data-open]');
     if (o) { show(ALL.findIndex(d => d.id === o.dataset.open)); lb.showModal(); return; }
-    const t = e.target.closest('[data-rend]'); if (t) { show(cur, +t.dataset.rend); return; }
+    // the tabs are redrawn, so put focus back on the new one (else the arrow keys stop working)
+    const t = e.target.closest('[data-rend]'); if (t) { show(cur, +t.dataset.rend); tabs.querySelector(`[data-rend="${rend}"]`)?.focus(); return; }
     if (e.target.closest('[data-step]')) show(cur + +e.target.closest('[data-step]').dataset.step);
     if (e.target.closest('[data-close]') || e.target === lb) lb.close();
     if (e.target.closest('[data-swap]')) {

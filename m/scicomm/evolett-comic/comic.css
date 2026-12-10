@@ -1,0 +1,25 @@
+@font-face{font-family:'EB Garamond';src:url(fonts/eb-garamond-latin-wght-normal.woff2) format('woff2');font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:'EB Garamond';src:url(fonts/eb-garamond-latin-wght-italic.woff2) format('woff2');font-weight:400 800;font-style:italic;font-display:swap}
+@font-face{font-family:'Special Elite';src:url(fonts/special-elite-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Kalam';src:url(fonts/kalam-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Kalam';src:url(fonts/kalam-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+html{background:#f5efe3;-webkit-text-size-adjust:100%}
+body{margin:0;color:#16130f}
+main{max-width:880px;margin:0 auto;padding:0 0 40px}
+.pg{display:block;width:100%;height:auto;background:#f0e8d5;margin:0 0 14px;box-shadow:0 1px 0 rgba(22,19,15,.18),0 8px 26px rgba(22,19,15,.10)}
+.pg text{-webkit-user-select:text;user-select:text;cursor:text}
+#shared{position:absolute;width:0;height:0;overflow:hidden}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:720px){main{padding:26px 20px 60px}.pg{margin-bottom:26px}}
+/* panels ease in as they are scrolled to */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+/* the verdict board: tap a card to stamp it */
+.card{cursor:pointer;outline:none}
+.card .ring{opacity:0}
+.card:focus-visible .ring{opacity:1}
+.js .card .stamp{opacity:0;transform:scale(1.7);transform-box:fill-box;transform-origin:center;transition:opacity .18s ease-in,transform .22s cubic-bezier(.5,0,.3,1.4)}
+.js .card.on .stamp{opacity:.94;transform:none}
+.hint{display:none}.js .hint{display:inline}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}.js .card .stamp{transition:none;transform:none}}
+@media print{.js .rv{opacity:1;transform:none}.js .card .stamp{opacity:.94;transform:none}.pg{box-shadow:none;break-after:page}}

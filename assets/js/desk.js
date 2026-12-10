@@ -211,7 +211,7 @@ const thing = (g, info) => {
   g.traverse(o => { if (o.isMesh) o.userData.owner = g; });
   things.push(g); scene.add(g); return g;
 };
-thing(winFrame, { obj: 'Oxford city', named: true, still: true, line: '', opens: 'Oxford Aetherology', href: 'view-aetherology.html' });
+thing(winFrame, { obj: 'Oxford city', named: true, still: true, line: '', facts: ['Oxford is the oldest university in the English-speaking world: teaching here goes back to at least 1096.', 'It has 39 colleges and halls. The oldest, University, Balliol and Merton, were founded in the 1200s.', 'The city has buildings from every period of English architecture since the Saxons.'], opens: 'Oxford Aetherology', href: 'view-aetherology.html' });
 
 // microscope → research: black enamel and brass, a curved arm, the tube tilted towards you
 {
@@ -255,7 +255,7 @@ let fly; const wings = [];
   for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CircleGeometry(0.018, 12), wm); w.scale.set(0.55, 1, 1); w.userData.noInk = true; w.position.set(s * 0.012, 0.008, -0.008); w.rotation.set(-Math.PI / 2, 0, s * 0.5); g.add(w); wings.push([w, s]); }
   const target = add(g, ball(0.03, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 8)); target.userData.noInk = true; target.castShadow = false;
   g.scale.setScalar(2.4);
-  fly = thing(put(g, 0.9, 1.45, -0.55), { obj: 'A fruit fly', named: true, line: 'Drosophila melanogaster. Most of my work is focused on this.', facts: ['It is about 3 mm long, and goes from egg to adult in about 10 days at 25 °C.', 'Its sperm are nearly 2 mm long, more than half the length of the fly itself.', 'Females store sperm and can keep using it for days to weeks after mating.', 'About three-quarters of known human disease genes have a match in the fly.'], t: 0.003 });
+  fly = thing(put(g, 0.9, 1.45, -0.55), { obj: 'A fruit fly', named: true, line: 'Drosophila melanogaster. Most of my work is focused on this.', facts: ['Fruit flies have some of the longest sperm in the animal kingdom: up to 6 cm in one species, about 20 times the fly\u2019s body length.', 'Its whole genome was sequenced in 2000, and in 2024 it became the first adult animal with a complete map of every neuron and connection in its brain.', 'Males do no meiotic recombination: their chromosomes pass to sperm without swapping pieces.', 'Fruit flies were the first animals sent into space, on a rocket launched in 1947.'], t: 0.003 });
 }
 // the hourglass on the shelf → the paper on measuring ageing
 {

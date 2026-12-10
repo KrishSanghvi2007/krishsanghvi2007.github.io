@@ -21,6 +21,7 @@
   const INK = '#1e1a15';
   const TONES = [1, 0.5, 0.2];                       // black, grey, light wash
   const OFFLINE = 'The drawing game isn’t switched on here yet. Please come back soon.';
+  const UNREACHABLE = 'This browser couldn’t reach the drawing game. Some networks, ad blockers and privacy settings block it; try again, or try another network or browser.';
   const DRAFT = 'corpse-draft-v1', MAX_URL = 150 * 1024;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -29,7 +30,16 @@
   const SIZE = { pen: 6, brush: 12, pencil: 3, line: 6, eraser: 26, fill: 0 };
 
   async function call(path, body) {
-    const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    let r = null;
+    const tries = !body || path === 'claim' ? 3 : 1;   // reads get two more tries; a drawing is never sent twice
+    for (let i = 0; i < tries && !r; i++) {
+      if (i) await new Promise(ok => setTimeout(ok, 1200 * i));
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null, t = ctl && setTimeout(() => ctl.abort(), 15000);
+      try { r = await fetch(API + path, { ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}), cache: 'no-store', signal: ctl ? ctl.signal : undefined }); }
+      catch (err) { console.warn('drawing game: could not reach', API + path, err); }
+      finally { if (t) clearTimeout(t); }
+    }
+    if (!r) throw Object.assign(new Error(UNREACHABLE), { offline: true, net: true });
     let data = null; try { data = await r.json(); } catch {}
     if (!data) throw Object.assign(new Error(OFFLINE), { offline: true });
     if (!r.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { data, status: r.status });
@@ -290,8 +300,9 @@
       send.disabled = false;
       if (sitekey) robot();
     } catch (e) {
-      task.textContent = e.offline || !e.status ? OFFLINE : e.message;
+      task.textContent = e.net ? UNREACHABLE : e.offline || !e.status ? OFFLINE : e.message;
       panel.classList.add('offline');
+      if (e.net) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = 'Try again'; b.onclick = () => { panel.classList.remove('offline'); load(false); gallery(true); }; task.append(' ', b); }
     }
   }
   msg.addEventListener('click', e => { if (e.target.closest('[data-fresh]') && confirm('Throw away this drawing and start a new part?')) load(true); });

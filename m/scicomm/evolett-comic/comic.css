@@ -4,22 +4,64 @@
 @font-face{font-family:'Kalam';src:url(fonts/kalam-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Kalam';src:url(fonts/kalam-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
 html{background:#f5efe3;-webkit-text-size-adjust:100%}
-body{margin:0;color:#16130f}
-main{max-width:880px;margin:0 auto;padding:0 0 40px}
-.pg{display:block;width:100%;height:auto;background:#f0e8d5;margin:0 0 14px;box-shadow:0 1px 0 rgba(22,19,15,.18),0 8px 26px rgba(22,19,15,.10)}
-.pg text{-webkit-user-select:text;user-select:text;cursor:text}
+body{margin:0;color:#16130f;font-family:'Special Elite','Courier New',monospace}
 #shared{position:absolute;width:0;height:0;overflow:hidden}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(min-width:720px){main{padding:26px 20px 60px}.pg{margin-bottom:26px}}
-/* panels ease in as they are scrolled to */
-.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-.js .rv.in{opacity:1;transform:none}
-/* the verdict board: tap a card to stamp it */
+
+/* Without script (or with ?static=1) the pages simply stack and the document scrolls. */
+.book{max-width:720px;margin:0 auto;padding:12px 0 40px}
+.leaf{position:relative;aspect-ratio:2/3;margin:0 0 16px;background:#f0e8d5;box-shadow:0 1px 0 rgba(22,19,15,.18),0 8px 26px rgba(22,19,15,.10)}
+.pg{display:block;width:100%;height:100%}
+.pg text{-webkit-user-select:text;user-select:text}
+.bar,.shade,.tip{display:none}
+
+/* The booklet: one page, or an open spread, fitted to the window. */
+html.js,html.js body{height:100%;overflow:hidden}
+.js .book{max-width:none;margin:0;padding:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.js .stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;outline:none;cursor:zoom-in;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+.js .stage.tall{overflow-y:auto}
+.js .stage.zoomed{overflow:auto;cursor:zoom-out;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+.js .pages{position:absolute;left:0;top:0;perspective:3400px;transition:transform .6s cubic-bezier(.3,.1,.2,1)}
+.js .leaf{position:absolute;margin:0;display:none;aspect-ratio:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 2px 0 rgba(22,19,15,.2),0 10px 30px rgba(22,19,15,.16)}
+.js .leaf.show{display:block}
+.js .leaf.turning{z-index:3;will-change:transform}
+.js .shade{display:block;position:absolute;inset:0;pointer-events:none;opacity:0;background:#16130f}
+/* the gutter of an open spread */
+.js .leaf.left::after,.js .leaf.right::after{content:"";position:absolute;top:0;bottom:0;width:7%;pointer-events:none}
+.js .leaf.left::after{right:0;background:linear-gradient(to left,rgba(22,19,15,.22),rgba(22,19,15,0))}
+.js .leaf.right::after{left:0;background:linear-gradient(to right,rgba(22,19,15,.22),rgba(22,19,15,0))}
+.js .bar{display:flex;flex:0 0 48px;align-items:center;justify-content:center;gap:6px;background:#16130f;color:#f0e8d5;padding:0 8px;padding-bottom:env(safe-area-inset-bottom)}
+.bar button{width:48px;height:44px;padding:0;border:0;border-radius:4px;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
+.bar button svg{width:24px;height:24px;display:block}
+.bar button:disabled{opacity:.28;cursor:default}
+.bar button:focus-visible{outline:2px solid #f0e8d5;outline-offset:-4px}
+@media (hover:hover){.bar button:not(:disabled):hover{background:rgba(240,232,213,.12)}}
+.bar #zoom{margin-left:10px}
+.bar #zoom[aria-pressed=true] .plus{display:none}
+.bar .count{min-width:104px;text-align:center;font-size:16px;letter-spacing:.06em;padding-top:3px}
+
+/* a line of help under the cover, gone after the first turn */
+.js .tip{display:block;position:absolute;left:0;right:0;bottom:10px;margin:0;padding:0 14px;text-align:center;font-size:13.5px;line-height:1.35;color:#16130f;opacity:.78;pointer-events:none;transition:opacity .3s}
+.js .tip.gone{opacity:0}
+/* stamps come down just after their page is turned to */
+.js .thump{opacity:0;transform-box:fill-box;transform-origin:center}
+.js .leaf.arrived .thump{animation:thump .26s .5s both cubic-bezier(.5,0,.3,1.4)}
+@keyframes thump{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:none}}
+/* the verdict board */
 .card{cursor:pointer;outline:none}
 .card .ring{opacity:0}
 .card:focus-visible .ring{opacity:1}
 .js .card .stamp{opacity:0;transform:scale(1.7);transform-box:fill-box;transform-origin:center;transition:opacity .18s ease-in,transform .22s cubic-bezier(.5,0,.3,1.4)}
 .js .card.on .stamp{opacity:.94;transform:none}
 .hint{display:none}.js .hint{display:inline}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}.js .card .stamp{transition:none;transform:none}}
-@media print{.js .rv{opacity:1;transform:none}.js .card .stamp{opacity:.94;transform:none}.pg{box-shadow:none;break-after:page}}
+@media (prefers-reduced-motion:reduce){
+  .js .pages{transition:none}
+  .js .thump,.js .leaf.arrived .thump{opacity:1;animation:none}
+  .js .card .stamp{transition:none;transform:none}
+}
+@page{size:160mm 240mm;margin:0}
+@media print{
+  html{background:none}
+  .book{max-width:none;padding:0}
+  .leaf{width:160mm;height:240mm;margin:0;box-shadow:none;break-after:page;break-inside:avoid;aspect-ratio:auto}
+}

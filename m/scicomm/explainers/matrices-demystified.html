@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matrices Demystified — An Interactive Visual Guide</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & EDITORIAL THEME
+       ========================================================================== */
+    :root {
+      --bg-page: #f7f6f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efede6;
+      --bg-canvas: #0b1120;
+      --border-light: #e2dfd5;
+      --text-main: #1c1917;
+      --text-muted: #57534e;
+      --text-light: #a8a29e;
+
+      /* Semantic Vector Colors */
+      --c-i: #ef4444;      /* i-hat: vivid coral/red */
+      --c-j: #10b981;      /* j-hat: vivid emerald/teal */
+      --c-v: #f59e0b;      /* input vector v: bright amber/gold */
+      --c-av: #3b82f6;     /* output vector Av: electric blue */
+      --c-eig: #a855f7;    /* eigenvectors: luminous violet */
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Georgia", "Cambria", "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       APP SHELL LAYOUT
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1.25rem;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--bg-canvas);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -1px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 110px;
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--c-i), var(--c-j), var(--c-av), var(--c-eig));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    /* Main 3-Pane Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 235px 1fr 410px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar Navigation */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      padding: 1rem 0.75rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .sidebar-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-light);
+      padding: 0.25rem 0.65rem 0.4rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      width: 100%;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-page);
+    }
+
+    .nav-item.active {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .nav-item.active .nav-num {
+      background: var(--bg-canvas);
+      color: #fff;
+    }
+
+    .nav-item.visited:not(.active) .nav-num {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .nav-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .nav-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .legend-card {
+      margin-top: auto;
+      padding: 0.8rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      font-size: 0.74rem;
+    }
+
+    .legend-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+      font-size: 0.68rem;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Center Canvas Stage */
+    .canvas-stage {
+      position: relative;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #mathCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .canvas-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 0.5rem;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+      padding: 0.4rem 0.75rem;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .eigen-badge {
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid #a855f7;
+      color: #f3e8ff;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+      animation: pulseBadge 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .canvas-hud-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 99px;
+      padding: 0.45rem 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #f8fafc;
+      font-size: 0.8rem;
+      max-width: 92%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-btn {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      padding: 0.38rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover { background: #2563eb; }
+    .hud-btn.secondary { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; }
+    .hud-btn.secondary:hover { background: rgba(148, 163, 184, 0.35); }
+
+    /* Right Editorial & Controls Panel */
+    .panel {
+      background: var(--bg-page);
+      border-left: 1px solid var(--border-light);
+      overflow-y: auto;
+      padding: 1.35rem 1.35rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .module-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--c-av);
+    }
+
+    .module-heading {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--text-main);
+      margin-top: 0.2rem;
+    }
+
+    .prose {
+      font-size: 0.92rem;
+      color: #292524;
+    }
+
+    .prose p + p {
+      margin-top: 0.65rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Color Badges */
+    .tag {
+      display: inline-block;
+      padding: 0.05rem 0.4rem;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85em;
+    }
+    .tag-i { background: rgba(239, 68, 68, 0.13); color: #dc2626; }
+    .tag-j { background: rgba(16, 185, 129, 0.14); color: #059669; }
+    .tag-v { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+    .tag-av { background: rgba(59, 130, 246, 0.14); color: #1d4ed8; }
+    .tag-eig { background: rgba(168, 85, 247, 0.14); color: #7e22ce; }
+
+    /* Textbook Matrix Typography */
+    .eq-box {
+      background: #fafaf9;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+    }
+
+    .mat {
+      display: inline-grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 0.2rem 0.65rem;
+      padding: 0.25rem 0.5rem;
+      border-left: 2px solid var(--text-main);
+      border-right: 2px solid var(--text-main);
+      border-radius: 5px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .vec {
+      display: inline-grid;
+      grid-template-columns: auto;
+      gap: 0.2rem;
+      padding: 0.25rem 0.45rem;
+      border-left: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      border-radius: 5px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    /* Interactive Matrix Input Grid */
+    .mat-editor-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .mat-input-grid {
+      display: inline-grid;
+      grid-template-columns: 64px 64px;
+      gap: 0.45rem;
+      padding: 0.45rem 0.65rem;
+      border-left: 2.5px solid var(--text-main);
+      border-right: 2.5px solid var(--text-main);
+      border-radius: 8px;
+      background: #fafaf9;
+    }
+
+    .mat-input-grid input {
+      width: 100%;
+      padding: 0.38rem 0.25rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-light);
+      border-radius: 6px;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    .mat-input-grid input:focus {
+      outline: none;
+      border-color: var(--c-av);
+    }
+
+    .mat-input-grid input.col-i { color: #dc2626; border-color: rgba(239, 68, 68, 0.35); }
+    .mat-input-grid input.col-j { color: #059669; border-color: rgba(16, 185, 129, 0.35); }
+
+    /* Presets & Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      padding: 0.42rem 0.72rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: #cbd5e1;
+    }
+
+    .btn.primary {
+      background: var(--bg-canvas);
+      color: #fff;
+      border-color: var(--bg-canvas);
+    }
+
+    .btn.primary:hover { background: #1e293b; }
+
+    .btn.active-toggle {
+      background: var(--c-av);
+      color: #fff;
+      border-color: var(--c-av);
+    }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+      margin-top: 0.45rem;
+    }
+
+    .slider-row label {
+      min-width: 72px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--c-av);
+      cursor: pointer;
+    }
+
+    /* Callouts & Real-World Examples */
+    .callout {
+      background: #eff6ff;
+      border-left: 3.5px solid var(--c-av);
+      padding: 0.8rem 0.9rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.85rem;
+      color: #1e3a8a;
+    }
+
+    .callout.warn {
+      background: #fef2f2;
+      border-left-color: var(--c-i);
+      color: #991b1b;
+    }
+
+    .callout.violet {
+      background: #faf5ff;
+      border-left-color: var(--c-eig);
+      color: #581c87;
+    }
+
+    .example-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .example-item {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem;
+      font-size: 0.78rem;
+    }
+
+    .example-item strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--text-main);
+    }
+
+    .panel-footer {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-light);
+      margin-top: auto;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 195px 1fr 350px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+      }
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+        padding: 0.6rem;
+        gap: 0.45rem;
+      }
+      .sidebar-label, .legend-card, .nav-desc {
+        display: none;
+      }
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+        padding: 0.45rem 0.7rem;
+        align-items: center;
+      }
+      .canvas-stage {
+        height: 52vh;
+        min-height: 340px;
+      }
+      .panel {
+        border-left: none;
+        border-top: 1px solid var(--border-light);
+        overflow: visible;
+      }
+      .example-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">[A]</div>
+        <div>
+          <div class="brand-title">Matrices Demystified</div>
+          <div class="brand-sub">From basic algebra to eigenvectors — visually</div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <span id="progressText">1 / 6 Modules</span>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width: 16.6%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" id="sidebar"></aside>
+
+      <!-- Center Interactive Canvas -->
+      <main class="canvas-stage">
+        <canvas id="mathCanvas"></canvas>
+
+        <!-- Top HUD -->
+        <div class="canvas-hud-top">
+          <div class="hud-pill" id="canvasHint">Drag the gold arrow v on the grid</div>
+          <div id="eigenBadgeWrap"></div>
+        </div>
+
+        <!-- Bottom Playback HUD (shown on animated modules) -->
+        <div class="canvas-hud-bottom" id="canvasHudBottom" style="display: none;"></div>
+      </main>
+
+      <!-- Right Editorial & Controls Panel -->
+      <section class="panel" id="panel"></section>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. APPLICATION STATE & MODULE DEFINITIONS
+       ========================================================================== */
+    const MODULES = [
+      { id: 1, title: "Vectors & Basis", short: "Coordinates as arrows" },
+      { id: 2, title: "Space-Warping Machines", short: "What a 2×2 matrix does" },
+      { id: 3, title: "Linear Equations (Ax = b)", short: "Solving algebra visually" },
+      { id: 4, title: "Chaining Machines (AB)", short: "Matrix multiplication" },
+      { id: 5, title: "The Determinant", short: "Area, flips & collapse" },
+      { id: 6, title: "Eigenvectors & Values", short: "The hidden axes" }
+    ];
+
+    const state = {
+      module: 1,
+      visited: new Set([1]),
+
+      // Primary matrix A = [a, b, c, d] -> col1=(a,c), col2=(b,d)
+      A: [2, 1, 0, 1],
+      // Secondary matrix B for Module 4 (AB = do B first, then A)
+      B: [0, -1, 1, 0], // 90 deg rotation
+
+      // User vector v
+      v: { x: 2, y: 1.5 },
+
+      // Module 3 target b & view mode
+      b: { x: 5, y: 5 },
+      m3View: "lines", // 'lines' | 'warp'
+      m3InvT: 0,       // 0 = original space, 1 = warped by A
+      m3Animating: false,
+      m3Dir: 1,
+
+      // Module 2 & 5 morph t (0 = identity, 1 = full matrix A)
+      morphT: 1,
+      morphPlaying: false,
+
+      // Module 4 chaining
+      swapOrder: false,
+      chainT: 2, // 0..1 = first matrix, 1..2 = second matrix
+      chainPlaying: false,
+
+      // Module 6 eigenvectors
+      eigenAngle: 0.45, // radians
+      showEigenLines: true,
+      powerHistory: [], // array of {x, y} for A^n
+
+      // Interaction
+      dragging: null // 'v' | 'b' | 'i' | 'j' | 'eigen'
+    };
+
+    /* ==========================================================================
+       2. LINEAR ALGEBRA HELPERS
+       ========================================================================== */
+    const fmt = (n, dec = 2) => {
+      if (Math.abs(n) < 1e-9) return "0";
+      const r = Number(n.toFixed(dec));
+      return Object.is(r, -0) ? "0" : String(r);
+    };
+
+    const det2 = (M) => M[0] * M[3] - M[1] * M[2];
+
+    const matVec = (M, v) => ({
+      x: M[0] * v.x + M[1] * v.y,
+      y: M[2] * v.x + M[3] * v.y
+    });
+
+    const matMul = (A, B) => [
+      A[0] * B[0] + A[1] * B[2],
+      A[0] * B[1] + A[1] * B[3],
+      A[2] * B[0] + A[3] * B[2],
+      A[2] * B[1] + A[3] * B[3]
+    ];
+
+    const inv2 = (M) => {
+      const d = det2(M);
+      if (Math.abs(d) < 1e-6) return null;
+      return [M[3] / d, -M[1] / d, -M[2] / d, M[0] / d];
+    };
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    const lerpMat = (M1, M2, t) => [
+      lerp(M1[0], M2[0], t),
+      lerp(M1[1], M2[1], t),
+      lerp(M1[2], M2[2], t),
+      lerp(M1[3], M2[3], t)
+    ];
+
+    const I2 = [1, 0, 0, 1];
+
+    // Compute real eigenvalues & unit eigenvectors of 2x2 matrix A
+    function computeEigen(M) {
+      const [a, b, c, d] = M;
+      const tr = a + d;
+      const det = a * d - b * c;
+      const disc = tr * tr - 4 * det;
+
+      if (disc < -1e-6) {
+        return { type: "complex", tr, det, disc, pairs: [] };
+      }
+
+      const sqrtD = Math.sqrt(Math.max(0, disc));
+      const l1 = (tr + sqrtD) / 2;
+      const l2 = (tr - sqrtD) / 2;
+
+      const getVec = (lambda) => {
+        // (A - lambda I)v = 0 -> (a-l)x + by = 0  and  cx + (d-l)y = 0
+        let vx, vy;
+        if (Math.abs(b) > 1e-6) {
+          vx = b; vy = lambda - a;
+        } else if (Math.abs(c) > 1e-6) {
+          vx = lambda - d; vy = c;
+        } else {
+          // Diagonal matrix
+          if (Math.abs(a - lambda) < 1e-6) { vx = 1; vy = 0; }
+          else { vx = 0; vy = 1; }
+        }
+        const len = Math.hypot(vx, vy) || 1;
+        return { x: vx / len, y: vy / len };
+      };
+
+      if (Math.abs(disc) <= 1e-6) {
+        // Repeated eigenvalue
+        if (Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6) {
+          return {
+            type: "scalar",
+            tr, det, disc: 0,
+            pairs: [
+              { lambda: l1, vec: { x: 1, y: 0 } },
+              { lambda: l1, vec: { x: 0, y: 1 } }
+            ]
+          };
+        }
+        return {
+          type: "repeated",
+          tr, det, disc: 0,
+          pairs: [{ lambda: l1, vec: getVec(l1) }]
+        };
+      }
+
+      return {
+        type: "real",
+        tr, det, disc,
+        pairs: [
+          { lambda: l1, vec: getVec(l1) },
+          { lambda: l2, vec: getVec(l2) }
+        ]
+      };
+    }
+
+    /* ==========================================================================
+       3. CANVAS ENGINE (HIGH-DPI, COORDINATES, DRAWING)
+       ========================================================================== */
+    const canvas = document.getElementById("mathCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let cw = 600, ch = 500, scale = 55;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      cw = rect.width;
+      ch = rect.height;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      scale = Math.min(cw, ch) / 10.5;
+    }
+
+    const toScreen = (wx, wy) => ({
+      x: cw / 2 + wx * scale,
+      y: ch / 2 - wy * scale
+    });
+
+    const toWorld = (sx, sy) => ({
+      x: (sx - cw / 2) / scale,
+      y: (ch / 2 - sy) / scale
+    });
+
+    function drawStaticGrid() {
+      const maxX = Math.ceil(cw / (2 * scale)) + 1;
+      const maxY = Math.ceil(ch / (2 * scale)) + 1;
+
+      ctx.lineWidth = 1;
+      for (let x = -maxX; x <= maxX; x++) {
+        const p = toScreen(x, 0);
+        ctx.strokeStyle = x === 0 ? "rgba(148,163,184,0.45)" : "rgba(148,163,184,0.12)";
+        ctx.beginPath();
+        ctx.moveTo(p.x, 0);
+        ctx.lineTo(p.x, ch);
+        ctx.stroke();
+      }
+      for (let y = -maxY; y <= maxY; y++) {
+        const p = toScreen(0, y);
+        ctx.strokeStyle = y === 0 ? "rgba(148,163,184,0.45)" : "rgba(148,163,184,0.12)";
+        ctx.beginPath();
+        ctx.moveTo(0, p.y);
+        ctx.lineTo(cw, p.y);
+        ctx.stroke();
+      }
+
+      // Axis ticks
+      ctx.fillStyle = "rgba(148,163,184,0.55)";
+      ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "center";
+      for (let x = -maxX; x <= maxX; x++) {
+        if (x === 0) continue;
+        const p = toScreen(x, 0);
+        ctx.fillText(x, p.x, p.y + 14);
+      }
+      ctx.textAlign = "right";
+      for (let y = -maxY; y <= maxY; y++) {
+        if (y === 0) continue;
+        const p = toScreen(0, y);
+        ctx.fillText(y, p.x - 6, p.y + 4);
+      }
+    }
+
+    function drawWarpedGrid(M, alpha = 0.32) {
+      const range = 10;
+      ctx.lineWidth = 1;
+
+      for (let i = -range; i <= range; i++) {
+        // Vertical line x = i
+        const v1 = matVec(M, { x: i, y: -range });
+        const v2 = matVec(M, { x: i, y: range });
+        const s1 = toScreen(v1.x, v1.y);
+        const s2 = toScreen(v2.x, v2.y);
+        ctx.strokeStyle = i === 0 ? `rgba(56, 189, 248, ${alpha * 1.9})` : `rgba(56, 189, 248, ${alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.stroke();
+
+        // Horizontal line y = i
+        const h1 = matVec(M, { x: -range, y: i });
+        const h2 = matVec(M, { x: range, y: i });
+        const sh1 = toScreen(h1.x, h1.y);
+        const sh2 = toScreen(h2.x, h2.y);
+        ctx.strokeStyle = i === 0 ? `rgba(56, 189, 248, ${alpha * 1.9})` : `rgba(56, 189, 248, ${alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(sh1.x, sh1.y);
+        ctx.lineTo(sh2.x, sh2.y);
+        ctx.stroke();
+      }
+    }
+
+    function drawUnitHouse(M) {
+      // A small recognizable house inside the unit square [0,1]x[0,1]
+      const pts = [
+        { x: 0.15, y: 0.05 },
+        { x: 0.85, y: 0.05 },
+        { x: 0.85, y: 0.58 },
+        { x: 0.5,  y: 0.92 },
+        { x: 0.15, y: 0.58 }
+      ].map(p => {
+        const tp = matVec(M, p);
+        return toScreen(tp.x, tp.y);
+      });
+
+      ctx.save();
+      ctx.fillStyle = "rgba(250, 204, 21, 0.16)";
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.7)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawParallelogram(M, detVal) {
+      const p0 = toScreen(0, 0);
+      const p1 = toScreen(M[0], M[2]);
+      const p2 = toScreen(M[0] + M[1], M[2] + M[3]);
+      const p3 = toScreen(M[1], M[3]);
+
+      ctx.save();
+      if (Math.abs(detVal) < 0.02) {
+        ctx.fillStyle = "rgba(248, 113, 113, 0.25)";
+        ctx.strokeStyle = "#f87171";
+      } else if (detVal > 0) {
+        ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.85)";
+      } else {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.85)";
+      }
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Label area in center
+      const cx = (p0.x + p2.x) / 2;
+      const cy = (p0.y + p2.y) / 2;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 13px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "center";
+      ctx.fillText(`Area = ${fmt(Math.abs(detVal), 2)}`, cx, cy + 4);
+      ctx.restore();
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, width = 3, label = "", dashed = false, handle = false) {
+      const s1 = toScreen(x1, y1);
+      const s2 = toScreen(x2, y2);
+      const dx = s2.x - s1.x;
+      const dy = s2.y - s1.y;
+      const len = Math.hypot(dx, dy);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      if (dashed) ctx.setLineDash([6, 5]);
+
+      ctx.beginPath();
+      ctx.moveTo(s1.x, s1.y);
+      ctx.lineTo(s2.x, s2.y);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      if (len > 8) {
+        const angle = Math.atan2(dy, dx);
+        const head = Math.min(13, len * 0.45);
+        ctx.beginPath();
+        ctx.moveTo(s2.x, s2.y);
+        ctx.lineTo(s2.x - head * Math.cos(angle - Math.PI / 6), s2.y - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(s2.x - head * Math.cos(angle + Math.PI / 6), s2.y - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (handle) {
+        ctx.beginPath();
+        ctx.arc(s2.x, s2.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      if (label) {
+        const angle = Math.atan2(dy, dx);
+        const ox = Math.cos(angle) * 16;
+        const oy = Math.sin(angle) * 16;
+        ctx.font = "bold 13px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = color;
+        ctx.fillText(label, s2.x + ox, s2.y + oy + 4);
+      }
+      ctx.restore();
+    }
+
+    function drawLineEq(a, b, rhs, color, label) {
+      // Draw ax + by = rhs across canvas
+      const pts = [];
+      const B = 12;
+      if (Math.abs(b) > 1e-6) {
+        pts.push({ x: -B, y: (rhs - a * (-B)) / b });
+        pts.push({ x: B, y: (rhs - a * B) / b });
+      } else if (Math.abs(a) > 1e-6) {
+        pts.push({ x: rhs / a, y: -B });
+        pts.push({ x: rhs / a, y: B });
+      } else {
+        return;
+      }
+      const s1 = toScreen(pts[0].x, pts[0].y);
+      const s2 = toScreen(pts[1].x, pts[1].y);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(s1.x, s1.y);
+      ctx.lineTo(s2.x, s2.y);
+      ctx.stroke();
+
+      if (label) {
+        const mx = (s1.x + s2.x) / 2;
+        const my = (s1.y + s2.y) / 2;
+        ctx.fillStyle = color;
+        ctx.font = "bold 12px ui-monospace, monospace";
+        ctx.fillText(label, Math.max(40, Math.min(cw - 80, mx + 10)), Math.max(40, Math.min(ch - 30, my - 10)));
+      }
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       4. MAIN RENDER LOOP
+       ========================================================================== */
+    function renderFrame() {
+      // Advance active animations
+      if (state.morphPlaying && (state.module === 2 || state.module === 5)) {
+        state.morphT += 0.015;
+        if (state.morphT >= 1) {
+          state.morphT = 1;
+          state.morphPlaying = false;
+        }
+        const sl = document.getElementById("hudMorphSlider");
+        if (sl) sl.value = state.morphT;
+      }
+
+      if (state.m3Animating && state.module === 3) {
+        state.m3InvT += 0.018 * state.m3Dir;
+        if (state.m3InvT >= 1) { state.m3InvT = 1; state.m3Animating = false; }
+        if (state.m3InvT <= 0) { state.m3InvT = 0; state.m3Animating = false; }
+      }
+
+      if (state.chainPlaying && state.module === 4) {
+        state.chainT += 0.014;
+        if (state.chainT >= 2) {
+          state.chainT = 2;
+          state.chainPlaying = false;
+        }
+        const sl = document.getElementById("hudChainSlider");
+        if (sl) sl.value = state.chainT;
+      }
+
+      // Clear canvas
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(0, 0, cw, ch);
+      drawStaticGrid();
+
+      // Dispatch per-module rendering
+      if (state.module === 1) drawModule1();
+      else if (state.module === 2) drawModule2();
+      else if (state.module === 3) drawModule3();
+      else if (state.module === 4) drawModule4();
+      else if (state.module === 5) drawModule5();
+      else if (state.module === 6) drawModule6();
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    function drawModule1() {
+      const { x, y } = state.v;
+      // Component dashed guides
+      drawArrow(0, 0, x, 0, "rgba(239, 68, 68, 0.55)", 2, `${fmt(x)}î`, true);
+      drawArrow(x, 0, x, y, "rgba(16, 185, 129, 0.55)", 2, `${fmt(y)}ĵ`, true);
+
+      // Basis vectors
+      drawArrow(0, 0, 1, 0, "#ef4444", 3.2, "î");
+      drawArrow(0, 0, 0, 1, "#10b981", 3.2, "ĵ");
+
+      // User vector v
+      drawArrow(0, 0, x, y, "#f59e0b", 3.8, `v(${fmt(x)}, ${fmt(y)})`, false, true);
+    }
+
+    function drawModule2() {
+      const M = lerpMat(I2, state.A, state.morphT);
+      drawWarpedGrid(M, 0.34);
+      drawUnitHouse(M);
+
+      // Transformed basis vectors
+      drawArrow(0, 0, M[0], M[2], "#ef4444", 3.4, "î'", false, state.morphT > 0.8);
+      drawArrow(0, 0, M[1], M[3], "#10b981", 3.4, "ĵ'", false, state.morphT > 0.8);
+
+      // Original v (ghosted) & transformed Av
+      const av = matVec(M, state.v);
+      drawArrow(0, 0, state.v.x, state.v.y, "rgba(245, 158, 11, 0.5)", 2.2, "v", true, true);
+      drawArrow(0, 0, av.x, av.y, "#3b82f6", 3.8, "Av");
+    }
+
+    function drawModule3() {
+      const [a, b, c, d] = state.A;
+      const invA = inv2(state.A);
+      const sol = invA ? matVec(invA, state.b) : null;
+
+      if (state.m3View === "lines") {
+        // Line Intersection View
+        drawLineEq(a, b, state.b.x, "#ef4444", `${fmt(a)}x + ${fmt(b)}y = ${fmt(state.b.x)}`);
+        drawLineEq(c, d, state.b.y, "#10b981", `${fmt(c)}x + ${fmt(d)}y = ${fmt(state.b.y)}`);
+
+        if (sol) {
+          const sp = toScreen(sol.x, sol.y);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = "#f59e0b";
+          ctx.fill();
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#fde68a";
+          ctx.font = "bold 13px ui-monospace, monospace";
+          ctx.fillText(`x = (${fmt(sol.x)}, ${fmt(sol.y)})`, sp.x + 12, sp.y - 10);
+          ctx.restore();
+        }
+      } else {
+        // Space-Warp / Inverse View
+        const M = lerpMat(I2, state.A, state.m3InvT);
+        drawWarpedGrid(M, 0.34);
+        drawArrow(0, 0, M[0], M[2], "#ef4444", 3, "î'");
+        drawArrow(0, 0, M[1], M[3], "#10b981", 3, "ĵ'");
+
+        // Target vector b (draggable)
+        drawArrow(0, 0, state.b.x, state.b.y, "#3b82f6", 3.5, `b(${fmt(state.b.x)}, ${fmt(state.b.y)})`, false, true);
+
+        // Solution vector x moving into b as space warps
+        if (sol) {
+          const cur = matVec(M, sol);
+          drawArrow(0, 0, cur.x, cur.y, "#f59e0b", 3.6, state.m3InvT < 0.2 ? "x (solution)" : "Ax");
+        }
+      }
+    }
+
+    function drawModule4() {
+      const first = state.swapOrder ? state.A : state.B;
+      const second = state.swapOrder ? state.B : state.A;
+
+      let M;
+      if (state.chainT <= 1) {
+        M = lerpMat(I2, first, state.chainT);
+      } else {
+        const combined = matMul(second, first);
+        M = lerpMat(first, combined, state.chainT - 1);
+      }
+
+      drawWarpedGrid(M, 0.34);
+      drawUnitHouse(M);
+
+      drawArrow(0, 0, M[0], M[2], "#ef4444", 3.3, "î'");
+      drawArrow(0, 0, M[1], M[3], "#10b981", 3.3, "ĵ'");
+
+      const out = matVec(M, state.v);
+      drawArrow(0, 0, state.v.x, state.v.y, "rgba(245, 158, 11, 0.45)", 2, "v", true, true);
+      drawArrow(0, 0, out.x, out.y, "#3b82f6", 3.8, state.swapOrder ? "BAv" : "ABv");
+    }
+
+    function drawModule5() {
+      const M = lerpMat(I2, state.A, state.morphT);
+      const d = det2(M);
+      drawWarpedGrid(M, 0.3);
+      drawParallelogram(M, d);
+      drawUnitHouse(M);
+
+      drawArrow(0, 0, M[0], M[2], "#ef4444", 3.5, "î'", false, state.morphT > 0.8);
+      drawArrow(0, 0, M[1], M[3], "#10b981", 3.5, "ĵ'", false, state.morphT > 0.8);
+    }
+
+    function drawModule6() {
+      const eig = computeEigen(state.A);
+
+      // Subtle unit circle
+      const o = toScreen(0, 0);
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Eigen-lines
+      if (state.showEigenLines && eig.pairs.length > 0 && eig.type !== "scalar") {
+        eig.pairs.forEach((p, idx) => {
+          const p1 = toScreen(p.vec.x * 10, p.vec.y * 10);
+          const p2 = toScreen(-p.vec.x * 10, -p.vec.y * 10);
+          ctx.save();
+          ctx.strokeStyle = "rgba(168, 85, 247, 0.5)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // Power iteration trail (A^n v)
+      if (state.powerHistory.length > 0) {
+        state.powerHistory.forEach((pt, idx) => {
+          const alpha = 0.25 + 0.75 * ((idx + 1) / state.powerHistory.length);
+          drawArrow(0, 0, pt.x, pt.y, `rgba(168, 85, 247, ${alpha})`, 2.2, idx === state.powerHistory.length - 1 ? `A^${idx + 1}v` : "");
+        });
+      }
+
+      // Unit test vector v and output Av
+      const vx = Math.cos(state.eigenAngle);
+      const vy = Math.sin(state.eigenAngle);
+      const av = matVec(state.A, { x: vx, y: vy });
+
+      // Check collinearity: cross product |v x Av|
+      const cross = Math.abs(vx * av.y - vy * av.x);
+      const dot = vx * av.x + vy * av.y;
+      const isEigen = cross < 0.045;
+
+      // Span line of v
+      const lp1 = toScreen(vx * 9, vy * 9);
+      const lp2 = toScreen(-vx * 9, -vy * 9);
+      ctx.save();
+      ctx.strokeStyle = isEigen ? "rgba(168, 85, 247, 0.85)" : "rgba(245, 158, 11, 0.2)";
+      ctx.lineWidth = isEigen ? 2.5 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(lp1.x, lp1.y);
+      ctx.lineTo(lp2.x, lp2.y);
+      ctx.stroke();
+      ctx.restore();
+
+      drawArrow(0, 0, av.x, av.y, isEigen ? "#a855f7" : "#3b82f6", 4, "Av");
+      drawArrow(0, 0, vx, vy, "#f59e0b", 3.6, "v", false, true);
+
+      // Update Eigen Badge in HUD
+      const badgeWrap = document.getElementById("eigenBadgeWrap");
+      if (isEigen) {
+        badgeWrap.innerHTML = `<div class="eigen-badge">EIGENVECTOR FOUND! &lambda; &approx; ${fmt(dot, 2)}</div>`;
+      } else {
+        badgeWrap.innerHTML = "";
+      }
+    }
+
+    /* ==========================================================================
+       5. POINTER INTERACTION (MOUSE & TOUCH DRAGGING)
+       ========================================================================== */
+    function getPointerWorld(e) {
+      const rect = canvas.getBoundingClientRect();
+      return toWorld(e.clientX - rect.left, e.clientY - rect.top);
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      const p = getPointerWorld(e);
+
+      if (state.module === 6) {
+        state.dragging = "eigen";
+        updateEigenAngle(p);
+        return;
+      }
+
+      if (state.module === 3 && state.m3View === "warp") {
+        if (Math.hypot(p.x - state.b.x, p.y - state.b.y) < 0.8) {
+          state.dragging = "b";
+          return;
+        }
+      }
+
+      // Check basis handles in Module 2 & 5
+      if ((state.module === 2 || state.module === 5) && state.morphT > 0.8) {
+        if (Math.hypot(p.x - state.A[0], p.y - state.A[2]) < 0.55) {
+          state.dragging = "i";
+          return;
+        }
+        if (Math.hypot(p.x - state.A[1], p.y - state.A[3]) < 0.55) {
+          state.dragging = "j";
+          return;
+        }
+      }
+
+      if (state.module === 1 || state.module === 2 || state.module === 4) {
+        state.dragging = "v";
+        state.v.x = Math.round(p.x * 4) / 4;
+        state.v.y = Math.round(p.y * 4) / 4;
+        updateLiveMath();
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const p = getPointerWorld(e);
+
+      if (state.dragging === "v") {
+        state.v.x = Math.max(-4.5, Math.min(4.5, Math.round(p.x * 4) / 4));
+        state.v.y = Math.max(-4.5, Math.min(4.5, Math.round(p.y * 4) / 4));
+      } else if (state.dragging === "b") {
+        state.b.x = Math.max(-5, Math.min(5, Math.round(p.x * 2) / 2));
+        state.b.y = Math.max(-5, Math.min(5, Math.round(p.y * 2) / 2));
+      } else if (state.dragging === "i") {
+        state.A[0] = Math.max(-4, Math.min(4, Math.round(p.x * 4) / 4));
+        state.A[2] = Math.max(-4, Math.min(4, Math.round(p.y * 4) / 4));
+        syncMatrixInputs();
+      } else if (state.dragging === "j") {
+        state.A[1] = Math.max(-4, Math.min(4, Math.round(p.x * 4) / 4));
+        state.A[3] = Math.max(-4, Math.min(4, Math.round(p.y * 4) / 4));
+        syncMatrixInputs();
+      } else if (state.dragging === "eigen") {
+        updateEigenAngle(p);
+      }
+      updateLiveMath();
+    });
+
+    canvas.addEventListener("pointerup", () => {
+      state.dragging = null;
+    });
+
+    function updateEigenAngle(p) {
+      let ang = Math.atan2(p.y, p.x);
+      // Magnetic snap to real eigenvectors within 4 degrees
+      const eig = computeEigen(state.A);
+      if (eig.type === "real" || eig.type === "repeated") {
+        for (const pair of eig.pairs) {
+          const eAng = Math.atan2(pair.vec.y, pair.vec.x);
+          for (const target of [eAng, eAng + Math.PI, eAng - Math.PI]) {
+            if (Math.abs(Math.atan2(Math.sin(ang - target), Math.cos(ang - target))) < 0.065) {
+              ang = target;
+              break;
+            }
+          }
+        }
+      }
+      state.eigenAngle = ang;
+      state.powerHistory = [];
+    }
+
+    /* ==========================================================================
+       6. SIDEBAR, HUD & EDITORIAL PANEL BUILDER
+       ========================================================================== */
+    function renderSidebar() {
+      const sb = document.getElementById("sidebar");
+      sb.innerHTML = `
+        <div class="sidebar-label">Curriculum</div>
+        ${MODULES.map(m => `
+          <button class="nav-item ${state.module === m.id ? "active" : ""} ${state.visited.has(m.id) ? "visited" : ""}"
+                  onclick="setModule(${m.id})">
+            <div class="nav-num">${state.visited.has(m.id) && state.module !== m.id ? "✓" : m.id}</div>
+            <div class="nav-text">
+              <span class="nav-title">${m.title}</span>
+              <span class="nav-desc">${m.short}</span>
+            </div>
+          </button>
+        `).join("")}
+        <div class="legend-card">
+          <div class="legend-title">Color Key</div>
+          <div class="legend-row"><span class="legend-dot" style="background:var(--c-i)"></span> î basis (1, 0)</div>
+          <div class="legend-row"><span class="legend-dot" style="background:var(--c-j)"></span> ĵ basis (0, 1)</div>
+          <div class="legend-row"><span class="legend-dot" style="background:var(--c-v)"></span> Input vector v</div>
+          <div class="legend-row"><span class="legend-dot" style="background:var(--c-av)"></span> Output Av / Target b</div>
+          <div class="legend-row"><span class="legend-dot" style="background:var(--c-eig)"></span> Eigenvector / Axis</div>
+        </div>
+      `;
+
+      const count = state.visited.size;
+      document.getElementById("progressText").textContent = `${count} / ${MODULES.length} Modules`;
+      document.getElementById("progressFill").style.width = `${(count / MODULES.length) * 100}%`;
+    }
+
+    function setModule(id) {
+      state.module = id;
+      state.visited.add(id);
+      state.morphPlaying = false;
+      state.chainPlaying = false;
+      state.m3Animating = false;
+      state.powerHistory = [];
+      document.getElementById("eigenBadgeWrap").innerHTML = "";
+
+      // Sensible defaults when entering specific modules
+      if (id === 3) {
+        state.A = [2, 1, 1, 3];
+        state.b = { x: 5, y: 5 };
+        state.m3InvT = 0;
+      } else if (id === 2) {
+        state.A = [2, 1, 0, 1];
+        state.morphT = 1;
+      } else if (id === 5) {
+        state.A = [2, 0.5, 0.5, 1.5];
+        state.morphT = 1;
+      } else if (id === 6) {
+        state.A = [2, 1, 1, 2];
+        state.eigenAngle = 0.35;
+      }
+
+      renderSidebar();
+      renderCanvasHud();
+      renderPanel();
+      updateLiveMath();
+    }
+
+    function renderCanvasHud() {
+      const hint = document.getElementById("canvasHint");
+      const hud = document.getElementById("canvasHudBottom");
+
+      if (state.module === 1) {
+        hint.textContent = "Drag the gold arrow v anywhere on the grid";
+        hud.style.display = "none";
+      } else if (state.module === 2 || state.module === 5) {
+        hint.textContent = "Drag the red î' or green ĵ' tips (or use the panel)";
+        hud.style.display = "flex";
+        hud.innerHTML = `
+          <button class="hud-btn" onclick="playMorph()">▶ Morph Space</button>
+          <input type="range" id="hudMorphSlider" min="0" max="1" step="0.01" value="${state.morphT}"
+                 oninput="state.morphT=parseFloat(this.value); state.morphPlaying=false;">
+          <span style="font-family:var(--font-mono); font-size:0.75rem;">t: 0→1</span>
+        `;
+      } else if (state.module === 3) {
+        hint.textContent = state.m3View === "lines"
+          ? "Line Intersection View: where both equations are true"
+          : "Space-Warp View: drag blue target b or animate A";
+        hud.style.display = state.m3View === "warp" ? "flex" : "none";
+        hud.innerHTML = `
+          <button class="hud-btn" onclick="playM3(1)">▶ Warp (A)</button>
+          <button class="hud-btn secondary" onclick="playM3(-1)">◀ Reverse (A⁻¹)</button>
+        `;
+      } else if (state.module === 4) {
+        hint.textContent = "Watch how applying two machines in sequence warps space";
+        hud.style.display = "flex";
+        hud.innerHTML = `
+          <button class="hud-btn" onclick="playChain()">▶ Play ${state.swapOrder ? "A then B" : "B then A"}</button>
+          <input type="range" id="hudChainSlider" min="0" max="2" step="0.01" value="${state.chainT}"
+                 oninput="state.chainT=parseFloat(this.value); state.chainPlaying=false;">
+        `;
+      } else if (state.module === 6) {
+        hint.textContent = "Drag anywhere to spin v 360° — watch when v and Av align!";
+        hud.style.display = "flex";
+        hud.innerHTML = `
+          <button class="hud-btn" onclick="applyPowerStep()">Apply A (Aⁿ)</button>
+          <button class="hud-btn secondary" onclick="state.powerHistory=[];">Reset Trail</button>
+        `;
+      }
+    }
+
+    function playMorph() {
+      state.morphT = 0;
+      state.morphPlaying = true;
+    }
+
+    function playM3(dir) {
+      state.m3Dir = dir;
+      state.m3Animating = true;
+    }
+
+    function playChain() {
+      state.chainT = 0;
+      state.chainPlaying = true;
+    }
+
+    function applyPowerStep() {
+      const last = state.powerHistory.length
+        ? state.powerHistory[state.powerHistory.length - 1]
+        : { x: Math.cos(state.eigenAngle), y: Math.sin(state.eigenAngle) };
+      let next = matVec(state.A, last);
+      // Normalize gently if it flies off-screen so direction stays visible
+      const len = Math.hypot(next.x, next.y);
+      if (len > 4.2) {
+        next = { x: (next.x / len) * 4.2, y: (next.y / len) * 4.2 };
+      }
+      state.powerHistory.push(next);
+      if (state.powerHistory.length > 10) state.powerHistory.shift();
+    }
+
+    function syncMatrixInputs() {
+      ["a", "b", "c", "d"].forEach((k, idx) => {
+        const el = document.getElementById("matA_" + k);
+        if (el) el.value = state.A[idx];
+      });
+    }
+
+    function setMatrixA(arr) {
+      state.A = [...arr];
+      state.powerHistory = [];
+      syncMatrixInputs();
+      if (state.module === 2 || state.module === 5) playMorph();
+      updateLiveMath();
+    }
+
+    function renderPanel() {
+      const panel = document.getElementById("panel");
+      let html = "";
+
+      if (state.module === 1) {
+        html = `
+          <div>
+            <div class="module-kicker">Module 1 of 6</div>
+            <h1 class="module-heading">Vectors & Basis Building Blocks</h1>
+          </div>
+          <div class="prose">
+            <p>In algebra, a point like <strong>(2, 1.5)</strong> is just a location on a graph. In linear algebra, we picture it as an arrow—a <strong>vector</strong> <span class="tag tag-v">v</span>—starting at the origin.</p>
+            <p>Every arrow in 2D space is built by stretching and adding just two fundamental steps: one step right <span class="tag tag-i">î = (1, 0)</span> and one step up <span class="tag tag-j">ĵ = (0, 1)</span>.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Live Vector Decomposition</div>
+            <div class="eq-box" id="liveEq1"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Concrete Examples</div>
+            <div class="example-grid">
+              <div class="example-item">
+                <strong>Navigation</strong>
+                Walk 2 blocks East (<span class="tag tag-i">î</span>) and 1.5 blocks North (<span class="tag tag-j">ĵ</span>). Your final displacement is the arrow <span class="tag tag-v">v</span>.
+              </div>
+              <div class="example-item">
+                <strong>Economics Bundle</strong>
+                A shopping basket of 2 coffees (<span class="tag tag-i">î</span>) and 1.5 pastries (<span class="tag tag-j">ĵ</span>) is a single vector in "goods space."
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.module === 2) {
+        html = `
+          <div>
+            <div class="module-kicker">Module 2 of 6</div>
+            <h1 class="module-heading">Matrices as Space-Warping Machines</h1>
+          </div>
+          <div class="prose">
+            <p>A 2×2 matrix isn't a mysterious box of numbers—it is a <strong>space-warping machine</strong>. To describe any linear warp of the entire 2D plane, you only need to know two things:</p>
+            <p><strong>Column 1</strong> is where <span class="tag tag-i">î</span> lands. <strong>Column 2</strong> is where <span class="tag tag-j">ĵ</span> lands. Every other point (like the little house and <span class="tag tag-v">v</span>) rides along with the grid!</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Edit Matrix A (Columns = Landing Spots)</div>
+            <div class="mat-editor-wrap">
+              <strong>A =</strong>
+              <div class="mat-input-grid">
+                <input id="matA_a" class="col-i" type="number" step="0.5" value="${state.A[0]}" oninput="state.A[0]=parseFloat(this.value)||0; updateLiveMath();">
+                <input id="matA_b" class="col-j" type="number" step="0.5" value="${state.A[1]}" oninput="state.A[1]=parseFloat(this.value)||0; updateLiveMath();">
+                <input id="matA_c" class="col-i" type="number" step="0.5" value="${state.A[2]}" oninput="state.A[2]=parseFloat(this.value)||0; updateLiveMath();">
+                <input id="matA_d" class="col-j" type="number" step="0.5" value="${state.A[3]}" oninput="state.A[3]=parseFloat(this.value)||0; updateLiveMath();">
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:0.8rem;">
+              <button class="btn" onclick="setMatrixA([2,0,0,1.5])">Stretch</button>
+              <button class="btn" onclick="setMatrixA([0,-1,1,0])">90° Rotate</button>
+              <button class="btn" onclick="setMatrixA([1,1,0,1])">Shear</button>
+              <button class="btn" onclick="setMatrixA([-1,0,0,1])">Reflect</button>
+              <button class="btn" onclick="setMatrixA([1,2,0.5,1])">Collapse</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Live Algebra: Av = x(col 1) + y(col 2)</div>
+            <div class="eq-box" id="liveEq2"></div>
+          </div>
+        `;
+      } else if (state.module === 3) {
+        html = `
+          <div>
+            <div class="module-kicker">Module 3 of 6</div>
+            <h1 class="module-heading">Matrices & Linear Equations (Ax = b)</h1>
+          </div>
+          <div class="prose">
+            <p>High school algebra asks you to solve systems like <strong>2x + y = 5</strong> and <strong>x + 3y = 5</strong>. Written as a matrix, this is simply <strong>Ax = b</strong>.</p>
+            <p>Geometrically, it asks: <em>"After machine A warps space, which input arrow <span class="tag tag-v">x</span> lands on the target <span class="tag tag-av">b</span>?"</em> Running the machine backwards (<strong>A⁻¹</strong>) gives the answer!</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Switch Perspective</div>
+            <div class="btn-row">
+              <button class="btn ${state.m3View === "lines" ? "active-toggle" : ""}" onclick="state.m3View='lines'; renderCanvasHud(); renderPanel(); updateLiveMath();">Line Intersection View</button>
+              <button class="btn ${state.m3View === "warp" ? "active-toggle" : ""}" onclick="state.m3View='warp'; renderCanvasHud(); renderPanel(); updateLiveMath();">Space-Warp / Inverse View</button>
+            </div>
+            <div class="btn-row" style="margin-top:0.6rem;">
+              <button class="btn" onclick="state.A=[2,1,1,3]; state.b={x:5,y:5}; updateLiveMath();">2x+y=5, x+3y=5</button>
+              <button class="btn" onclick="state.A=[1,2,0.5,1]; state.b={x:3,y:3}; updateLiveMath();">Parallel / No Solution</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">System & Solution</div>
+            <div class="eq-box" id="liveEq3"></div>
+            <div id="m3Status" style="margin-top:0.65rem;"></div>
+          </div>
+        `;
+      } else if (state.module === 4) {
+        html = `
+          <div>
+            <div class="module-kicker">Module 4 of 6</div>
+            <h1 class="module-heading">Chaining Machines (Matrix Multiplication)</h1>
+          </div>
+          <div class="prose">
+            <p>Multiplying two matrices <strong>AB</strong> means: <em>apply machine B first, then apply machine A</em> (read right-to-left, just like <code>f(g(x))</code> in algebra).</p>
+            <p>Order matters! Putting on <strong>socks then shoes</strong> is very different from <strong>shoes then socks</strong>. Toggle the order below to see that <strong>AB &ne; BA</strong>.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Order of Operations</div>
+            <div class="btn-row">
+              <button class="btn ${!state.swapOrder ? "active-toggle" : ""}" onclick="state.swapOrder=false; renderCanvasHud(); renderPanel(); playChain(); updateLiveMath();">Do B (Rotate), then A (Shear)</button>
+              <button class="btn ${state.swapOrder ? "active-toggle" : ""}" onclick="state.swapOrder=true; renderCanvasHud(); renderPanel(); playChain(); updateLiveMath();">Swap: Do A (Shear), then B (Rotate)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Combined Matrix Result</div>
+            <div class="eq-box" id="liveEq4"></div>
+          </div>
+        `;
+      } else if (state.module === 5) {
+        html = `
+          <div>
+            <div class="module-kicker">Module 5 of 6</div>
+            <h1 class="module-heading">The Determinant: Area & Collapse</h1>
+          </div>
+          <div class="prose">
+            <p>The <strong>determinant</strong>, <code>det(A) = ad − bc</code>, measures how much a matrix scales <strong>area</strong>. Watch the shaded parallelogram—it started as the 1×1 unit square.</p>
+            <p>If <code>det(A) &lt; 0</code>, space has been <strong>flipped inside-out</strong> (like a mirror). If <code>det(A) = 0</code>, 2D space is crushed flat onto a 1D line—information is lost and no inverse exists!</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Test Determinant Cases</div>
+            <div class="btn-row">
+              <button class="btn" onclick="setMatrixA([2,0.5,0.5,1.5])">Expand (+)</button>
+              <button class="btn" onclick="setMatrixA([-1.5,0,0,1.5])">Mirror Flip (−)</button>
+              <button class="btn" onclick="setMatrixA([2,1,1,0.5])">Collapse (det = 0)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Live Determinant</div>
+            <div class="eq-box" id="liveEq5"></div>
+            <div id="m5Status" style="margin-top:0.65rem;"></div>
+          </div>
+        `;
+      } else if (state.module === 6) {
+        html = `
+          <div>
+            <div class="module-kicker">Module 6 of 6</div>
+            <h1 class="module-heading">Eigenvectors: The Hidden Axes</h1>
+          </div>
+          <div class="prose">
+            <p>Most vectors get knocked off their line when a matrix warps space. An <span class="tag tag-eig">eigenvector</span> is a special direction that stays on its <strong>exact same line</strong>—it only stretches or shrinks by a factor called its <strong>eigenvalue (&lambda;)</strong>: <code>Av = &lambda;v</code>.</p>
+            <p><strong>Try the Angle Scanner:</strong> drag on the canvas to spin <span class="tag tag-v">v</span> 360° until <span class="tag tag-av">Av</span> snaps onto the same line!</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Matrix Presets</div>
+            <div class="btn-row">
+              <button class="btn" onclick="setMatrixA([2,1,1,2])">2 Real Axes</button>
+              <button class="btn" onclick="setMatrixA([1,1,0,1])">1 Repeated (Shear)</button>
+              <button class="btn" onclick="setMatrixA([0,-1,1,0])">0 Real (90° Rotate)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Characteristic Equation & Eigenvalues</div>
+            <div class="eq-box" id="liveEq6"></div>
+            <div id="m6Status" style="margin-top:0.65rem;"></div>
+          </div>
+          <div class="callout violet">
+            <strong>Why Eigenvectors Matter Everywhere:</strong> Click <em>Apply A (Aⁿ)</em> on the canvas to watch any vector gravitate toward the dominant eigenvector. This exact idea powers <strong>Google PageRank</strong> (web traffic steady-state), <strong>physics resonance</strong> (natural vibration modes), <strong>population dynamics</strong>, and <strong>image compression (PCA)</strong>.
+          </div>
+        `;
+      }
+
+      // Navigation Footer
+      html += `
+        <div class="panel-footer">
+          <button class="btn" ${state.module === 1 ? "disabled style='opacity:0.4'" : `onclick="setModule(${state.module - 1})"`}>← Previous</button>
+          <button class="btn primary" ${state.module === 6 ? "disabled style='opacity:0.4'" : `onclick="setModule(${state.module + 1})"`}>Next Module →</button>
+        </div>
+      `;
+
+      panel.innerHTML = html;
+    }
+
+    function updateLiveMath() {
+      const [a, b, c, d] = state.A;
+
+      if (state.module === 1) {
+        const el = document.getElementById("liveEq1");
+        if (!el) return;
+        el.innerHTML = `
+          <span class="vec" style="color:var(--c-v)"><span>${fmt(state.v.x)}</span><span>${fmt(state.v.y)}</span></span>
+          <span>=</span>
+          <span style="color:var(--c-i); font-weight:700;">${fmt(state.v.x)}</span>
+          <span class="vec" style="color:var(--c-i)"><span>1</span><span>0</span></span>
+          <span>+</span>
+          <span style="color:var(--c-j); font-weight:700;">${fmt(state.v.y)}</span>
+          <span class="vec" style="color:var(--c-j)"><span>0</span><span>1</span></span>
+        `;
+      } else if (state.module === 2) {
+        const el = document.getElementById("liveEq2");
+        if (!el) return;
+        const av = matVec(state.A, state.v);
+        el.innerHTML = `
+          <span class="mat">
+            <span style="color:var(--c-i)">${fmt(a)}</span><span style="color:var(--c-j)">${fmt(b)}</span>
+            <span style="color:var(--c-i)">${fmt(c)}</span><span style="color:var(--c-j)">${fmt(d)}</span>
+          </span>
+          <span class="vec" style="color:var(--c-v)"><span>${fmt(state.v.x)}</span><span>${fmt(state.v.y)}</span></span>
+          <span>=</span>
+          <span class="vec" style="color:var(--c-av)"><span>${fmt(av.x)}</span><span>${fmt(av.y)}</span></span>
+        `;
+      } else if (state.module === 3) {
+        const el = document.getElementById("liveEq3");
+        const st = document.getElementById("m3Status");
+        if (!el || !st) return;
+        const invA = inv2(state.A);
+        el.innerHTML = `
+          <span class="mat">
+            <span>${fmt(a)}</span><span>${fmt(b)}</span>
+            <span>${fmt(c)}</span><span>${fmt(d)}</span>
+          </span>
+          <span class="vec" style="color:var(--c-v)"><span>x</span><span>y</span></span>
+          <span>=</span>
+          <span class="vec" style="color:var(--c-av)"><span>${fmt(state.b.x)}</span><span>${fmt(state.b.y)}</span></span>
+        `;
+        if (invA) {
+          const sol = matVec(invA, state.b);
+          st.innerHTML = `<div class="callout">Unique solution: <strong>x = ${fmt(sol.x)}, y = ${fmt(sol.y)}</strong> (det = ${fmt(det2(state.A))})</div>`;
+        } else {
+          st.innerHTML = `<div class="callout warn"><strong>No unique solution!</strong> The lines are parallel (det = 0), meaning matrix A squishes 2D space onto a 1D line and cannot be inverted.</div>`;
+        }
+      } else if (state.module === 4) {
+        const el = document.getElementById("liveEq4");
+        if (!el) return;
+        const first = state.swapOrder ? state.A : state.B;
+        const second = state.swapOrder ? state.B : state.A;
+        const comb = matMul(second, first);
+        el.innerHTML = `
+          <strong>${state.swapOrder ? "BA" : "AB"} =</strong>
+          <span class="mat">
+            <span style="color:var(--c-i)">${fmt(comb[0])}</span><span style="color:var(--c-j)">${fmt(comb[1])}</span>
+            <span style="color:var(--c-i)">${fmt(comb[2])}</span><span style="color:var(--c-j)">${fmt(comb[3])}</span>
+          </span>
+        `;
+      } else if (state.module === 5) {
+        const el = document.getElementById("liveEq5");
+        const st = document.getElementById("m5Status");
+        if (!el || !st) return;
+        const detVal = det2(state.A);
+        el.innerHTML = `det(A) = (${fmt(a)})(${fmt(d)}) − (${fmt(b)})(${fmt(c)}) = <strong>${fmt(detVal)}</strong>`;
+        if (Math.abs(detVal) < 0.01) {
+          st.innerHTML = `<div class="callout warn"><strong>Space Collapsed!</strong> Area = 0. All 2D shapes are flattened into a line.</div>`;
+        } else if (detVal < 0) {
+          st.innerHTML = `<div class="callout warn"><strong>Orientation Flipped!</strong> Area scaled by ${fmt(Math.abs(detVal))}× and mirrored inside-out.</div>`;
+        } else {
+          st.innerHTML = `<div class="callout"><strong>Positive Scaling:</strong> Every area in the plane grows by a factor of <strong>${fmt(detVal)}×</strong>.</div>`;
+        }
+      } else if (state.module === 6) {
+        const el = document.getElementById("liveEq6");
+        const st = document.getElementById("m6Status");
+        if (!el || !st) return;
+        const eig = computeEigen(state.A);
+        el.innerHTML = `&lambda;² − (${fmt(eig.tr)})&lambda; + (${fmt(eig.det)}) = 0`;
+        if (eig.type === "real") {
+          st.innerHTML = `<div class="callout violet"><strong>2 Real Eigenvalues:</strong> &lambda;₁ = ${fmt(eig.pairs[0].lambda)}, &lambda;₂ = ${fmt(eig.pairs[1].lambda)}</div>`;
+        } else if (eig.type === "repeated") {
+          st.innerHTML = `<div class="callout violet"><strong>1 Repeated Eigenvalue (Shear):</strong> &lambda; = ${fmt(eig.pairs[0].lambda)} (only one invariant axis!)</div>`;
+        } else if (eig.type === "complex") {
+          st.innerHTML = `<div class="callout warn"><strong>0 Real Eigenvectors:</strong> Pure rotation knocks every single vector off its line!</div>`;
+        } else {
+          st.innerHTML = `<div class="callout violet"><strong>Every direction is an eigenvector</strong> with &lambda; = ${fmt(eig.pairs[0].lambda)}.</div>`;
+        }
+      }
+    }
+
+    /* ==========================================================================
+       7. INITIALIZATION
+       ========================================================================== */
+    window.addEventListener("resize", resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      setModule(1);
+      renderFrame();
+    };
+  </script>
+</body>
+</html>

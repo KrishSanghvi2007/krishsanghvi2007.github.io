@@ -40,6 +40,12 @@
   /* viewer: Esc goes back (works whenever focus is outside the piece) */
   const back = $('[data-back]');
   if (back) document.addEventListener('keydown', e => { if (e.key === 'Escape') location.href = back.href; });
+  // page-turning keys pressed before the piece has focus are passed on to it (the comic turns its pages this way)
+  const frame = back && $('.vmain iframe');
+  if (frame) document.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key) || e.target.closest('input,textarea,select')) return;
+    try { frame.contentWindow.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, bubbles: true, cancelable: true })); e.preventDefault(); } catch {}
+  });
 
   /* galleries: previous / next and arrow keys */
   const step = (g, d) => {

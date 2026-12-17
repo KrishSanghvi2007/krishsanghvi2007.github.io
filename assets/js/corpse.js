@@ -89,6 +89,19 @@
   big.addEventListener('click', () => { const on = bodyEl.closest('.swap').classList.toggle('big'); big.textContent = on ? 'Smaller' : 'Bigger'; big.setAttribute('aria-pressed', on); draw(); if (on) bodyEl.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(draw, 120); });
   $('#whole').addEventListener('click', () => { const k = rnd(FOUR.length), r = pick(painted(k)); at = [[k, r], [k, r], [k, r], [k, r]]; dx = [0, 0, 0, 0]; draw(); });
+  // Four styles: one drawing, each part in a different rendering (its three painted styles and the
+  // line drawing). Keeps the drawing on screen if all four parts already come from it; pressed again,
+  // the styles move to different parts.
+  $('#fourstyles').addEventListener('click', () => {
+    const full = FOUR.map((d, k) => k).filter(k => FOUR[k].media.length >= 4);
+    const k0 = at[0][0], one = at.every(([k]) => k === k0) && full.includes(k0);
+    const k = one ? k0 : pick(full), rs = FOUR[k].media.map((m, r) => r).slice(0, 4);
+    const was = one ? at.map(([, r]) => r).join() : '';
+    let order;
+    do { order = [...rs]; for (let i = order.length - 1; i > 0; i--) { const j = rnd(i + 1); [order[i], order[j]] = [order[j], order[i]]; } }
+    while (order.join() === was);
+    at = order.map(r => [k, r]); if (!one) dx = [0, 0, 0, 0]; before = null; draw();
+  });
   // One style: keep the four drawings and put them all in one painted style. Drawings rarely share
   // a style, so it picks the one most of them have, and only parts that don't come in it are swapped
   // for a drawing that does. Once all four share a style, pressing again only moves between styles

@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nodal Topology &amp; Rényi–Pleijel Lab</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #121722;
+    --surface-2: #0e131d;
+    --border: #1f2633;
+    --border-hi: #323e54;
+    --text: #e8e4dc;
+    --muted: #8d98a8;
+    --sand: #d9a05b;
+    --pos: #3fb5a8;
+    --neg: #c95d63;
+    --ceil: #e5b567;
+    --ok: #3fb5a8;
+    --warn: #c95d63;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Header */
+  header {
+    background: rgba(14, 19, 29, 0.96);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid rgba(217, 160, 91, 0.45);
+    background: rgba(217, 160, 91, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .brand .sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .tab-btn:hover { color: var(--text); border-color: var(--border-hi); }
+
+  .tab-btn.active {
+    color: var(--ceil);
+    background: rgba(229, 181, 103, 0.1);
+    border-color: rgba(229, 181, 103, 0.55);
+  }
+
+  .about-btn {
+    background: var(--surface);
+    color: var(--ceil);
+    border: 1px solid var(--border-hi);
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .about-btn:hover {
+    background: rgba(229, 181, 103, 0.14);
+    border-color: var(--ceil);
+  }
+
+  /* Split Workspace */
+  .workspace {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* Left/Center Stage */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .stage-bar {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .plate-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 1 / 1;
+    background: #080a0f;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55);
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .plate-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  .readout-bar {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .readout-bar strong { color: var(--text); font-weight: 500; }
+
+  .layer-bar {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .chip {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .chip:hover { color: var(--text); border-color: var(--border-hi); }
+
+  .chip.active {
+    color: var(--text);
+    background: rgba(217, 160, 91, 0.14);
+    border-color: rgba(217, 160, 91, 0.55);
+  }
+
+  .btn-accent {
+    background: rgba(217, 160, 91, 0.12);
+    color: var(--ceil);
+    border: 1px solid rgba(217, 160, 91, 0.45);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  .btn-accent:hover { background: rgba(217, 160, 91, 0.24); }
+
+  /* Right Sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .card-head .hint {
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ceil);
+    font-size: 10.5px;
+  }
+
+  .ctrl-row { display: flex; flex-direction: column; gap: 4px; }
+
+  .ctrl-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .ctrl-label strong { color: var(--text); font-weight: 500; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--sand);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--sand);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+
+  .plot-box {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .plot-box canvas { width: 100%; height: 100%; display: block; }
+
+  /* Telemetry Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .metric-cell {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 7px 8px;
+  }
+
+  .metric-cell.ok { border-color: rgba(63, 181, 168, 0.45); }
+  .metric-cell.warn { border-color: rgba(201, 93, 99, 0.65); background: rgba(201, 93, 99, 0.08); }
+
+  .metric-cell .lbl { font-size: 10px; color: var(--muted); }
+  .metric-cell .val { font-size: 14.5px; font-weight: 600; color: var(--text); margin-top: 2px; }
+  .metric-cell .subval { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+
+  /* Comparison Gauge */
+  .gauge-wrap {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gauge-row {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 7px;
+    font-size: 10.5px;
+  }
+
+  .gauge-track {
+    position: relative;
+    height: 10px;
+    background: #141a26;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .gauge-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.1s ease;
+  }
+
+  .gauge-ceil {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    width: 0;
+    border-left: 1.5px dashed var(--ceil);
+    z-index: 3;
+  }
+
+  .notice-box {
+    background: rgba(141, 152, 168, 0.07);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 7px 9px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .notice-box.amber {
+    background: rgba(229, 181, 103, 0.08);
+    border-color: rgba(229, 181, 103, 0.35);
+    color: #e2c086;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 11, 0.8);
+    backdrop-filter: blur(3px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-panel {
+    width: 100%;
+    max-width: 660px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+
+  .modal-header h2 { font-size: 16px; font-weight: 600; color: var(--ceil); }
+
+  .modal-close {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .modal-close:hover { color: var(--text); border-color: var(--border-hi); }
+
+  .modal-section h3 {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ceil);
+    margin-bottom: 6px;
+  }
+
+  .modal-section p {
+    font-size: 12.5px;
+    color: #cfd5df;
+    line-height: 1.55;
+  }
+
+  .scope-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin-top: 4px;
+  }
+
+  .scope-table th, .scope-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .scope-table th {
+    background: var(--bg);
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .badge-proven {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(63, 181, 168, 0.16);
+    color: var(--pos);
+    border: 1px solid rgba(63, 181, 168, 0.4);
+  }
+
+  .badge-open {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(201, 93, 99, 0.16);
+    color: var(--neg);
+    border: 1px solid rgba(201, 93, 99, 0.4);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d9a05b" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M3 12c4.5-4.5 13.5 4.5 18 0"/>
+        <path d="M12 3c-4.5 4.5 4.5 13.5 0 18"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Nodal Topology &amp; Rényi–Pleijel Lab</h1>
+      <div class="sub mono">160² Energy Integration · 96² Union-Find Persistence · Exact Galerkin Solvers</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <nav class="tabs" id="modeTabs">
+      <button class="tab-btn active" data-mode="1">I. RP² Atlas</button>
+      <button class="tab-btn" data-mode="2">II. Super-Pleijel &amp; Packing</button>
+      <button class="tab-btn" data-mode="3">III. Biharmonic Plates</button>
+      <button class="tab-btn" data-mode="4">IV. Avoided Crossings</button>
+    </nav>
+    <button class="about-btn" id="openAboutBtn">? About</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT/CENTER STAGE -->
+  <section class="stage">
+    <div class="stage-bar">
+      <div class="legend mono">
+        <span><span class="dot" style="background:var(--pos)"></span>w &gt; 0</span>
+        <span><span class="dot" style="background:var(--neg)"></span>w &lt; 0</span>
+        <span><span class="dot" style="background:var(--sand);border-radius:50%"></span>Sand (4,500)</span>
+      </div>
+      <div id="eqLabel" class="mono" style="color:var(--ceil)">λ/π² = 50 · Dirichlet</div>
+    </div>
+
+    <div class="plate-wrap" id="plateWrap">
+      <canvas id="plateCanvas" width="560" height="560"></canvas>
+    </div>
+
+    <div class="readout-bar mono" id="pointerBar">
+      <span>Hover or drag plate to scatter sand &amp; probe</span>
+      <span>[0, 1]²</span>
+    </div>
+
+    <div class="layer-bar">
+      <div class="chip-group">
+        <button class="chip active" id="ovSand">Sand</button>
+        <button class="chip active" id="ovPhase">Phase</button>
+        <button class="chip active" id="ovContours">Contours</button>
+        <button class="chip" id="ovLogAmp">Log |w|</button>
+      </div>
+      <button class="btn-accent" id="scatterBtn">Scatter</button>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="sidebar">
+    <!-- 1. Mode Controls & Secondary Interactive Canvas -->
+    <div class="card">
+      <div id="modeControls" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="card-head" style="margin-top:2px;">
+        <span id="miniTitle">RP² Stereographic Atlas (56×56)</span>
+        <span id="miniHint" class="hint mono">Drag crosshair</span>
+      </div>
+      <div class="plot-box" style="height:220px;cursor:crosshair;">
+        <canvas id="miniCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- 2. Live Topological & Rényi-Pleijel Telemetry -->
+    <div class="card">
+      <div class="card-head">
+        <span>Topological &amp; Rényi–Pleijel Telemetry</span>
+        <span id="telemTag" class="hint mono">160×160</span>
+      </div>
+      <div id="telemetryBody" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- 3. 0D Superlevel-Set Persistence Barcode -->
+    <div class="card">
+      <div class="card-head">
+        <span>0D Persistence Barcode B₀(|f|)</span>
+        <span id="barReadout" class="hint mono">δ = 0.08 · m₀ = —</span>
+      </div>
+      <div class="plot-box" style="height:105px;cursor:ew-resize;">
+        <canvas id="barcodeCanvas"></canvas>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label mono">
+          <span>Threshold δ / max|f|</span>
+          <strong id="deltaVal">0.08</strong>
+        </div>
+        <input type="range" id="deltaSlider" min="0" max="0.50" step="0.01" value="0.08">
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- ABOUT THIS MODEL MODAL -->
+<div class="modal-backdrop" id="aboutModal">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h2>About This Model</h2>
+      <button class="modal-close" id="closeAboutBtn">Close</button>
+    </div>
+
+    <div class="modal-section">
+      <h3>Sand on a Vibrating Plate — Why Raw Counting Is Fragile</h3>
+      <p>
+        When sand is scattered on a vibrating plate, the grains bounce away from moving antinodes and settle along the silent curves where the wave amplitude <em>w(x,y) = 0</em> (the <strong>nodal set</strong>). Those silent lines carve the plate into vibrating patches of opposite phase called <strong>nodal domains</strong>. Simply counting the raw number of patches (<em>ν</em>) is surprisingly fragile: a whisper-quiet ripple can punch dozens of tiny sign-changing pockets into a calm corridor, or a tiny nudge across a symmetry boundary can fracture four-way crossings, causing <em>ν</em> to jump wildly without meaningfully changing the wave's energy.
+      </p>
+      <p style="margin-top:6px;">
+        Weighting each patch by its share of the wave's vibrational energy <em>E<sub>i</sub></em> via <strong>Rényi diversity</strong> (<em>D<sub>1/2</sub></em> or <em>D<sub>1/3</sub></em>) and tracking peak-to-saddle lifetimes via <strong>0D persistence barcodes</strong> restores mathematical stability and ignores ghost ripples.
+      </p>
+    </div>
+
+    <div class="modal-section">
+      <h3>Mathematical Scope: Proven Bounds vs. Open / Excluded Regimes</h3>
+      <table class="scope-table">
+        <thead>
+          <tr>
+            <th>Regime</th>
+            <th>Status</th>
+            <th>Exact Bound / Scope</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Dirichlet Waves</strong><br>(Modes I, II, IV)</td>
+            <td><span class="badge-proven">PROVEN</span></td>
+            <td class="mono">D<sub>1/2</sub>(E) / N<sub>Weyl</sub>(R) ≤ 4 / j<sub>0,1</sub>² ≈ 0.6917</td>
+          </tr>
+          <tr>
+            <td><strong>Clamped Biharmonic</strong><br>(Mode III: w = ∂<sub>n</sub>w = 0)</td>
+            <td><span class="badge-proven">PROVEN</span></td>
+            <td class="mono">D<sub>1/2</sub>(E) / N<sub>Weyl</sub>(k²) ≤ 0.6917. The same bound for D<sub>1/3</sub> is not yet proven.</td>
+          </tr>
+          <tr>
+            <td><strong>Free Kirchhoff–Love</strong><br>(Mode III: Interior only)</td>
+            <td><span class="badge-open">NOT YET PROVEN</span></td>
+            <td class="mono">Conjecture: D<sub>1/3</sub><sup>int</sup>(w) / N<sub>Weyl</sub>(k²) ≤ 0.6917 · √(2/(1+σ))</td>
+          </tr>
+          <tr>
+            <td><strong>Neumann Edges</strong><br>(Mode I: ∂<sub>n</sub>w = 0)</td>
+            <td><span class="badge-open">EXCLUDED</span></td>
+            <td>Ceiling omitted: Faber–Krahn proof requires fixed (w = 0) edges on each domain.</td>
+          </tr>
+          <tr>
+            <td><strong>Free Plate Boundary</strong><br>(Mode III: Boundary domains)</td>
+            <td><span class="badge-open">OPEN</span></td>
+            <td>Full-plate bound including boundary-touching domains &amp; edge waves remains unproven.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="modal-section" style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+      <span class="mono" style="color:var(--ceil);font-size:11.5px;">Interactive mathematical model built with Gemini.</span>
+      <span class="mono" style="color:var(--muted);font-size:11px;">Zero-dependency HTML5 / JS</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // CONSTANTS & GAUSS-LEGENDRE QUADRATURE RULES ON [-1, 1]
+  // =========================================================================
+  const GRID = 160;
+  const GRID2 = GRID * GRID;
+  const PGRID = 96;
+  const PGRID2 = PGRID * PGRID;
+  const SAND_N = 4500;
+  const PI = Math.PI;
+  const J01 = 2.4048255576957727;
+  const PLEIJEL = 4 / (J01 * J01); // 0.6916602...
+  const TWO_OVER_PI = 2 / PI;      // 0.6366197...
+  const NAZAROV_SODIN = 0.0589;
+
+  // 12-point Gauss-Legendre on [-1, 1] (exact up to degree 23)
+  const GL12_X = [
+    -0.9815606342467192, -0.9041172563704749, -0.7699026741943047, -0.5873179542866175,
+    -0.3678314989981802, -0.1252334085114689,  0.1252334085114689,  0.3678314989981802,
+     0.5873179542866175,  0.7699026741943047,  0.9041172563704749,  0.9815606342467192
+  ];
+  const GL12_W = [
+    0.0471753363865118, 0.1069393259953184, 0.1600783285433462, 0.2031674267230659,
+    0.2334925365383548, 0.2491470458134028, 0.2491470458134028, 0.2334925365383548,
+    0.2031674267230659, 0.1600783285433462, 0.1069393259953184, 0.0471753363865118
+  ];
+
+  // 16-point Gauss-Legendre on [-1, 1] (for Mode IV trig-polynomial quadrature)
+  const GL16_X = [
+    -0.9894009349916499, -0.9445750230732326, -0.8656312023878318, -0.7554044083550030,
+    -0.6178762444026438, -0.4580167776572274, -0.2816035507792589, -0.0950125098376374,
+     0.0950125098376374,  0.2816035507792589,  0.4580167776572274,  0.6178762444026438,
+     0.7554044083550030,  0.8656312023878318,  0.9445750230732326,  0.9894009349916499
+  ];
+  const GL16_W = [
+    0.0271524594117541, 0.0622535239386479, 0.0951585116824928, 0.1246289712555339,
+    0.1495959888165767, 0.1691565193950025, 0.1826034150449236, 0.1894506104550685,
+    0.1894506104550685, 0.1826034150449236, 0.1691565193950025, 0.1495959888165767,
+    0.1246289712555339, 0.0951585116824928, 0.0622535239386479, 0.0271524594117541
+  ];
+
+  // =========================================================================
+  // GLOBAL STATE
+  // =========================================================================
+  const state = {
+    mode: 1,
+    delta: 0.08,
+    ov: { sand: true, phase: true, contours: true, logAmp: false },
+    m1: { bc: 'dirichlet', lam: 50, u: 0.34, v: 0.24 },
+    m2: {
+      preset: 'ripple',
+      K: 14, eps: 0.06,
+      eta: 0.30, randTerms: [],
+      sternS: 0.96,
+      packCut: 50, packInit: 'checker', packTerms: [], packHistory: []
+    },
+    m3: { bc: 'clamped', sigma: 0.34, k: 3 },
+    m4: { eps: 42, k: 7 }
+  };
+
+  // 160x160 Field & Domain Buffers
+  const W = new Float32Array(GRID2);
+  const domId = new Int32Array(GRID2);
+  const domTouch = new Uint8Array(GRID2); // indexed by domId
+  let maxAbsW = 1.0;
+  const bfsQ = new Int32Array(GRID2);
+
+  // 96x96 Persistence Union-Find Buffers
+  const WP = new Float32Array(PGRID2);
+  const ufPar = new Int32Array(PGRID2);
+  const ufBirth = new Float32Array(PGRID2);
+  const ufAct = new Uint8Array(PGRID2);
+  const ufOrd = new Int32Array(PGRID2);
+  let bars = [];
+  let coarseCurve = [];
+
+  // Telemetry Metrics
+  const met = {
+    nu: 1, nuInt: 0, nuBdy: 0,
+    D12: 1, D13: 1, D13int: 0, EintFrac: 0,
+    R: 1, NWeyl: 1, NDisc: 1, k2: 1
+  };
+
+  // Sand Particles
+  const sandX = new Float32Array(SAND_N);
+  const sandY = new Float32Array(SAND_N);
+
+  // Offscreen Plate Buffer
+  const offField = document.createElement('canvas');
+  offField.width = GRID;
+  offField.height = GRID;
+  const offFieldCtx = offField.getContext('2d');
+  const offFieldImg = offFieldCtx.createImageData(GRID, GRID);
+
+  // =========================================================================
+  // UTILITY: DISCRETE DIRICHLET EIGENVALUE COUNT N(lambda_max)
+  // =========================================================================
+  function countDirichletModes(lamOverPi2) {
+    let c = 0;
+    const lim = Math.floor(Math.sqrt(lamOverPi2));
+    for (let p = 1; p <= lim; p++)
+      for (let q = 1; q <= lim; q++)
+        if (p * p + q * q <= lamOverPi2 + 1e-9) c++;
+    return c;
+  }
+
+  // =========================================================================
+  // SYMMETRIC JACOBI EIGENSOLVER (Float64)
+  // =========================================================================
+  function jacobi(A, n, maxSweeps = 40) {
+    const M = new Float64Array(A);
+    const V = new Float64Array(n * n);
+    for (let i = 0; i < n; i++) V[i * n + i] = 1;
+
+    for (let sw = 0; sw < maxSweeps; sw++) {
+      let off = 0;
+      for (let p = 0; p < n - 1; p++)
+        for (let q = p + 1; q < n; q++) off += M[p * n + q] * M[p * n + q];
+      if (off < 1e-18) break;
+
+      for (let p = 0; p < n - 1; p++) {
+        for (let q = p + 1; q < n; q++) {
+          const apq = M[p * n + q];
+          if (Math.abs(apq) < 1e-13) continue;
+          const app = M[p * n + p], aqq = M[q * n + q];
+          const tau = (aqq - app) / (2 * apq);
+          const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+          const c = 1 / Math.sqrt(1 + t * t), s = t * c;
+
+          M[p * n + p] = app - t * apq;
+          M[q * n + q] = aqq + t * apq;
+          M[p * n + q] = M[q * n + p] = 0;
+
+          for (let r = 0; r < n; r++) {
+            if (r !== p && r !== q) {
+              const arp = M[r * n + p], arq = M[r * n + q];
+              M[r * n + p] = M[p * n + r] = c * arp - s * arq;
+              M[r * n + q] = M[q * n + r] = s * arp + c * arq;
+            }
+            const vrp = V[r * n + p], vrq = V[r * n + q];
+            V[r * n + p] = c * vrp - s * vrq;
+            V[r * n + q] = s * vrp + c * vrq;
+          }
+        }
+      }
+    }
+
+    const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => M[a * n + a] - M[b * n + b]);
+    const vals = new Float64Array(n);
+    const vecs = new Float64Array(n * n);
+    for (let j = 0; j < n; j++) {
+      vals[j] = M[idx[j] * n + idx[j]];
+      for (let r = 0; r < n; r++) vecs[r * n + j] = V[r * n + idx[j]];
+    }
+    return { vals, vecs };
+  }
+
+  // =========================================================================
+  // MODE I: RP^2 ATLAS (56x56 DISK, CACHED)
+  // =========================================================================
+  const ATLAS_N = 56;
+  const atlasCache = {};
+  const M1_MODES = {
+    50: [[1, 7], [7, 1], [5, 5]],
+    65: [[1, 8], [8, 1], [4, 7]]
+  };
+
+  function quickCount(arr, N, vis, q) {
+    const sz = N * N;
+    vis.fill(0);
+    let cnt = 0;
+    for (let i = 0; i < sz; i++) {
+      if (vis[i] || Math.abs(arr[i]) < 1e-6) continue;
+      const pos = arr[i] > 0;
+      cnt++;
+      let h = 0, t = 0;
+      vis[i] = 1; q[t++] = i;
+      while (h < t) {
+        const cur = q[h++];
+        const x = cur % N, y = (cur - x) / N;
+        if (x > 0 && !vis[cur - 1] && (pos ? arr[cur - 1] > 1e-6 : arr[cur - 1] < -1e-6)) { vis[cur - 1] = 1; q[t++] = cur - 1; }
+        if (x < N - 1 && !vis[cur + 1] && (pos ? arr[cur + 1] > 1e-6 : arr[cur + 1] < -1e-6)) { vis[cur + 1] = 1; q[t++] = cur + 1; }
+        if (y > 0 && !vis[cur - N] && (pos ? arr[cur - N] > 1e-6 : arr[cur - N] < -1e-6)) { vis[cur - N] = 1; q[t++] = cur - N; }
+        if (y < N - 1 && !vis[cur + N] && (pos ? arr[cur + N] > 1e-6 : arr[cur + N] < -1e-6)) { vis[cur + N] = 1; q[t++] = cur + N; }
+      }
+    }
+    return cnt;
+  }
+
+  function getRP2Atlas(bc, lam) {
+    const key = `${bc}_${lam}`;
+    if (atlasCache[key]) return atlasCache[key];
+
+    const AN = 68;
+    const tmp = new Float32Array(AN * AN);
+    const vis = new Uint8Array(AN * AN);
+    const q = new Int32Array(AN * AN);
+    const pairs = M1_MODES[lam];
+    const fn = bc === 'dirichlet' ? Math.sin : Math.cos;
+    const fx = pairs.map(([m]) => Float32Array.from({ length: AN }, (_, i) => fn(m * PI * i / (AN - 1))));
+    const fy = pairs.map(([, n]) => Float32Array.from({ length: AN }, (_, j) => fn(n * PI * j / (AN - 1))));
+
+    const off = document.createElement('canvas');
+    off.width = ATLAS_N; off.height = ATLAS_N;
+    const ctx = off.getContext('2d');
+    const img = ctx.createImageData(ATLAS_N, ATLAS_N);
+    const counts = new Int16Array(ATLAS_N * ATLAS_N);
+    let minC = 9999, maxC = 1;
+
+    for (let py = 0; py < ATLAS_N; py++) {
+      const v = 1 - 2 * py / (ATLAS_N - 1);
+      for (let px = 0; px < ATLAS_N; px++) {
+        const u = 2 * px / (ATLAS_N - 1) - 1;
+        const r2 = u * u + v * v;
+        const idx = py * ATLAS_N + px;
+        if (r2 > 1.001) { counts[idx] = -1; continue; }
+        const d = 1 + r2;
+        const c1 = 2 * u / d, c2 = 2 * v / d, c3 = (1 - r2) / d;
+        for (let j = 0; j < AN; j++) {
+          const ro = j * AN;
+          for (let i = 0; i < AN; i++) {
+            tmp[ro + i] = c1 * fx[0][i] * fy[0][j] + c2 * fx[1][i] * fy[1][j] + c3 * fx[2][i] * fy[2][j];
+          }
+        }
+        const nu = quickCount(tmp, AN, vis, q);
+        counts[idx] = nu;
+        if (nu < minC) minC = nu;
+        if (nu > maxC) maxC = nu;
+      }
+    }
+
+    const span = Math.max(1, maxC - minC);
+    for (let i = 0; i < ATLAS_N * ATLAS_N; i++) {
+      const p = i * 4, c = counts[i];
+      if (c < 0) {
+        img.data[p] = 11; img.data[p + 1] = 14; img.data[p + 2] = 20; img.data[p + 3] = 255;
+      } else {
+        const t = (c - minC) / span;
+        img.data[p] = Math.round(22 + 195 * Math.pow(t, 1.25));
+        img.data[p + 1] = Math.round(50 + 130 * Math.sin(t * PI * 0.85));
+        img.data[p + 2] = Math.round(88 + 65 * (1 - t));
+        img.data[p + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    atlasCache[key] = off;
+    return off;
+  }
+
+  // =========================================================================
+  // MODE II: RANDOM WAVE & BAND-LIMITED D_{1/2} PACKING PROBE
+  // =========================================================================
+  function resampleRandom() {
+    const L = 100, minL = (1 - state.m2.eta) * L, mMax = 10;
+    const terms = [];
+    let n2 = 0;
+    for (let p = 1; p <= mMax; p++) {
+      for (let q = 1; q <= mMax; q++) {
+        const s = p * p + q * q;
+        if (s >= minL && s <= L) {
+          const g = Math.sqrt(-2 * Math.log(Math.max(1e-7, Math.random()))) * Math.cos(2 * PI * Math.random());
+          terms.push({ p, q, c: g });
+          n2 += g * g;
+        }
+      }
+    }
+    if (!terms.length) terms.push({ p: 6, q: 8, c: 1 });
+    else { const inv = 1 / Math.sqrt(n2); terms.forEach(t => t.c *= inv); }
+    state.m2.randTerms = terms;
+  }
+
+  function initPackingState() {
+    const cut = state.m2.packCut;
+    const lim = Math.floor(Math.sqrt(cut));
+    const terms = [];
+    let maxM = 1;
+    for (let p = 1; p <= lim; p++) {
+      for (let q = 1; q <= lim; q++) {
+        if (p * p + q * q <= cut) {
+          terms.push({ p, q, c: 0 });
+          if (p === q && p > maxM) maxM = p;
+        }
+      }
+    }
+    if (state.m2.packInit === 'checker') {
+      terms.forEach(t => { t.c = (t.p === maxM && t.q === maxM) ? 1.0 : 0.0; });
+    } else {
+      let n2 = 0;
+      terms.forEach(t => {
+        t.c = (Math.random() - 0.5) * 2;
+        n2 += t.c * t.c;
+      });
+      const inv = 1 / Math.sqrt(n2 || 1);
+      terms.forEach(t => t.c *= inv);
+    }
+    state.m2.packTerms = terms;
+    state.m2.packHistory = [evalPackingObjective(terms)];
+  }
+
+  // Fast 80x80 D_{1/2}/N_Weyl(R) evaluator for 40-step hill climb
+  const OPT_N = 80;
+  const optW = new Float32Array(OPT_N * OPT_N);
+  const optVis = new Uint8Array(OPT_N * OPT_N);
+  const optQ = new Int32Array(OPT_N * OPT_N);
+
+  function evalPackingObjective(terms) {
+    let R = 0, n2 = 0;
+    for (let i = 0; i < terms.length; i++) {
+      const c2 = terms[i].c * terms[i].c;
+      n2 += c2;
+      R += PI * PI * (terms[i].p * terms[i].p + terms[i].q * terms[i].q) * c2;
+    }
+    if (n2 < 1e-12) return 0;
+    R /= n2;
+    const NW = R / (4 * PI);
+
+    // Precompute 1D sines up to max p,q
+    const maxK = 10;
+    const sinTab = [];
+    for (let k = 0; k <= maxK; k++) {
+      const a = new Float32Array(OPT_N);
+      for (let i = 0; i < OPT_N; i++) a[i] = Math.SQRT2 * Math.sin(k * PI * i / (OPT_N - 1));
+      sinTab.push(a);
+    }
+
+    optW.fill(0);
+    for (let t = 0; t < terms.length; t++) {
+      const c = terms[t].c;
+      if (Math.abs(c) < 1e-6) continue;
+      const sx = sinTab[terms[t].p], sy = sinTab[terms[t].q];
+      for (let j = 0; j < OPT_N; j++) {
+        const ro = j * OPT_N, cy = c * sy[j];
+        for (let i = 0; i < OPT_N; i++) optW[ro + i] += cy * sx[i];
+      }
+    }
+
+    optVis.fill(0);
+    let totE = 0, s12 = 0;
+    const ens = [];
+    for (let i = 0; i < OPT_N * OPT_N; i++) {
+      if (optVis[i] || Math.abs(optW[i]) < 1e-6) continue;
+      const pos = optW[i] > 0;
+      let e = 0, h = 0, tail = 0;
+      optVis[i] = 1; optQ[tail++] = i;
+      while (h < tail) {
+        const cur = optQ[h++];
+        const v = optW[cur];
+        e += v * v;
+        const x = cur % OPT_N, y = (cur - x) / OPT_N;
+        if (x > 0 && !optVis[cur - 1] && (pos ? optW[cur - 1] > 1e-6 : optW[cur - 1] < -1e-6)) { optVis[cur - 1] = 1; optQ[tail++] = cur - 1; }
+        if (x < OPT_N - 1 && !optVis[cur + 1] && (pos ? optW[cur + 1] > 1e-6 : optW[cur + 1] < -1e-6)) { optVis[cur + 1] = 1; optQ[tail++] = cur + 1; }
+        if (y > 0 && !optVis[cur - OPT_N] && (pos ? optW[cur - OPT_N] > 1e-6 : optW[cur - OPT_N] < -1e-6)) { optVis[cur - OPT_N] = 1; optQ[tail++] = cur - OPT_N; }
+        if (y < OPT_N - 1 && !optVis[cur + OPT_N] && (pos ? optW[cur + OPT_N] > 1e-6 : optW[cur + OPT_N] < -1e-6)) { optVis[cur + OPT_N] = 1; optQ[tail++] = cur + OPT_N; }
+      }
+      ens.push(e); totE += e;
+    }
+    const inv = totE > 0 ? 1 / totE : 1;
+    for (let i = 0; i < ens.length; i++) s12 += Math.sqrt(ens[i] * inv);
+    return (s12 * s12) / NW;
+  }
+
+  function runPackingHillClimb() {
+    if (!state.m2.packTerms.length) initPackingState();
+    const terms = state.m2.packTerms;
+    let best = evalPackingObjective(terms);
+    for (let step = 0; step < 40; step++) {
+      const scale = 0.25 * (1 - step / 45) + 0.02;
+      const cand = terms.map(t => ({ p: t.p, q: t.q, c: t.c }));
+      // Perturb 3 random modes
+      for (let k = 0; k < 3; k++) {
+        const idx = Math.floor(Math.random() * cand.length);
+        cand[idx].c += (Math.random() - 0.5) * 2 * scale;
+      }
+      let n2 = 0;
+      cand.forEach(t => n2 += t.c * t.c);
+      const inv = 1 / Math.sqrt(n2 || 1);
+      cand.forEach(t => t.c *= inv);
+
+      const val = evalPackingObjective(cand);
+      if (val > best) {
+        best = val;
+        for (let i = 0; i < terms.length; i++) terms[i].c = cand[i].c;
+      }
+      state.m2.packHistory.push(best);
+    }
+    recompute();
+  }
+
+  // =========================================================================
+  // MODE III: BIHARMONIC PLATES (12-PT GAUSS-LEGENDRE, PARITY-DECOMPOSED)
+  // =========================================================================
+  function legendre(k, t) {
+    if (k === 0) return [1, 0, 0];
+    if (k === 1) return [t, 1, 0];
+    let p0 = 1, p1 = t, d0 = 0, d1 = 1, dd0 = 0, dd1 = 0;
+    for (let n = 2; n <= k; n++) {
+      const pn = ((2 * n - 1) * t * p1 - (n - 1) * p0) / n;
+      const dn = ((2 * n - 1) * (p1 + t * d1) - (n - 1) * d0) / n;
+      const ddn = ((2 * n - 1) * (2 * d1 + t * dd1) - (n - 1) * dd0) / n;
+      p0 = p1; p1 = pn; d0 = d1; d1 = dn; dd0 = dd1; dd1 = ddn;
+    }
+    return [p1, d1, dd1];
+  }
+
+  function build1DParity(bc) {
+    const buildSet = (degs) => {
+      const m = degs.length, Q = 12;
+      const V = [], D1 = [], D2 = [], R = [];
+      for (let a = 0; a < m; a++) {
+        const k = degs[a];
+        const v = new Float64Array(Q), d1 = new Float64Array(Q), d2 = new Float64Array(Q);
+        for (let q = 0; q < Q; q++) {
+          const t = GL12_X[q];
+          const [p, dp, d2p] = legendre(k, t);
+          if (bc === 'free') {
+            v[q] = p; d1[q] = 2 * dp; d2[q] = 4 * d2p;
+          } else {
+            const u = 1 - t * t, w = u * u, dw = -4 * t * u, d2w = 12 * t * t - 4;
+            v[q] = w * p;
+            d1[q] = 2 * (dw * p + w * dp);
+            d2[q] = 4 * (d2w * p + 2 * dw * dp + w * d2p);
+          }
+        }
+        const coeff = new Float64Array(m);
+        coeff[a] = 1;
+        for (let b = 0; b < a; b++) {
+          let dot = 0;
+          for (let q = 0; q < Q; q++) dot += 0.5 * GL12_W[q] * v[q] * V[b][q];
+          for (let q = 0; q < Q; q++) { v[q] -= dot * V[b][q]; d1[q] -= dot * D1[b][q]; d2[q] -= dot * D2[b][q]; }
+          for (let c = 0; c < m; c++) coeff[c] -= dot * R[b][c];
+        }
+        let n2 = 0;
+        for (let q = 0; q < Q; q++) n2 += 0.5 * GL12_W[q] * v[q] * v[q];
+        const inv = 1 / Math.sqrt(n2);
+        for (let q = 0; q < Q; q++) { v[q] *= inv; d1[q] *= inv; d2[q] *= inv; }
+        for (let c = 0; c < m; c++) coeff[c] *= inv;
+        V.push(v); D1.push(d1); D2.push(d2); R.push(coeff);
+      }
+
+      const A = new Float64Array(m * m), C = new Float64Array(m * m), D = new Float64Array(m * m);
+      for (let p = 0; p < m; p++) {
+        for (let r = 0; r < m; r++) {
+          let sA = 0, sC = 0, sD = 0;
+          for (let q = 0; q < Q; q++) {
+            const w = 0.5 * GL12_W[q];
+            sA += w * D2[p][q] * D2[r][q];
+            sC += w * D2[p][q] * V[r][q];
+            sD += w * D1[p][q] * D1[r][q];
+          }
+          A[p * m + r] = sA; C[p * m + r] = sC; D[p * m + r] = sD;
+        }
+      }
+
+      const grid = [];
+      for (let a = 0; a < m; a++) {
+        const arr = new Float32Array(GRID);
+        for (let g = 0; g < GRID; g++) {
+          const t = 2 * g / (GRID - 1) - 1;
+          const wf = bc === 'clamped' ? (1 - t * t) * (1 - t * t) : 1;
+          let s = 0;
+          for (let b = 0; b <= a; b++) s += R[a][b] * wf * legendre(degs[b], t)[0];
+          arr[g] = s;
+        }
+        grid.push(arr);
+      }
+      return { m, A, C, D, grid };
+    };
+    return { even: buildSet([0, 2, 4]), odd: buildSet([1, 3, 5]) };
+  }
+
+  const bh = { clamped: null, free: null, freeTracks: null, modes: [] };
+
+  function solveBiharmonic(bc, sigma) {
+    const sets = bc === 'clamped' ? bh.clamped : bh.free;
+    const parities = [['even', 'even'], ['even', 'odd'], ['odd', 'even'], ['odd', 'odd']];
+    const all = [];
+
+    for (const [px, py] of parities) {
+      const bx = sets[px], by = sets[py];
+      const mx = bx.m, my = by.m, dim = mx * my;
+      const K = new Float64Array(dim * dim);
+      for (let p = 0; p < mx; p++) {
+        for (let q = 0; q < my; q++) {
+          const row = p * my + q;
+          for (let r = 0; r < mx; r++) {
+            for (let s = 0; s < my; s++) {
+              const col = r * my + s;
+              let val = 0;
+              if (q === s) val += bx.A[p * mx + r];
+              if (p === r) val += by.A[q * my + s];
+              if (bc === 'clamped') {
+                val += bx.C[p * mx + r] * by.C[s * my + q] + bx.C[r * mx + p] * by.C[q * my + s];
+              } else {
+                val += sigma * (bx.C[p * mx + r] * by.C[s * my + q] + bx.C[r * mx + p] * by.C[q * my + s]);
+                val += 2 * (1 - sigma) * bx.D[p * mx + r] * by.D[q * my + s];
+              }
+              K[row * dim + col] = val;
+            }
+          }
+        }
+      }
+      const res = jacobi(K, dim, 30);
+      for (let j = 0; j < dim; j++) {
+        const mu = Math.max(0, res.vals[j]);
+        if (bc === 'free' && mu < 1e-4) continue; // discard 3 rigid-body zero modes
+        const vec = new Float64Array(dim);
+        for (let r = 0; r < dim; r++) vec[r] = res.vecs[r * dim + j];
+        all.push({ mu, vec, px, py, mx, my });
+      }
+    }
+    all.sort((a, b) => a.mu - b.mu);
+    return all;
+  }
+
+  function ensureBiharmonic() {
+    if (!bh.clamped) {
+      bh.clamped = build1DParity('clamped');
+      bh.free = build1DParity('free');
+    }
+    if (!bh.freeTracks) {
+      bh.freeTracks = [];
+      for (let s = 0; s <= 16; s++) {
+        const sig = (s / 16) * 0.49;
+        const ms = solveBiharmonic('free', sig);
+        bh.freeTracks.push({ sigma: sig, k2: ms.slice(0, 12).map(m => Math.sqrt(m.mu)) });
+      }
+    }
+  }
+
+  // =========================================================================
+  // MODE IV: 25-STATE DIRICHLET AVOIDED CROSSINGS (16-PT GAUSS-LEGENDRE)
+  // =========================================================================
+  const QN = 5, QDIM = 25;
+  const qm = { ready: false, H0: new Float64Array(QDIM), V: new Float64Array(QDIM * QDIM), sinG: [], tracks: [], cur: null };
+
+  function ensureQuantum() {
+    if (qm.ready) return;
+    const Ix = new Float64Array(25), Icos = new Float64Array(25), Isin = new Float64Array(25);
+    for (let p = 1; p <= QN; p++) {
+      for (let r = 1; r <= QN; r++) {
+        let sx = 0, sc = 0, ss = 0;
+        for (let q = 0; q < 16; q++) {
+          const x = 0.5 * (GL16_X[q] + 1), w = 0.5 * GL16_W[q];
+          const prod = 2 * Math.sin(p * PI * x) * Math.sin(r * PI * x);
+          sx += w * (x - 0.5) * prod;
+          sc += w * Math.cos(2 * PI * x) * prod;
+          ss += w * Math.sin(PI * x) * prod;
+        }
+        const idx = (p - 1) * QN + (r - 1);
+        Ix[idx] = sx; Icos[idx] = sc; Isin[idx] = ss;
+      }
+    }
+
+    // V(x,y) = (x - 0.5)(y - 0.5) + 0.45 * cos(2*pi*x) * sin(pi*y)
+    for (let a = 0; a < QDIM; a++) {
+      const p1 = Math.floor(a / QN), q1 = a % QN;
+      qm.H0[a] = PI * PI * ((p1 + 1) * (p1 + 1) + (q1 + 1) * (q1 + 1));
+      for (let b = a; b < QDIM; b++) {
+        const p2 = Math.floor(b / QN), q2 = b % QN;
+        const val = Ix[p1 * QN + p2] * Ix[q1 * QN + q2] + 0.45 * Icos[p1 * QN + p2] * Isin[q1 * QN + q2];
+        qm.V[a * QDIM + b] = qm.V[b * QDIM + a] = val;
+      }
+    }
+
+    qm.sinG = Array.from({ length: QN }, (_, p) =>
+      Float32Array.from({ length: GRID }, (_, i) => Math.SQRT2 * Math.sin((p + 1) * PI * i / (GRID - 1)))
+    );
+
+    qm.tracks = [];
+    for (let s = 0; s <= 40; s++) {
+      const eps = (s / 40) * 120;
+      qm.tracks.push({ eps, vals: solveQuantum(eps).vals.slice(0, 18) });
+    }
+    qm.ready = true;
+  }
+
+  function solveQuantum(eps) {
+    const H = new Float64Array(QDIM * QDIM);
+    for (let i = 0; i < QDIM; i++)
+      for (let j = 0; j < QDIM; j++)
+        H[i * QDIM + j] = (i === j ? qm.H0[i] : 0) + eps * qm.V[i * QDIM + j];
+    return jacobi(H, QDIM, 35);
+  }
+
+  // =========================================================================
+  // FIELD EVALUATION ON 160x160 GRID
+  // =========================================================================
+  function evaluateField() {
+    let maxA = 1e-9;
+
+    if (state.mode === 1) {
+      const { u, v, bc, lam } = state.m1;
+      const r2 = u * u + v * v, d = 1 + r2;
+      const cs = [2 * u / d, 2 * v / d, (1 - r2) / d];
+      const pairs = M1_MODES[lam];
+      const fn = bc === 'dirichlet' ? Math.sin : Math.cos;
+      const fx = pairs.map(([m]) => Float32Array.from({ length: GRID }, (_, i) => fn(m * PI * i / (GRID - 1))));
+      const fy = pairs.map(([, n]) => Float32Array.from({ length: GRID }, (_, j) => fn(n * PI * j / (GRID - 1))));
+
+      for (let j = 0; j < GRID; j++) {
+        const ro = j * GRID;
+        for (let i = 0; i < GRID; i++) {
+          const val = cs[0] * fx[0][i] * fy[0][j] + cs[1] * fx[1][i] * fy[1][j] + cs[2] * fx[2][i] * fy[2][j];
+          W[ro + i] = val;
+          if (Math.abs(val) > maxA) maxA = Math.abs(val);
+        }
+      }
+      met.R = lam * PI * PI;
+      met.NWeyl = met.R / (4 * PI);
+      met.NDisc = countDirichletModes(lam);
+
+    } else if (state.mode === 2) {
+      if (state.m2.preset === 'ripple') {
+        const { K, eps } = state.m2;
+        const norm = 1 / Math.sqrt(1 + eps * eps);
+        const s1x = Float32Array.from({ length: GRID }, (_, i) => Math.sin(PI * i / (GRID - 1)));
+        const s3x = Float32Array.from({ length: GRID }, (_, i) => Math.sin(3 * PI * i / (GRID - 1)));
+        const sKx = Float32Array.from({ length: GRID }, (_, i) => Math.sin(K * PI * i / (GRID - 1)));
+        const sq2 = Math.SQRT2;
+
+        for (let j = 0; j < GRID; j++) {
+          const ro = j * GRID;
+          const uy = s1x[j] + s3x[j], s1y = s1x[j], sKy = sKx[j];
+          for (let i = 0; i < GRID; i++) {
+            const uCross = (s1x[i] + s3x[i]) * uy;
+            const rK = sq2 * (s1x[i] * sKy + sKx[i] * s1y);
+            const val = (uCross + eps * rK) * norm;
+            W[ro + i] = val;
+            if (Math.abs(val) > maxA) maxA = Math.abs(val);
+          }
+        }
+        met.R = PI * PI * (10 + eps * eps * (1 + K * K)) / (1 + eps * eps);
+        met.NDisc = countDirichletModes(1 + K * K);
+
+      } else if (state.m2.preset === 'random') {
+        if (!state.m2.randTerms.length) resampleRandom();
+        const terms = state.m2.randTerms;
+        let R = 0;
+        const sx = terms.map(t => {
+          R += PI * PI * (t.p * t.p + t.q * t.q) * t.c * t.c;
+          return Float32Array.from({ length: GRID }, (_, i) => Math.SQRT2 * Math.sin(t.p * PI * i / (GRID - 1)));
+        });
+        const sy = terms.map(t =>
+          Float32Array.from({ length: GRID }, (_, j) => Math.SQRT2 * Math.sin(t.q * PI * j / (GRID - 1)))
+        );
+        for (let j = 0; j < GRID; j++) {
+          const ro = j * GRID;
+          for (let i = 0; i < GRID; i++) {
+            let val = 0;
+            for (let t = 0; t < terms.length; t++) val += terms[t].c * sx[t][i] * sy[t][j];
+            W[ro + i] = val;
+            if (Math.abs(val) > maxA) maxA = Math.abs(val);
+          }
+        }
+        met.R = R;
+        met.NDisc = countDirichletModes(100);
+
+      } else if (state.m2.preset === 'stern') {
+        const s = state.m2.sternS;
+        const s5 = Float32Array.from({ length: GRID }, (_, i) => Math.sin(5 * PI * i / (GRID - 1)));
+        const s8 = Float32Array.from({ length: GRID }, (_, i) => Math.sin(8 * PI * i / (GRID - 1)));
+        for (let j = 0; j < GRID; j++) {
+          const ro = j * GRID;
+          for (let i = 0; i < GRID; i++) {
+            const val = s5[i] * s8[j] + s * s8[i] * s5[j];
+            W[ro + i] = val;
+            if (Math.abs(val) > maxA) maxA = Math.abs(val);
+          }
+        }
+        met.R = 89 * PI * PI;
+        met.NDisc = countDirichletModes(89);
+
+      } else {
+        if (!state.m2.packTerms.length) initPackingState();
+        const terms = state.m2.packTerms;
+        let R = 0;
+        const sx = terms.map(t => {
+          R += PI * PI * (t.p * t.p + t.q * t.q) * t.c * t.c;
+          return Float32Array.from({ length: GRID }, (_, i) => Math.SQRT2 * Math.sin(t.p * PI * i / (GRID - 1)));
+        });
+        const sy = terms.map(t =>
+          Float32Array.from({ length: GRID }, (_, j) => Math.SQRT2 * Math.sin(t.q * PI * j / (GRID - 1)))
+        );
+        for (let j = 0; j < GRID; j++) {
+          const ro = j * GRID;
+          for (let i = 0; i < GRID; i++) {
+            let val = 0;
+            for (let t = 0; t < terms.length; t++) val += terms[t].c * sx[t][i] * sy[t][j];
+            W[ro + i] = val;
+            if (Math.abs(val) > maxA) maxA = Math.abs(val);
+          }
+        }
+        met.R = R;
+        met.NDisc = terms.length;
+      }
+      met.NWeyl = met.R / (4 * PI);
+
+    } else if (state.mode === 3) {
+      ensureBiharmonic();
+      bh.modes = solveBiharmonic(state.m3.bc, state.m3.sigma);
+      const m = bh.modes[Math.min(bh.modes.length - 1, state.m3.k - 1)];
+      const sets = state.m3.bc === 'clamped' ? bh.clamped : bh.free;
+      const gx = sets[m.px].grid, gy = sets[m.py].grid;
+
+      for (let j = 0; j < GRID; j++) {
+        const ro = j * GRID;
+        const rowC = new Float64Array(m.mx);
+        for (let p = 0; p < m.mx; p++)
+          for (let q = 0; q < m.my; q++) rowC[p] += m.vec[p * m.my + q] * gy[q][j];
+        for (let i = 0; i < GRID; i++) {
+          let val = 0;
+          for (let p = 0; p < m.mx; p++) val += rowC[p] * gx[p][i];
+          W[ro + i] = val;
+          if (Math.abs(val) > maxA) maxA = Math.abs(val);
+        }
+      }
+      met.k2 = Math.sqrt(m.mu);
+      met.R = met.k2;
+      met.NWeyl = met.k2 / (4 * PI);
+      met.NDisc = state.m3.k;
+
+    } else if (state.mode === 4) {
+      ensureQuantum();
+      qm.cur = solveQuantum(state.m4.eps);
+      const col = state.m4.k - 1;
+      let kineticR = 0;
+      for (let r = 0; r < QDIM; r++) {
+        const c = qm.cur.vecs[r * QDIM + col];
+        kineticR += qm.H0[r] * c * c;
+      }
+      for (let j = 0; j < GRID; j++) {
+        const ro = j * GRID;
+        const rowC = new Float64Array(QN);
+        for (let p = 0; p < QN; p++)
+          for (let q = 0; q < QN; q++) rowC[p] += qm.cur.vecs[(p * QN + q) * QDIM + col] * qm.sinG[q][j];
+        for (let i = 0; i < GRID; i++) {
+          let val = 0;
+          for (let p = 0; p < QN; p++) val += rowC[p] * qm.sinG[p][i];
+          W[ro + i] = val;
+          if (Math.abs(val) > maxA) maxA = Math.abs(val);
+        }
+      }
+      met.R = kineticR;
+      met.NWeyl = met.R / (4 * PI);
+      met.NDisc = state.m4.k;
+    }
+
+    maxAbsW = maxA;
+  }
+
+  // =========================================================================
+  // 160x160 DOMAIN ANALYSIS + 96x96 EXACT UNION-FIND 0D PERSISTENCE
+  // =========================================================================
+  function analyzeField() {
+    domId.fill(0);
+    const energies = [], isInt = [];
+    let totE = 0, cnt = 0, intCnt = 0, intE = 0;
+    const thr = maxAbsW * 1e-7;
+
+    for (let idx = 0; idx < GRID2; idx++) {
+      if (domId[idx] !== 0 || Math.abs(W[idx]) <= thr) continue;
+      const pos = W[idx] > 0;
+      cnt++;
+      let e = 0, touches = false;
+      let h = 0, t = 0;
+      domId[idx] = cnt;
+      bfsQ[t++] = idx;
+
+      while (h < t) {
+        const cur = bfsQ[h++];
+        const v = W[cur];
+        e += v * v;
+        const x = cur % GRID, y = (cur - x) / GRID;
+        if (x === 0 || x === GRID - 1 || y === 0 || y === GRID - 1) touches = true;
+
+        if (x > 0 && domId[cur - 1] === 0 && (pos ? W[cur - 1] > thr : W[cur - 1] < -thr)) { domId[cur - 1] = cnt; bfsQ[t++] = cur - 1; }
+        if (x < GRID - 1 && domId[cur + 1] === 0 && (pos ? W[cur + 1] > thr : W[cur + 1] < -thr)) { domId[cur + 1] = cnt; bfsQ[t++] = cur + 1; }
+        if (y > 0 && domId[cur - GRID] === 0 && (pos ? W[cur - GRID] > thr : W[cur - GRID] < -thr)) { domId[cur - GRID] = cnt; bfsQ[t++] = cur - GRID; }
+        if (y < GRID - 1 && domId[cur + GRID] === 0 && (pos ? W[cur + GRID] > thr : W[cur + GRID] < -thr)) { domId[cur + GRID] = cnt; bfsQ[t++] = cur + GRID; }
+      }
+      energies.push(e);
+      isInt.push(!touches);
+      if (cnt < GRID2) domTouch[cnt] = touches ? 1 : 0;
+      totE += e;
+      if (!touches) { intCnt++; intE += e; }
+    }
+
+    let s12 = 0, s13 = 0, s13int = 0;
+    const invE = totE > 0 ? 1 / totE : 1;
+    for (let i = 0; i < energies.length; i++) {
+      const pi = energies[i] * invE;
+      s12 += Math.sqrt(pi);
+      const cbr = Math.cbrt(pi);
+      s13 += cbr;
+      if (isInt[i]) s13int += cbr;
+    }
+    met.nu = cnt;
+    met.nuInt = intCnt;
+    met.nuBdy = cnt - intCnt;
+    met.EintFrac = intE * invE;
+    met.D12 = s12 * s12;
+    met.D13 = Math.pow(s13, 1.5);
+    met.D13int = Math.pow(s13int, 1.5);
+
+    // 96x96 Exact Union-Find 0D Superlevel-Set Persistence
+    const invM = 1 / maxAbsW;
+    for (let j = 0; j < PGRID; j++) {
+      const sy = Math.min(GRID - 1, Math.round(j * (GRID - 1) / (PGRID - 1)));
+      for (let i = 0; i < PGRID; i++) {
+        const sx = Math.min(GRID - 1, Math.round(i * (GRID - 1) / (PGRID - 1)));
+        WP[j * PGRID + i] = W[sy * GRID + sx] * invM;
+      }
+    }
+
+    bars = [];
+    const find = (x) => {
+      let r = x;
+      while (ufPar[r] !== r) r = ufPar[r];
+      while (x !== r) { const n = ufPar[x]; ufPar[x] = r; x = n; }
+      return r;
+    };
+
+    for (const sign of [1, -1]) {
+      let n = 0;
+      for (let i = 0; i < PGRID2; i++) if (sign * WP[i] > 1e-6) ufOrd[n++] = i;
+      const sub = ufOrd.subarray(0, n);
+      sub.sort((a, b) => (sign * WP[b]) - (sign * WP[a]));
+      ufAct.fill(0);
+      const nbs = [];
+
+      for (let k = 0; k < n; k++) {
+        const u = sub[k], val = sign * WP[u];
+        ufAct[u] = 1; ufPar[u] = u; ufBirth[u] = val;
+        const x = u % PGRID, y = (u - x) / PGRID;
+        nbs.length = 0;
+        if (x > 0 && ufAct[u - 1]) nbs.push(find(u - 1));
+        if (x < PGRID - 1 && ufAct[u + 1]) nbs.push(find(u + 1));
+        if (y > 0 && ufAct[u - PGRID]) nbs.push(find(u - PGRID));
+        if (y < PGRID - 1 && ufAct[u + PGRID]) nbs.push(find(u + PGRID));
+        if (!nbs.length) continue;
+
+        let elder = nbs[0];
+        for (let r = 1; r < nbs.length; r++) if (ufBirth[nbs[r]] > ufBirth[elder]) elder = nbs[r];
+        ufPar[u] = elder;
+        for (let r = 0; r < nbs.length; r++) {
+          const rt = find(nbs[r]);
+          if (rt !== elder) {
+            if (ufBirth[rt] - val > 5e-4) bars.push({ birth: ufBirth[rt], death: val, life: ufBirth[rt] - val, sign });
+            ufPar[rt] = elder;
+          }
+        }
+      }
+      for (let k = 0; k < n; k++) {
+        const u = sub[k];
+        if (ufPar[u] === u) bars.push({ birth: ufBirth[u], death: 0, life: ufBirth[u], sign });
+      }
+    }
+    bars.sort((a, b) => b.life - a.life);
+
+    coarseCurve = [];
+    for (let s = 0; s <= 40; s++) {
+      const d = (s / 40) * 0.50;
+      let m0 = 0;
+      for (let i = 0; i < bars.length; i++) if (bars[i].birth > d && bars[i].death <= d) m0++;
+      coarseCurve.push({ d, m0, ratio: m0 / Math.max(1e-6, met.NWeyl) });
+    }
+  }
+
+  // =========================================================================
+  // RENDERING: PLATE, MINI-PLOT, BARCODE, TELEMETRY
+  // =========================================================================
+  const plateCanvas = document.getElementById('plateCanvas');
+  const plateCtx = plateCanvas.getContext('2d');
+  const miniCanvas = document.getElementById('miniCanvas');
+  const miniCtx = miniCanvas.getContext('2d');
+  const barCanvas = document.getElementById('barcodeCanvas');
+  const barCtx = barCanvas.getContext('2d');
+
+  function fitCanvas(c) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = c.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    return { w, h, dpr };
+  }
+
+  function updatePhaseBuffer() {
+    const d = offFieldImg.data, inv = 1 / maxAbsW, useLog = state.ov.logAmp;
+    const logDen = Math.log(81);
+    for (let j = 0; j < GRID; j++) {
+      const src = (GRID - 1 - j) * GRID, dst = j * GRID;
+      for (let i = 0; i < GRID; i++) {
+        const raw = W[src + i] * inv;
+        const a = Math.abs(raw);
+        const t = useLog ? Math.log(1 + 80 * a) / logDen : Math.pow(a, 0.72);
+        const p = (dst + i) * 4;
+        if (raw >= 0) {
+          d[p] = Math.round(11 + 52 * t);
+          d[p + 1] = Math.round(14 + 167 * t);
+          d[p + 2] = Math.round(20 + 148 * t);
+        } else {
+          d[p] = Math.round(11 + 190 * t);
+          d[p + 1] = Math.round(14 + 79 * t);
+          d[p + 2] = Math.round(20 + 79 * t);
+        }
+        d[p + 3] = 255;
+      }
+    }
+    offFieldCtx.putImageData(offFieldImg, 0, 0);
+  }
+
+  function sampleW(x, y) {
+    const gx = Math.max(0, Math.min(GRID - 1.001, x * (GRID - 1)));
+    const gy = Math.max(0, Math.min(GRID - 1.001, y * (GRID - 1)));
+    const ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy;
+    const idx = iy * GRID + ix;
+    return (W[idx] * (1 - fx) + W[idx + 1] * fx) * (1 - fy) + (W[idx + GRID] * (1 - fx) + W[idx + GRID + 1] * fx) * fy;
+  }
+
+  function scatterSand(cx = -1, cy = -1, rad = 0.11) {
+    if (cx < 0) {
+      for (let i = 0; i < SAND_N; i++) { sandX[i] = Math.random(); sandY[i] = Math.random(); }
+    } else {
+      const r2 = rad * rad;
+      for (let i = 0; i < SAND_N; i++) {
+        const dx = sandX[i] - cx, dy = sandY[i] - cy;
+        if (dx * dx + dy * dy < r2) {
+          const a = Math.random() * 2 * PI, d = Math.random() * rad * 1.4;
+          sandX[i] = Math.max(0.003, Math.min(0.997, cx + Math.cos(a) * d));
+          sandY[i] = Math.max(0.003, Math.min(0.997, cy + Math.sin(a) * d));
+        }
+      }
+    }
+  }
+
+  function renderPlate() {
+    const w = 560, h = 560;
+    if (state.ov.phase || state.ov.logAmp) {
+      plateCtx.imageSmoothingEnabled = true;
+      plateCtx.drawImage(offField, 0, 0, w, h);
+    } else {
+      plateCtx.fillStyle = '#0b0e14';
+      plateCtx.fillRect(0, 0, w, h);
+    }
+
+    if (state.ov.contours) {
+      plateCtx.strokeStyle = (state.ov.phase || state.ov.logAmp) ? 'rgba(232,228,220,0.48)' : 'rgba(217,160,91,0.62)';
+      plateCtx.lineWidth = 1.15;
+      plateCtx.beginPath();
+      const sx = w / (GRID - 1), sy = h / (GRID - 1);
+      for (let j = 0; j < GRID - 1; j++) {
+        const y0 = h - j * sy, y1 = h - (j + 1) * sy, r0 = j * GRID, r1 = (j + 1) * GRID;
+        for (let i = 0; i < GRID - 1; i++) {
+          const v00 = W[r0 + i], v10 = W[r0 + i + 1], v01 = W[r1 + i], v11 = W[r1 + i + 1];
+          const s00 = v00 > 0, s10 = v10 > 0, s01 = v01 > 0, s11 = v11 > 0;
+          if (s00 === s10 && s00 === s01 && s00 === s11) continue;
+          const pts = [];
+          if (s00 !== s10) pts.push([(i + v00 / (v00 - v10)) * sx, y0]);
+          if (s10 !== s11) pts.push([(i + 1) * sx, y0 - (v10 / (v10 - v11)) * sy]);
+          if (s01 !== s11) pts.push([(i + v01 / (v01 - v11)) * sx, y1]);
+          if (s00 !== s01) pts.push([i * sx, y0 - (v00 / (v00 - v01)) * sy]);
+          if (pts.length >= 2) {
+            plateCtx.moveTo(pts[0][0], pts[0][1]);
+            plateCtx.lineTo(pts[1][0], pts[1][1]);
+            if (pts.length === 4) { plateCtx.moveTo(pts[2][0], pts[2][1]); plateCtx.lineTo(pts[3][0], pts[3][1]); }
+          }
+        }
+      }
+      plateCtx.stroke();
+    }
+
+    if (state.ov.sand) {
+      const inv = 1 / maxAbsW;
+      plateCtx.fillStyle = '#d9a05b';
+      for (let i = 0; i < SAND_N; i++) {
+        let x = sandX[i], y = sandY[i];
+        const a = Math.abs(sampleW(x, y)) * inv;
+        const step = a * 0.024 + 0.0007;
+        x += (Math.random() - 0.5) * 2 * step;
+        y += (Math.random() - 0.5) * 2 * step;
+        if (x < 0.002) x = 0.002 + Math.random() * 0.006; else if (x > 0.998) x = 0.998 - Math.random() * 0.006;
+        if (y < 0.002) y = 0.002 + Math.random() * 0.006; else if (y > 0.998) y = 0.998 - Math.random() * 0.006;
+        sandX[i] = x; sandY[i] = y;
+        plateCtx.globalAlpha = a < 0.05 ? 0.92 : 0.38;
+        plateCtx.fillRect(x * w - 0.75, (1 - y) * h - 0.75, 1.5, 1.5);
+      }
+      plateCtx.globalAlpha = 1;
+    }
+  }
+
+  function renderMiniPlot() {
+    const { w, h, dpr } = fitCanvas(miniCanvas);
+    miniCtx.clearRect(0, 0, w, h);
+
+    if (state.mode === 1) {
+      const img = getRP2Atlas(state.m1.bc, state.m1.lam);
+      const sz = Math.min(w, h) - 18 * dpr;
+      const ox = (w - sz) * 0.5, oy = (h - sz) * 0.5;
+      miniCtx.imageSmoothingEnabled = false;
+      miniCtx.drawImage(img, ox, oy, sz, sz);
+      miniCtx.strokeStyle = '#323e54';
+      miniCtx.lineWidth = 1.2 * dpr;
+      miniCtx.beginPath(); miniCtx.arc(w * 0.5, h * 0.5, sz * 0.5, 0, 2 * PI); miniCtx.stroke();
+
+      const px = w * 0.5 + state.m1.u * sz * 0.5;
+      const py = h * 0.5 - state.m1.v * sz * 0.5;
+      miniCtx.strokeStyle = '#e8e4dc';
+      miniCtx.lineWidth = 1.4 * dpr;
+      miniCtx.beginPath(); miniCtx.arc(px, py, 5 * dpr, 0, 2 * PI); miniCtx.stroke();
+      miniCtx.fillStyle = '#d9a05b';
+      miniCtx.beginPath(); miniCtx.arc(px, py, 2.2 * dpr, 0, 2 * PI); miniCtx.fill();
+
+    } else if (state.mode === 2 && state.m2.preset === 'packing') {
+      // Convergence chart for Band-Limited D_{1/2} Packing Probe
+      const pL = 36 * dpr, pR = 12 * dpr, pT = 14 * dpr, pB = 22 * dpr;
+      const pw = w - pL - pR, ph = h - pT - pB;
+      const minY = 0, maxY = 0.75;
+      const toX = (i, n) => pL + (i / Math.max(1, n - 1)) * pw;
+      const toY = v => pT + ph - ((v - minY) / (maxY - minY)) * ph;
+
+      miniCtx.font = `${9.5 * dpr}px ui-monospace, monospace`;
+      const refs = [
+        { y: PLEIJEL, lbl: 'Pleijel 0.6917', col: 'rgba(229,181,103,0.9)' },
+        { y: TWO_OVER_PI, lbl: '2/π 0.6366', col: 'rgba(63,181,168,0.85)' }
+      ];
+      for (const ref of refs) {
+        const ry = toY(ref.y);
+        miniCtx.save(); miniCtx.setLineDash([4 * dpr, 3 * dpr]);
+        miniCtx.strokeStyle = ref.col;
+        miniCtx.beginPath(); miniCtx.moveTo(pL, ry); miniCtx.lineTo(w - pR, ry); miniCtx.stroke();
+        miniCtx.restore();
+        miniCtx.fillStyle = ref.col;
+        miniCtx.fillText(ref.lbl, w - pR - 84 * dpr, ry - 3 * dpr);
+      }
+
+      miniCtx.strokeStyle = '#1f2633';
+      miniCtx.beginPath(); miniCtx.moveTo(pL, pT); miniCtx.lineTo(pL, pT + ph); miniCtx.lineTo(w - pR, pT + ph); miniCtx.stroke();
+
+      const hist = state.m2.packHistory;
+      if (hist.length > 0) {
+        miniCtx.beginPath();
+        hist.forEach((v, i) => {
+          const x = toX(i, hist.length), y = toY(v);
+          if (i === 0) miniCtx.moveTo(x, y); else miniCtx.lineTo(x, y);
+        });
+        miniCtx.strokeStyle = '#3fb5a8';
+        miniCtx.lineWidth = 2 * dpr;
+        miniCtx.stroke();
+      }
+      miniCtx.fillStyle = '#8d98a8';
+      miniCtx.fillText('0.0', pL - 24 * dpr, pT + ph + 3 * dpr);
+      miniCtx.fillText('0.75', pL - 28 * dpr, pT + 7 * dpr);
+      miniCtx.fillText(`Step 0 → ${Math.max(0, hist.length - 1)}`, pL, h - 6 * dpr);
+
+    } else if (state.mode === 2) {
+      const pL = 36 * dpr, pR = 12 * dpr, pT = 14 * dpr, pB = 22 * dpr;
+      const pw = w - pL - pR, ph = h - pT - pB;
+      const maxY = Math.max(1.0, ...coarseCurve.map(p => p.ratio * 1.1));
+      const toX = d => pL + (d / 0.50) * pw;
+      const toY = r => pT + ph - (r / maxY) * ph;
+
+      miniCtx.font = `${9.5 * dpr}px ui-monospace, monospace`;
+      const d12R = met.D12 / Math.max(1e-6, met.NWeyl);
+      const refs = [
+        { y: PLEIJEL, lbl: 'Pleijel 0.692', col: 'rgba(229,181,103,0.9)' },
+        { y: d12R, lbl: `D½/N ${d12R.toFixed(2)}`, col: 'rgba(63,181,168,0.85)' },
+        { y: NAZAROV_SODIN, lbl: 'N-S 0.059', col: 'rgba(141,152,168,0.7)' }
+      ];
+      for (const ref of refs) {
+        if (ref.y > maxY) continue;
+        const ry = toY(ref.y);
+        miniCtx.save(); miniCtx.setLineDash([4 * dpr, 3 * dpr]);
+        miniCtx.strokeStyle = ref.col;
+        miniCtx.beginPath(); miniCtx.moveTo(pL, ry); miniCtx.lineTo(w - pR, ry); miniCtx.stroke();
+        miniCtx.restore();
+        miniCtx.fillStyle = ref.col;
+        miniCtx.fillText(ref.lbl, w - pR - 78 * dpr, ry - 3 * dpr);
+      }
+
+      miniCtx.strokeStyle = '#1f2633';
+      miniCtx.beginPath(); miniCtx.moveTo(pL, pT); miniCtx.lineTo(pL, pT + ph); miniCtx.lineTo(w - pR, pT + ph); miniCtx.stroke();
+
+      miniCtx.beginPath();
+      coarseCurve.forEach((pt, idx) => {
+        const x = toX(pt.d), y = toY(pt.ratio);
+        if (idx === 0) miniCtx.moveTo(x, y); else miniCtx.lineTo(x, y);
+      });
+      miniCtx.strokeStyle = '#c95d63';
+      miniCtx.lineWidth = 1.9 * dpr;
+      miniCtx.stroke();
+
+      const dx = toX(state.delta);
+      miniCtx.strokeStyle = 'rgba(232,228,220,0.55)';
+      miniCtx.beginPath(); miniCtx.moveTo(dx, pT); miniCtx.lineTo(dx, pT + ph); miniCtx.stroke();
+
+      miniCtx.fillStyle = '#8d98a8';
+      miniCtx.fillText('0.0', pL - 24 * dpr, pT + ph + 3 * dpr);
+      miniCtx.fillText(maxY.toFixed(1), pL - 26 * dpr, pT + 7 * dpr);
+      miniCtx.fillText('δ=0', pL, h - 6 * dpr);
+      miniCtx.fillText('0.50', w - pR - 22 * dpr, h - 6 * dpr);
+
+    } else if (state.mode === 3) {
+      if (state.m3.bc === 'clamped') {
+        const pL = 26 * dpr, pR = 16 * dpr, pT = 18 * dpr, pB = 26 * dpr;
+        const pw = w - pL - pR, ph = h - pT - pB;
+        const items = [
+          { lbl: 'ν/N', val: met.nu / met.NWeyl, col: '#c95d63' },
+          { lbl: 'D₁/₃/N', val: met.D13 / met.NWeyl, col: '#3fb5a8' },
+          { lbl: 'D₁/₂/N', val: met.D12 / met.NWeyl, col: '#2e8d83' },
+          { lbl: 'Ceil', val: PLEIJEL, col: '#e5b567' }
+        ];
+        const maxV = Math.max(0.85, ...items.map(it => it.val)) * 1.15;
+        const bw = pw / (items.length * 1.65);
+        miniCtx.font = `${10 * dpr}px ui-monospace, monospace`;
+        items.forEach((it, idx) => {
+          const x = pL + (idx + 0.3) * (pw / items.length);
+          const bhPx = (it.val / maxV) * ph;
+          const y = pT + ph - bhPx;
+          miniCtx.fillStyle = it.col;
+          miniCtx.fillRect(x, y, bw, bhPx);
+          miniCtx.fillStyle = '#e8e4dc';
+          miniCtx.fillText(it.val.toFixed(2), x, y - 4 * dpr);
+          miniCtx.fillStyle = '#8d98a8';
+          miniCtx.fillText(it.lbl, x, h - 8 * dpr);
+        });
+      } else {
+        const pL = 32 * dpr, pR = 12 * dpr, pT = 14 * dpr, pB = 22 * dpr;
+        const pw = w - pL - pR, ph = h - pT - pB;
+        const minK = 10, maxK = 120;
+        const toX = s => pL + (s / 0.49) * pw;
+        const toY = k2 => pT + ph - ((k2 - minK) / (maxK - minK)) * ph;
+
+        for (let m = 0; m < 12; m++) {
+          const sel = (m + 1) === state.m3.k;
+          miniCtx.beginPath();
+          bh.freeTracks.forEach((pt, idx) => {
+            const x = toX(pt.sigma), y = toY(pt.k2[m]);
+            if (idx === 0) miniCtx.moveTo(x, y); else miniCtx.lineTo(x, y);
+          });
+          miniCtx.strokeStyle = sel ? '#e5b567' : 'rgba(141,152,168,0.38)';
+          miniCtx.lineWidth = sel ? 2 * dpr : 1 * dpr;
+          miniCtx.stroke();
+        }
+        const sx = toX(state.m3.sigma);
+        miniCtx.strokeStyle = 'rgba(229,181,103,0.55)';
+        miniCtx.beginPath(); miniCtx.moveTo(sx, pT); miniCtx.lineTo(sx, pT + ph); miniCtx.stroke();
+
+        miniCtx.fillStyle = '#8d98a8';
+        miniCtx.font = `${9.5 * dpr}px ui-monospace, monospace`;
+        miniCtx.fillText('σ=0', pL, h - 6 * dpr);
+        miniCtx.fillText('Brass .34', toX(0.34) - 24 * dpr, h - 6 * dpr);
+        miniCtx.fillText('.49', w - pR - 18 * dpr, h - 6 * dpr);
+      }
+
+    } else if (state.mode === 4) {
+      const pL = 32 * dpr, pR = 12 * dpr, pT = 14 * dpr, pB = 22 * dpr;
+      const pw = w - pL - pR, ph = h - pT - pB;
+      const minE = 1.5, maxE = 42;
+      const toX = e => pL + (e / 120) * pw;
+      const toY = v => pT + ph - ((v / (PI * PI) - minE) / (maxE - minE)) * ph;
+
+      for (let m = 0; m < 18; m++) {
+        const sel = (m + 1) === state.m4.k;
+        miniCtx.beginPath();
+        qm.tracks.forEach((pt, idx) => {
+          const x = toX(pt.eps), y = toY(pt.vals[m]);
+          if (idx === 0) miniCtx.moveTo(x, y); else miniCtx.lineTo(x, y);
+        });
+        miniCtx.strokeStyle = sel ? '#e5b567' : 'rgba(63,181,168,0.46)';
+        miniCtx.lineWidth = sel ? 2.1 * dpr : 1 * dpr;
+        miniCtx.stroke();
+      }
+      const ex = toX(state.m4.eps);
+      miniCtx.strokeStyle = 'rgba(229,181,103,0.55)';
+      miniCtx.beginPath(); miniCtx.moveTo(ex, pT); miniCtx.lineTo(ex, pT + ph); miniCtx.stroke();
+      if (qm.cur) {
+        miniCtx.fillStyle = '#e5b567';
+        miniCtx.beginPath(); miniCtx.arc(ex, toY(qm.cur.vals[state.m4.k - 1]), 4.2 * dpr, 0, 2 * PI); miniCtx.fill();
+      }
+
+      miniCtx.fillStyle = '#8d98a8';
+      miniCtx.font = `${9.5 * dpr}px ui-monospace, monospace`;
+      miniCtx.fillText('ε=0', pL, h - 6 * dpr);
+      miniCtx.fillText('60', toX(60) - 6 * dpr, h - 6 * dpr);
+      miniCtx.fillText('120', w - pR - 18 * dpr, h - 6 * dpr);
+    }
+  }
+
+  function renderBarcode() {
+    const { w, h, dpr } = fitCanvas(barCanvas);
+    barCtx.clearRect(0, 0, w, h);
+    const pL = 12 * dpr, pR = 12 * dpr, pT = 8 * dpr, pB = 18 * dpr;
+    const pw = w - pL - pR, ph = h - pT - pB;
+
+    const topBars = bars.slice(0, 20);
+    const rowH = ph / Math.max(1, topBars.length);
+    topBars.forEach((b, idx) => {
+      const y = pT + (idx + 0.5) * rowH;
+      const x1 = pL + b.death * pw, x2 = pL + b.birth * pw;
+      const active = b.birth > state.delta && b.death <= state.delta;
+      barCtx.strokeStyle = b.sign > 0 ? (active ? '#3fb5a8' : 'rgba(63,181,168,0.26)') : (active ? '#c95d63' : 'rgba(201,93,99,0.26)');
+      barCtx.lineWidth = Math.max(1.8 * dpr, rowH * 0.58);
+      barCtx.beginPath(); barCtx.moveTo(x1, y); barCtx.lineTo(Math.max(x1 + 2 * dpr, x2), y); barCtx.stroke();
+    });
+
+    const dx = pL + state.delta * pw;
+    barCtx.strokeStyle = '#e5b567';
+    barCtx.lineWidth = 1.4 * dpr;
+    barCtx.beginPath(); barCtx.moveTo(dx, pT); barCtx.lineTo(dx, pT + ph); barCtx.stroke();
+
+    barCtx.fillStyle = '#8d98a8';
+    barCtx.font = `${9 * dpr}px ui-monospace, monospace`;
+    barCtx.fillText('0.0', pL, h - 4 * dpr);
+    barCtx.fillText('0.5', pL + pw * 0.5 - 8 * dpr, h - 4 * dpr);
+    barCtx.fillText('1.0', w - pR - 16 * dpr, h - 4 * dpr);
+
+    let m0 = 0;
+    for (let i = 0; i < bars.length; i++) if (bars[i].birth > state.delta && bars[i].death <= state.delta) m0++;
+    document.getElementById('barReadout').textContent = `δ = ${state.delta.toFixed(2)} · m₀ = ${m0}`;
+  }
+
+  function updateTelemetry() {
+    const body = document.getElementById('telemetryBody');
+    const tag = document.getElementById('telemTag');
+    const loc = met.D12 / Math.max(1, met.nu);
+
+    if (state.mode === 1 && state.m1.bc === 'neumann') {
+      tag.textContent = `R/π² = ${(met.R / (PI * PI)).toFixed(1)} · Neumann`;
+      body.innerHTML = `
+        <div class="metrics-grid mono">
+          <div class="metric-cell"><div class="lbl">Raw ν</div><div class="val">${met.nu}</div><div class="subval">int ${met.nuInt} · bdy ${met.nuBdy}</div></div>
+          <div class="metric-cell"><div class="lbl">Rényi D₁/₂</div><div class="val" style="color:var(--pos)">${met.D12.toFixed(2)}</div><div class="subval">energy-wt</div></div>
+          <div class="metric-cell"><div class="lbl">Loc. L(f)</div><div class="val">${loc.toFixed(2)}</div><div class="subval">D₁/₂ / ν</div></div>
+        </div>
+        <div class="notice-box">Dirichlet ceiling omitted — Faber–Krahn proof requires fixed (w = 0) edges.</div>
+      `;
+      return;
+    }
+
+    if (state.mode === 3 && state.m3.bc === 'clamped') {
+      const nuR = met.nu / met.NWeyl;
+      const d13R = met.D13 / met.NWeyl;
+      const d12R = met.D12 / met.NWeyl;
+      const sMax = Math.max(1.0, nuR * 1.15);
+      const pPct = (PLEIJEL / sMax) * 100;
+      tag.textContent = `k²/π² = ${(met.k2 / (PI * PI)).toFixed(2)} · N_Weyl = ${met.NWeyl.toFixed(2)}`;
+      body.innerHTML = `
+        <div class="metrics-grid mono">
+          <div class="metric-cell"><div class="lbl">Raw ν</div><div class="val">${met.nu}</div><div class="subval">int ${met.nuInt} · bdy ${met.nuBdy}</div></div>
+          <div class="metric-cell ok"><div class="lbl">D₁/₃ / N</div><div class="val" style="color:var(--pos)">${d13R.toFixed(3)}</div><div class="subval">D₁/₂/N = ${d12R.toFixed(3)}</div></div>
+          <div class="metric-cell"><div class="lbl">Loc. L(f)</div><div class="val">${loc.toFixed(2)}</div><div class="subval">ceil 0.6917</div></div>
+        </div>
+        <div class="gauge-wrap mono">
+          <div class="gauge-row">
+            <span style="color:var(--neg)">ν / N_Weyl</span>
+            <div class="gauge-track"><div class="gauge-ceil" style="left:${pPct.toFixed(1)}%"></div><div class="gauge-fill" style="width:${Math.min(100, nuR / sMax * 100).toFixed(1)}%;background:${nuR > PLEIJEL ? 'var(--warn)' : 'var(--neg)'}"></div></div>
+            <span style="text-align:right">${nuR.toFixed(2)}</span>
+          </div>
+          <div class="gauge-row">
+            <span style="color:var(--pos)">D₁/₃ / N</span>
+            <div class="gauge-track"><div class="gauge-ceil" style="left:${pPct.toFixed(1)}%"></div><div class="gauge-fill" style="width:${Math.min(100, d13R / sMax * 100).toFixed(1)}%;background:var(--pos)"></div></div>
+            <span style="text-align:right;color:var(--pos)">${d13R.toFixed(2)}</span>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.mode === 3 && state.m3.bc === 'free') {
+      const ceilFree = PLEIJEL * Math.sqrt(2 / (1 + state.m3.sigma));
+      const d13IntR = met.D13int / met.NWeyl;
+      const nuIntR = met.nuInt / met.NWeyl;
+      const sMax = Math.max(ceilFree * 1.25, nuIntR * 1.15, 1.0);
+      const cPct = (ceilFree / sMax) * 100;
+      tag.textContent = `k²/π² = ${(met.k2 / (PI * PI)).toFixed(2)} · σ = ${state.m3.sigma.toFixed(2)}`;
+      body.innerHTML = `
+        <div class="metrics-grid mono">
+          <div class="metric-cell"><div class="lbl">ν (Int / Bdy)</div><div class="val">${met.nu}</div><div class="subval">int ${met.nuInt} · bdy ${met.nuBdy}</div></div>
+          <div class="metric-cell ok"><div class="lbl">D₁/₃ⁱⁿᵗ / N</div><div class="val" style="color:var(--pos)">${d13IntR.toFixed(3)}</div><div class="subval">E_int ${(met.EintFrac * 100).toFixed(1)}%</div></div>
+          <div class="metric-cell"><div class="lbl">Int. Ceiling</div><div class="val" style="color:var(--ceil)">${ceilFree.toFixed(3)}</div><div class="subval">0.692·√(2/(1+σ))</div></div>
+        </div>
+        <div class="gauge-wrap mono">
+          <div class="gauge-row">
+            <span style="color:var(--pos)">D₁/₃ⁱⁿᵗ/N</span>
+            <div class="gauge-track"><div class="gauge-ceil" style="left:${cPct.toFixed(1)}%"></div><div class="gauge-fill" style="width:${Math.min(100, d13IntR / sMax * 100).toFixed(1)}%;background:var(--pos)"></div></div>
+            <span style="text-align:right;color:var(--pos)">${d13IntR.toFixed(2)}</span>
+          </div>
+        </div>
+        <div class="notice-box amber">Interior-domain bound: a conjecture, not yet proven. The full-plate bound, with boundary-touching domains, is also open.</div>
+      `;
+      return;
+    }
+
+    // Dirichlet Telemetry (Modes I Dirichlet, II, IV)
+    const nuR = met.nu / Math.max(1e-6, met.NWeyl);
+    const d12R = met.D12 / Math.max(1e-6, met.NWeyl);
+    const sMax = Math.max(1.15, nuR * 1.12);
+    const pPct = (PLEIJEL / sMax) * 100;
+    const breach = nuR > PLEIJEL;
+
+    tag.textContent = `R/π² = ${(met.R / (PI * PI)).toFixed(2)} · N_Weyl = ${met.NWeyl.toFixed(2)} · N(λ) = ${met.NDisc}`;
+    body.innerHTML = `
+      <div class="metrics-grid mono">
+        <div class="metric-cell ${breach ? 'warn' : ''}"><div class="lbl">Raw ν</div><div class="val" style="color:${breach ? 'var(--warn)' : 'var(--text)'}">${met.nu}</div><div class="subval">int ${met.nuInt} · bdy ${met.nuBdy}</div></div>
+        <div class="metric-cell ok"><div class="lbl">Rényi D₁/₂</div><div class="val" style="color:var(--pos)">${met.D12.toFixed(2)}</div><div class="subval">D₁/₂/N = ${d12R.toFixed(3)}</div></div>
+        <div class="metric-cell"><div class="lbl">Loc. L(f)</div><div class="val">${loc.toFixed(2)}</div><div class="subval">D₁/₂ / ν</div></div>
+      </div>
+      <div class="gauge-wrap mono">
+        <div class="gauge-row">
+          <span style="color:${breach ? 'var(--warn)' : 'var(--muted)'}">ν / N_Weyl</span>
+          <div class="gauge-track">
+            <div class="gauge-ceil" style="left:${pPct.toFixed(1)}%"></div>
+            <div class="gauge-fill" style="width:${Math.min(100, nuR / sMax * 100).toFixed(1)}%;background:${breach ? 'var(--warn)' : '#6d7b91'}"></div>
+          </div>
+          <span style="text-align:right;color:${breach ? 'var(--warn)' : 'var(--text)'}">${nuR.toFixed(2)}</span>
+        </div>
+        <div class="gauge-row">
+          <span style="color:var(--pos)">D₁/₂ / N</span>
+          <div class="gauge-track">
+            <div class="gauge-ceil" style="left:${pPct.toFixed(1)}%"></div>
+            <div class="gauge-fill" style="width:${Math.min(100, d12R / sMax * 100).toFixed(1)}%;background:var(--pos)"></div>
+          </div>
+          <span style="text-align:right;color:var(--pos)">${d12R.toFixed(2)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);">
+          <span>Dashed line = 4/j₀,₁² (0.6917)</span>
+          <span>0 → ${sMax.toFixed(1)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // MODE CONTROLS
+  // =========================================================================
+  function buildControls() {
+    const box = document.getElementById('modeControls');
+    const eq = document.getElementById('eqLabel');
+    const mt = document.getElementById('miniTitle');
+    const mh = document.getElementById('miniHint');
+
+    if (state.mode === 1) {
+      const mStr = state.m1.lam === 50 ? '(1,7),(7,1),(5,5)' : '(1,8),(8,1),(4,7)';
+      eq.textContent = `λ/π² = ${state.m1.lam} · ${mStr} [${state.m1.bc}]`;
+      mt.textContent = 'RP² Stereographic Atlas (56×56)';
+      mh.textContent = 'Drag crosshair';
+      box.innerHTML = `
+        <div class="chip-group">
+          <button class="chip ${state.m1.bc === 'dirichlet' ? 'active' : ''}" data-bc="dirichlet">Dirichlet (Fixed)</button>
+          <button class="chip ${state.m1.bc === 'neumann' ? 'active' : ''}" data-bc="neumann">Neumann (Free)</button>
+        </div>
+        <div class="chip-group">
+          <button class="chip ${state.m1.lam === 50 ? 'active' : ''}" data-lam="50">λ/π² = 50</button>
+          <button class="chip ${state.m1.lam === 65 ? 'active' : ''}" data-lam="65">λ/π² = 65</button>
+        </div>
+      `;
+      box.querySelectorAll('[data-bc]').forEach(b => b.addEventListener('click', () => { state.m1.bc = b.dataset.bc; buildControls(); recompute(); }));
+      box.querySelectorAll('[data-lam]').forEach(b => b.addEventListener('click', () => { state.m1.lam = Number(b.dataset.lam); buildControls(); recompute(); }));
+
+    } else if (state.mode === 2) {
+      const p = state.m2.preset;
+      eq.textContent = p === 'ripple'
+        ? `(u_cross + ${state.m2.eps.toFixed(3)}·r_${state.m2.K}) / √(1+ε²)`
+        : (p === 'random' ? `Random Dirichlet Shell λ/π² ≤ 100`
+        : (p === 'stern' ? `Stern Collapse (5,8) + s(8,5)` : `Packing Optimizer Λ/π² ≤ ${state.m2.packCut}`));
+      mt.textContent = p === 'packing' ? 'Packing Probe: Best D₁/₂ / N_Weyl(R)' : 'Coarse Persistence m₀(f; δ) / N_Weyl(R)';
+      mh.textContent = p === 'packing' ? 'vs 2/π & 0.6917' : 'vs 0.6917 & D₁/₂';
+
+      box.innerHTML = `
+        <div class="chip-group">
+          <button class="chip ${p === 'ripple' ? 'active' : ''}" data-p="ripple">Double-Zero Ripple</button>
+          <button class="chip ${p === 'random' ? 'active' : ''}" data-p="random">Random Wave</button>
+          <button class="chip ${p === 'stern' ? 'active' : ''}" data-p="stern">Stern Collapse</button>
+          <button class="chip ${p === 'packing' ? 'active' : ''}" data-p="packing">D₁/₂ Packing Probe</button>
+        </div>
+        ${p === 'ripple' ? `
+          <div class="ctrl-row">
+            <div class="ctrl-label mono"><span>Even Ripple Freq K</span><strong id="m2Kv">${state.m2.K}</strong></div>
+            <input type="range" id="m2Ks" min="8" max="20" step="2" value="${state.m2.K}">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-label mono"><span>Ripple Amp ε</span><strong id="m2ev">${state.m2.eps.toFixed(3)}</strong></div>
+            <input type="range" id="m2es" min="0" max="0.200" step="0.005" value="${state.m2.eps}">
+          </div>
+        ` : ''}
+        ${p === 'random' ? `
+          <div class="ctrl-row">
+            <div class="ctrl-label mono"><span>Bandwidth η</span><strong id="m2rv">${state.m2.eta.toFixed(2)}</strong></div>
+            <input type="range" id="m2rs" min="0.05" max="1.00" step="0.05" value="${state.m2.eta}">
+          </div>
+          <button class="btn-accent" id="m2ResBtn">Resample Random Wave</button>
+        ` : ''}
+        ${p === 'stern' ? `
+          <div class="ctrl-row">
+            <div class="ctrl-label mono"><span>Mixing s</span><strong id="m2sv">${state.m2.sternS.toFixed(2)}</strong></div>
+            <input type="range" id="m2ss" min="-1" max="1" step="0.02" value="${state.m2.sternS}">
+          </div>
+        ` : ''}
+        ${p === 'packing' ? `
+          <div class="chip-group">
+            ${[30, 50, 80].map(c => `<button class="chip ${state.m2.packCut === c ? 'active' : ''}" data-pc="${c}">Λ/π²=${c}</button>`).join('')}
+            <button class="chip ${state.m2.packInit === 'checker' ? 'active' : ''}" data-pi="checker">Checker</button>
+            <button class="chip ${state.m2.packInit === 'random' ? 'active' : ''}" data-pi="random">Random</button>
+          </div>
+          <button class="btn-accent" id="m2ClimbBtn">Run 40-Step Hill Climb</button>
+        ` : ''}
+      `;
+
+      box.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+        state.m2.preset = b.dataset.p;
+        if (state.m2.preset === 'packing' && !state.m2.packTerms.length) initPackingState();
+        buildControls(); recompute();
+      }));
+
+      if (p === 'ripple') {
+        document.getElementById('m2Ks').addEventListener('input', e => { state.m2.K = Number(e.target.value); document.getElementById('m2Kv').textContent = state.m2.K; buildControls(); recompute(); });
+        document.getElementById('m2es').addEventListener('input', e => { state.m2.eps = Number(e.target.value); document.getElementById('m2ev').textContent = state.m2.eps.toFixed(3); recompute(); });
+      } else if (p === 'random') {
+        document.getElementById('m2rs').addEventListener('input', e => { state.m2.eta = Number(e.target.value); document.getElementById('m2rv').textContent = state.m2.eta.toFixed(2); resampleRandom(); recompute(); });
+        document.getElementById('m2ResBtn').addEventListener('click', () => { resampleRandom(); recompute(); });
+      } else if (p === 'stern') {
+        document.getElementById('m2ss').addEventListener('input', e => { state.m2.sternS = Number(e.target.value); document.getElementById('m2sv').textContent = state.m2.sternS.toFixed(2); recompute(); });
+      } else {
+        box.querySelectorAll('[data-pc]').forEach(b => b.addEventListener('click', () => { state.m2.packCut = Number(b.dataset.pc); initPackingState(); buildControls(); recompute(); }));
+        box.querySelectorAll('[data-pi]').forEach(b => b.addEventListener('click', () => { state.m2.packInit = b.dataset.pi; initPackingState(); buildControls(); recompute(); }));
+        document.getElementById('m2ClimbBtn').addEventListener('click', () => runPackingHillClimb());
+      }
+
+    } else if (state.mode === 3) {
+      eq.textContent = `Δ²w = k⁴w · ${state.m3.bc === 'clamped' ? 'Clamped (w = ∂ₙw = 0)' : 'Free Kirchhoff–Love'}`;
+      mt.textContent = state.m3.bc === 'clamped' ? 'Clamped Normalized Bounds' : 'Poisson Spectrum kₙ²(σ)';
+      mh.textContent = state.m3.bc === 'clamped' ? '12-pt GL Galerkin' : 'Drag σ to split';
+      const mats = [['Cork', 0.00], ['Steel', 0.29], ['Brass', 0.34], ['Rubber', 0.49]];
+      box.innerHTML = `
+        <div class="chip-group">
+          <button class="chip ${state.m3.bc === 'clamped' ? 'active' : ''}" data-bc="clamped">Clamped Plate</button>
+          <button class="chip ${state.m3.bc === 'free' ? 'active' : ''}" data-bc="free">Free Plate</button>
+        </div>
+        ${state.m3.bc === 'clamped' ? `<button class="btn-accent" id="m3CoffmanBtn">Mode 1 + Log |w| (Coffman Eddies)</button>` : `
+          <div class="chip-group">
+            ${mats.map(([n, s]) => `<button class="chip ${Math.abs(state.m3.sigma - s) < 0.01 ? 'active' : ''}" data-sig="${s}">${n} ${s.toFixed(2)}</button>`).join('')}
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-label mono"><span>Poisson Ratio σ</span><strong id="m3sv">${state.m3.sigma.toFixed(2)}</strong></div>
+            <input type="range" id="m3ss" min="0" max="0.49" step="0.01" value="${state.m3.sigma}">
+          </div>
+        `}
+        <div class="ctrl-row">
+          <div class="ctrl-label mono"><span>Elastic Mode k</span><strong id="m3kv">${state.m3.k}</strong></div>
+          <input type="range" id="m3ks" min="1" max="12" step="1" value="${state.m3.k}">
+        </div>
+      `;
+      box.querySelectorAll('[data-bc]').forEach(b => b.addEventListener('click', () => { state.m3.bc = b.dataset.bc; buildControls(); recompute(); }));
+      box.querySelectorAll('[data-sig]').forEach(b => b.addEventListener('click', () => { state.m3.sigma = Number(b.dataset.sig); buildControls(); recompute(); }));
+      const cb = document.getElementById('m3CoffmanBtn');
+      if (cb) cb.addEventListener('click', () => {
+        state.m3.k = 1;
+        state.ov.logAmp = true;
+        document.getElementById('ovLogAmp').classList.add('active');
+        buildControls(); recompute();
+      });
+      const ss = document.getElementById('m3ss');
+      if (ss) ss.addEventListener('input', e => { state.m3.sigma = Number(e.target.value); document.getElementById('m3sv').textContent = state.m3.sigma.toFixed(2); recompute(); });
+      document.getElementById('m3ks').addEventListener('input', e => { state.m3.k = Number(e.target.value); document.getElementById('m3kv').textContent = state.m3.k; recompute(); });
+
+    } else if (state.mode === 4) {
+      eq.textContent = `H(ε) = −Δ + ε V(x,y) · 25-state Dirichlet`;
+      mt.textContent = 'Eigenvalue Spaghetti λ_k(ε) / π²';
+      mh.textContent = 'Click to snap (ε, k)';
+      box.innerHTML = `
+        <div class="ctrl-row">
+          <div class="ctrl-label mono"><span>Perturbation ε</span><strong id="m4ev">${state.m4.eps.toFixed(0)}</strong></div>
+          <input type="range" id="m4es" min="0" max="120" step="1" value="${state.m4.eps}">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label mono"><span>Quantum State k</span><strong id="m4kv">${state.m4.k}</strong></div>
+          <input type="range" id="m4ks" min="1" max="18" step="1" value="${state.m4.k}">
+        </div>
+      `;
+      document.getElementById('m4es').addEventListener('input', e => { state.m4.eps = Number(e.target.value); document.getElementById('m4ev').textContent = state.m4.eps.toFixed(0); recompute(); });
+      document.getElementById('m4ks').addEventListener('input', e => { state.m4.k = Number(e.target.value); document.getElementById('m4kv').textContent = state.m4.k; recompute(); });
+    }
+  }
+
+  function recompute() {
+    evaluateField();
+    analyzeField();
+    updatePhaseBuffer();
+    updateTelemetry();
+    renderMiniPlot();
+    renderBarcode();
+  }
+
+  // =========================================================================
+  // EVENTS & INTERACTION
+  // =========================================================================
+  function bindEvents() {
+    document.querySelectorAll('#modeTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = Number(btn.dataset.mode);
+        buildControls();
+        recompute();
+      });
+    });
+
+    [['ovSand', 'sand'], ['ovPhase', 'phase'], ['ovContours', 'contours'], ['ovLogAmp', 'logAmp']].forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', () => {
+        state.ov[key] = !state.ov[key];
+        el.classList.toggle('active', state.ov[key]);
+        if (key === 'logAmp' || key === 'phase') updatePhaseBuffer();
+      });
+    });
+
+    document.getElementById('scatterBtn').addEventListener('click', () => scatterSand());
+
+    document.getElementById('deltaSlider').addEventListener('input', e => {
+      state.delta = Number(e.target.value);
+      document.getElementById('deltaVal').textContent = state.delta.toFixed(2);
+      renderBarcode();
+      if (state.mode === 2 && state.m2.preset !== 'packing') renderMiniPlot();
+    });
+
+    const modal = document.getElementById('aboutModal');
+    document.getElementById('openAboutBtn').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('closeAboutBtn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    const pBar = document.getElementById('pointerBar');
+    let pDown = false, mDown = false, bDown = false;
+    const onPlate = (e, scat) => {
+      const r = plateCanvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const y = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+      const v = sampleW(x, y);
+      const ix = Math.min(GRID - 1, Math.round(x * (GRID - 1)));
+      const iy = Math.min(GRID - 1, Math.round(y * (GRID - 1)));
+      const did = domId[iy * GRID + ix];
+      const bdyStr = did ? (domTouch[did] ? 'boundary' : 'interior') : 'nodal';
+      pBar.innerHTML = `<span>(x, y) = <strong>${x.toFixed(3)}, ${y.toFixed(3)}</strong> · w = <strong>${v >= 0 ? '+' : ''}${v.toFixed(3)}</strong></span><span>dom <strong>#${did || '0'}</strong> (${bdyStr})</span>`;
+      if (scat) scatterSand(x, y, 0.10);
+    };
+    plateCanvas.addEventListener('pointerdown', e => { pDown = true; onPlate(e, true); });
+    plateCanvas.addEventListener('pointermove', e => onPlate(e, pDown));
+    window.addEventListener('pointerup', () => { pDown = false; mDown = false; bDown = false; });
+
+    const onMini = (e) => {
+      const r = miniCanvas.getBoundingClientRect();
+      const lx = e.clientX - r.left, ly = e.clientY - r.top;
+      if (state.mode === 1) {
+        const sz = Math.min(r.width, r.height) - 18;
+        let u = (lx - r.width * 0.5) / (sz * 0.5);
+        let v = -(ly - r.height * 0.5) / (sz * 0.5);
+        const rad = Math.hypot(u, v);
+        if (rad > 0.995) { u = u / rad * 0.995; v = v / rad * 0.995; }
+        state.m1.u = u; state.m1.v = v;
+        recompute();
+      } else if (state.mode === 4) {
+        const pL = 32, pR = 12, pT = 14, pB = 22;
+        const eps = Math.max(0, Math.min(120, ((lx - pL) / (r.width - pL - pR)) * 120));
+        const valPi2 = 1.5 + (1 - (ly - pT) / (r.height - pT - pB)) * (42 - 1.5);
+        state.m4.eps = Math.round(eps);
+        const eigs = solveQuantum(state.m4.eps).vals;
+        let bestK = state.m4.k, bestD = Infinity;
+        for (let k = 0; k < 18; k++) {
+          const d = Math.abs(eigs[k] / (PI * PI) - valPi2);
+          if (d < bestD) { bestD = d; bestK = k + 1; }
+        }
+        state.m4.k = bestK;
+        buildControls();
+        recompute();
+      }
+    };
+    miniCanvas.addEventListener('pointerdown', e => { mDown = true; onMini(e); });
+    miniCanvas.addEventListener('pointermove', e => { if (mDown && state.mode === 1) onMini(e); });
+
+    const onBar = (e) => {
+      const r = barCanvas.getBoundingClientRect();
+      const d = Math.max(0, Math.min(0.50, (e.clientX - r.left - 12) / (r.width - 24)));
+      state.delta = Math.round(d * 100) / 100;
+      document.getElementById('deltaSlider').value = state.delta;
+      document.getElementById('deltaVal').textContent = state.delta.toFixed(2);
+      renderBarcode();
+      if (state.mode === 2 && state.m2.preset !== 'packing') renderMiniPlot();
+    };
+    barCanvas.addEventListener('pointerdown', e => { bDown = true; onBar(e); });
+    barCanvas.addEventListener('pointermove', e => { if (bDown) onBar(e); });
+
+    window.addEventListener('resize', () => { renderMiniPlot(); renderBarcode(); });
+  }
+
+  function loop() {
+    renderPlate();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = () => {
+    scatterSand();
+    resampleRandom();
+    buildControls();
+    bindEvents();
+    recompute();
+    loop();
+  };
+})();
+</script>
+</body>
+</html>

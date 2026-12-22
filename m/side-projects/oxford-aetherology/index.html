@@ -1,4 +1,4 @@
-<!doctype html><html lang=en-GB><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Oxford • The Missing Five Minutes</title>
+<!doctype html><html lang=en-GB><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Oxford • The Missing Five Minutes</title>
 <!-- Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1257,7 +1257,8 @@ function investigate(i){
  }
  let lines=[...text.split('|'),...extraLines(i).flatMap(l=>l.split('|'))]
  extra('ui').heard=i
- if(i===15&&S.done.answer5===1)lines.push('“And thanks for washing up!” calls the voice as the water returns.')
+ if(i===15&&S.done.answer5===1)lines.push('Nell: I’ve found the pattern on the other five plates! Come back when you’ve a minute!')
+ if(i===15&&S.done.answer5===0)lines.push('Nell: Check your receipt!',': The gravy clock on your receipt reads 8.58.')
  if(i===19&&S.done.answer12===1)lines.unshift('Imo: On the South Bank you said you’d go back for one person. Let me show you what that costs.')
  // After a defeat the scene picks up where it stopped, not at the beginning.
  const beaten=kind==='duel'&&storyLog().lost===i&&again[i]
@@ -1267,7 +1268,7 @@ function investigate(i){
  if(kind==='choice')return menu('Your reply',arg.map((v,j)=>[v,()=>{
  if(i===5&&!j){if(S.money<12)return say('Not enough money. Nell still needs a hand at the sink.');S.money-=12}
  S.done['answer'+i]=j
- let replies={5:['Nell: Thank you. I shall invest it in a pie chart.','Nell: First student I’ve ever seen wash up before the end of term.'],12:['Imo: Good. Better a hundred false alarms than one empty chair.','Imo: I know who I’d go back for. I wish I knew his name.'],22:['Rowan: I’ve spent years saving her. It never occurred to me to ask.','Rowan: I kept calling it a clock. Perhaps I was afraid it would answer me.']}
+ let replies={5:['Nell: Here’s your receipt. Keep it flat. The gravy’s a witness.','Nell: You’ve washed the pattern off that plate. Oh, hang on. That’s the first time I’ve seen the pattern.'],12:['Imo: Good. Better a hundred false alarms than one empty chair.','Imo: I know who I’d go back for. I wish I knew his name.'],22:['Rowan: I’ve spent years saving her. It never occurred to me to ask.','Rowan: I kept calling it a clock. Perhaps I was afraid it would answer me.']}
  if(quietReplies[i])return closeCase(i,quietReplies[i][j].split('|'))
  closeCase(i,[replies[i][j]])
  }]),close,'',null,{permanent:true})
@@ -4982,7 +4983,7 @@ function gain(key,reward){
 function choose(){
  let choices=species.slice(0,3).map(([name,sub,move],i)=>[name,()=>{
  picking.i=i;say([species[i][3],firstHints[i]],()=>menu('Choose '+name+'?',[
- ['Yes, my partner',()=>{add(i,5);S.done.start=i+1;follow={x:S.x,y:S.y+1};picking=null;save();award(name,'Your partner · '+types[type(i)],{face:i});play('partner');say(['Fenwick: Eight college bells have gone quiet as well, and last night an egg began to sing under the city. I’d like to know which of them started it.','Fenwick: Take these eight ink seals. Weaken a wild scholar in the tall grass, then use your Bag to catch it.','Fenwick: Imo is counting bells on Broad Street. Tap the task for directions. Mind the bicycles. They have tenure.'])}],['Look again',choose]],choose,'',scholarCard(i),{permanent:true}))
+ ['Yes, my partner',()=>{add(i,5);S.done.start=i+1;follow={x:S.x,y:S.y+1};picking=null;save();award(name,'Your partner · '+types[type(i)],{face:i});play('partner');say(['Fenwick: Eight college bells have gone quiet as well, and last night an egg began to sing under the city. I’d like to know which of them started it.','Fenwick: Take these eight ink seals. Weaken a wild scholar in the tall grass, then use your Bag to catch it.','Fenwick: Imo is counting bells on Broad Street. Tap the task for directions. If you see my bicycle, do let me know. It’s the black one.'])}],['Look again',choose]],choose,'',scholarCard(i),{permanent:true}))
  },sub+' · '+move,i])
  picking={}
  menu('First partner',choices,()=>{picking=null;close()},'Choose a field of study.',null,{permanent:true})
@@ -5028,9 +5029,9 @@ function person(o){
  if(job==='custodian')return say(custodians[building()[3]]||newAreas[S.zone-13][5])
  if(job==='local')return say(newAreas[S.zone-13][5])
  if(job==='tip'&&S.zone>=13)return say(tips[S.zone-13])
- if(job==='tip'&&S.zone===2)return say('Yes, the Camera is a library. No, it cannot take your photograph. Please stop posing in the doorway.')
+ if(job==='tip'&&S.zone===2)return say('Looking for Fenwick’s bike? He’s narrowed it down to the black one. That leaves us the length of Broad Street.')
  if(job==='lab'){
- if(!S.team.length)return say([...(storyLog().film===2?[]:['Fenwick: Keep an eye on my watch. I’m going to drop this teaspoon.','The spoon hits the cobbles. The watch jumps from nine to five past. A small wet handprint appears on the glass.']),'Fenwick: That’s the fourth spoon this morning. The first three haven’t landed yet.','Fenwick: Great Tom rang a hundred times last night. It should be 101. Somebody’s walked off with five minutes of Oxford.','Fenwick: Three little scholars have volunteered to help. One of them’s been eating the evidence. Choose carefully.'],choose)
+ if(!S.team.length)return say([...(storyLog().film===2?[]:['Fenwick: Keep an eye on my watch. I’m going to drop this teaspoon.','The spoon hits the cobbles. The watch jumps from nine to five past. A small wet handprint appears on the glass.']),'Fenwick: That’s the fourth spoon this morning. The first three haven’t landed yet.','Fenwick: Great Tom rang a hundred times last night. It should be 101. Somebody’s walked off with five minutes of Oxford.','Fenwick: I reported it to the Proctors. They asked what I was doing with five minutes to spare in term time.','Fenwick: Three scholars have offered to help. One’s already eaten the receipt. Pick a colleague.'],choose)
  heal();return say(flag('end')?'Do you hear it? Every tower in Britain is singing in a different key.':['Fenwick: Sit on the wall a minute. There. Your whole team is rested.',nextLine()])
  }
  if(job==='archive'){
@@ -5209,7 +5210,7 @@ const pieceTurn=b=>recitalPiece(b)&&b.turn%3===(b.rule.on??1)
 // With fewer partners than they have, or after a defeat, they stop keeping up, so
 // that anybody can outgrow anybody.
 function fairLevel(name,lv,ids){
- const full=paceWith(name,lv,ids),ease=name==='wild'?0:2*Math.max(0,Math.min(4,ids.length)-S.team.length)+(S.team.length<3?4:2)*(fightLog().lost[name]||0)
+ const full=paceWith(name,lv,ids),ease=name==='wild'?0:2*Math.max(0,Math.min(4,ids.length)-S.team.length)+(fightLog().level==='Viva'?0:(S.team.length<3?4:2)*(fightLog().lost[name]||0)) // Viva promises they never ease off
  return ease?Math.max(Math.min(full,examiners[name]?.exam||levels[S.zone]),full-ease):full
 }
 function paceWith(name,lv,ids){
@@ -5768,7 +5769,7 @@ const fightTunes={wild:'wild',Rowan:'final',Imo:'rival'}
 const fightTune=b=>b.name===antagonist?'vale':b.wild&&(b.ids[0]===15||b.ids[0]===31)?'final':fightTunes[b.name]||(leaders.some(l=>l[0]===b.name)?'exam':'tutor')
 const roomTunes={inn:'pub',library:'study',court:'study',hall:'study',museum:'study',science:'study',music:'chapel',tower:'chapel',fortress:'chapel',rail:'bustle',shop:'bustle',theatre:'bustle',astronomy:'night'}
 // Some cases are remembered rather than telling.
-const caseTunes={7:'flood',19:'flood',22:'confession',23:'flood',25:'leith',32:'memory',33:'memory',34:'confession'}
+const caseTunes={0:'lace',1:'lace',3:'lace',4:'dent',5:'lace',10:'dent',11:'lace',15:'dent',16:'lace',27:'lace',35:'dent',7:'flood',19:'fray',22:'confession',23:'flood',25:'leith',32:'memory',33:'memory',34:'confession'}
 let telling=null,heardCase
 const cityShift=()=>({Oxford:'',London:'-4',Edinburgh:'-5'})[aliases[S.zone]]
 function sceneTune(){
@@ -6197,7 +6198,7 @@ function dex(){
 const habitats=i=>wildlife.flatMap((a,z)=>a.includes(i)?[z]:[])
 function scholar(i,back=dex){
  const [name,sub,move,line]=species[i],seen=metIt(i),open=habitats(i).filter(accessible),near=open.map(z=>[z,aliases[z]===aliases[S.zone]?directions(S.zone,z).length||99:99]).sort((a,b)=>a[1]-b[1])[0]?.[0]
- const where=habitats(i).map(z=>names[z]).join(', ')||({15:'Parks Road after the finale',31:'Observatory after the finale'})[i]||'Starter evolution · Lv 12'
+ const where=habitats(i).map(z=>names[z]).join(', ')||({15:'Parks Road, after the Old Observatory',31:'The Old Observatory, after Rowan'})[i]||'Starter evolution · Lv 12'
  menu(name,[...(near!=null&&near!==S.zone?[['Show on the map',()=>plotRoute(near),names[near]]]:[]),['Back',back]],back,seen?line:'You have not met one yet.',seen?scholarCard(i):null,
  {page:i,facts:[['Type',chip(type(i)),' '+sub],['Move',move],['Habit',traits[profile[i][1]].join('. ')],['Strong against',beats[type(i)].map(t=>types[t]).join(' and ')],['Found at',where]],turn:d=>scholar((i+d+32)%32,back)})
 }
@@ -6614,6 +6615,27 @@ const Sound=(()=>{
   'G4 B4 D5 B4 G4 B4 D5 G5|A4 C#5 E5 C#5 A4 C#5 E5 A5|B4 D5 F#5 B5 C#5 E5 A5 C#6|D6 C#6 B5 A5 G5 F#5 E5 D5|F#58'},
   faint:{once:1,u:.2,bar:8,ch:'Bm F#',acc:'pad',bass:'long',v:'piano',mel:'D52 C#52 B44|A#46 -2'}
  }
+ // A short-short-long opening, interrupted, answered and finally at rest.
+ // At the lodge • the footfall of the city becomes Imo's question.
+ const lace='A4 D5 F#53 E5 D52|C#53 - A42 -2|B4 D5 G53 F#5 E52|D54 -2 A42'
+ const answer='B4 D5 F#53 E5 D52|B43 A4 G42 -2|E4 G4 B43 A4 G42|A44 -4'
+ const street='F#4 A4 D53 C#5 B42|A43 F#4 A42 -2|G4 B4 E53 D5 B42|C#54 -4'
+ const turn='D52 A4 B4 F#52 E52|B42 D5 E5 G52 F#52|A42 D52 E52 F#52|C#55 -3'
+ TUNES.oxford={u:.288,bar:8,ch:'D A G D Bm G Em A D Bm Em A D G Em A',acc:'lodge',bass:'half',v:'flute',w:'piano',rest:1,bells:'rounds',mel:[lace,answer,street,turn].join('|')}
+ // Two biscuits • the porter waits for the missing beat.
+ TUNES.lace={u:.263,bar:8,ch:'D A G D Bm G Em A',acc:'comp',bass:'one',v:'reed',w:'harp',swing:.13,rest:1,mel:lace+'|'+answer}
+ // Margin • Imo's voice at the press, slower, missing its first two notes.
+ TUNES.dent={u:.405,bar:8,ch:'Bm A G D Em Bm G A',acc:'open',bass:'',v:'piano',w:'celesta',rest:1,mel:'-2 F#53 E5 D52|C#53 - A42 -2|-2 G53 F#5 E52|D54 -4|E4 G4 B43 A4 G42|F#44 -4|B42 D52 E52 F#52|C#53 -5'}
+ // Best of one • chase her phrase two beats behind.
+ TUNES.rival={u:.194,bar:8,ch:'D A G D Bm G Em A D G Em A D A G A',acc:'comp',bass:'half',drum:'march',v:'reed',w:'flute',canon:2,mel:lace+'|'+answer+'|D5 F#5 A52 A5 G5 F#52|E5 F#5 G52 F#5 E5 D52|E5 G5 B52 A5 G5 E52|C#52 E5 F#5 E52 -2|'+lace}
+ // The same lace frays in the other Imo scene.
+ TUNES.fray={...TUNES.dent,canon:4,u:.47,v:'celesta',w:'piano'}
+ // Footprints • leave air around the first wild encounter.
+ TUNES.wild={u:.198,bar:8,ch:'Dm Dm Bb A Dm F Gm A Bb F Gm Dm Bb C Dm A',acc:'chop',bass:'half',drum:'march',v:'flute',w:'reed',mel:
+ 'A4 D5 F53 E5 D52|A42 - D5 F52 A52|Bb52 A5 G5 F52 D52|E52 C#5 A4 -2 A42|D52 - F5 A52 G52|C5 F5 A53 G5 F52|G52 D5 Bb4 D52 G52|A53 G5 E52 -2|'+
+ 'F5 Bb5 D62 C62 Bb52|A53 G5 F52 -2|D5 G5 Bb52 A52 G52|F53 E5 D52 -2|Bb4 D5 F52 G52 F52|E5 G5 C62 G52 E52|A42 D52 E52 F52|C#55 -3'}
+ // Homeward • let the last phrase of the existing ending answer the opening.
+ TUNES.ending.mel=lace+'|'+answer+'|'+TUNES.ending.mel.split('|').slice(8).join('|')
  const from=(k,o)=>({...TUNES[k],...o})
  Object.assign(TUNES,{
    londonNight:from('london',{u:.36,drum:'',v:'horn',w:'epiano'}),
@@ -6631,6 +6653,7 @@ const Sound=(()=>{
   return {out,bars,len:t}
  }
  const ACC={
+  lodge:(c,n)=>[0,2,3,6].map((s,i)=>[s,near(c.pcs[[0,2,1,2][i]],i===2?62:51),i===2?2.2:1.2,i===0?.48:.33,'harp']),
   pad:(c,n)=>c.pcs.slice(0,3).map(p=>[0,near(p,54),n,.5,'pad']),
   open:(c,n)=>[c.pcs[0],c.pcs[2]].map(p=>[0,near(p,50),n,.6,'pad']),
   harp:(c,n)=>[0,1,2,1,3,2,1,2].slice(0,n).map((k,i)=>[i,near(c.pcs[k%3],k===3?66:54),1.6,i%4?.42:.6,'harp']),
@@ -6715,7 +6738,7 @@ const Sound=(()=>{
   harp:[.003,.9,.12],harpsi:[.002,.6,.13],piano:[.004,1.7,.19],epiano:[.004,.4,.1],celesta:[.002,1.1,.24],pad:[.22,0,.052,.35],drone:[.12,0,.055,.18],bass:[.008,0,.2,.07]}
  const gainOf=v=>{let n=ctx.createGain();n.gain.value=v;return n}
  function setup(c){
-  ctx=c;bus={};live=0;due=[];cur=null;airNow={}
+  ctx=c;bus={};moodNow='';shade=1;live=0;due=[];cur=null;airNow={}
   // tune > music > shade > mood > duck > level > limiter > out. Effects and air join at the limiter.
   const lim=c.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.16
   bus.out=gainOf(1);bus.music=gainOf(.3);bus.shade=c.createBiquadFilter();bus.shade.frequency.value=18000;bus.mood=gainOf(1);bus.duck=gainOf(1);bus.level=gainOf(1);bus.sfx=gainOf(1);bus.air=gainOf(1);bus.wet=gainOf(1)
@@ -6745,7 +6768,7 @@ const Sound=(()=>{
  }
  // Everything that sounds is counted, and unplugged when it stops.
  let due=[]
- function done(src,...cut){live++;src.onended=()=>{live--;for(const n of cut)n.disconnect()}}
+ function done(src,...cut){const owner=ctx;live++;src.onended=()=>{if(ctx===owner)live--;for(const n of cut)n.disconnect()}}
  function env(t,a,g,hold,rel,to){
   // Shut from the start: a source can begin a sample before its envelope, and that is a click.
   let n=gainOf(0),v=n.gain;v.setValueAtTime(0,t);v.linearRampToValueAtTime(g,t+a)
@@ -6779,7 +6802,7 @@ const Sound=(()=>{
   if(d){let life=Math.max(.12,d*Math.min(1.5,2**((62-m)/18)));n=env(t,a,g*v,null,life,to);osc(ins,f,t,t+life*1.7,n)}
   else{
    n=env(t,Math.min(a,dur*.5),g*v,Math.max(.03,dur*.94),r,to);const o=osc(ins,f,t,t+dur+r*2,n)
-   if(dur>.3&&(ins==='flute'||ins==='horn'||ins==='reed')){vib.depth.connect(o.detune);const end=o.onended;o.onended=()=>{end();vib?.depth.disconnect(o.detune)}}
+   if(dur>.3&&(ins==='flute'||ins==='horn'||ins==='reed')){const depth=vib.depth;depth.connect(o.detune);const end=o.onended;o.onended=()=>{end();depth.disconnect(o.detune)}}
   }
   if(ins!=='bass')n.connect(to.wet)
  }
@@ -11231,7 +11254,7 @@ function finale(){
  'Imo: You posted the last nine from the kitchen, you daft man. I know your handwriting.',
  errataLast(),
  'Nine o’clock, by the old time. Great Tom begins.'],
- ()=>film(theCount(),()=>say(['Imo: That one’s for whoever they made room for.','Fenwick: I’ve marked your dissertation. One minor correction.','Fenwick: You have written “The End”. The examiners could find no evidence of this.'],
+ ()=>film(theCount(),()=>say(['Imo: That one’s for whoever they made room for.','Fenwick: Good news. The bicycle’s turned up.','Imo: Where?','Fenwick: Under me. I rode here.','Fenwick: I’ve marked your dissertation. One minor correction.','Fenwick: You have written “The End”. The examiners could find no evidence of this.'],
  ()=>film(recordFilm(true),()=>{music();say('You earned a Society fellowship. Every district is open for return visits.',stayABit)}))))
 }
 // Nobody leaves until you do.
@@ -11938,6 +11961,59 @@ on('map',m=>{
  const seen=new Set(m.obj.filter(o=>o.k==='person').map(o=>o.id)),spare=[...strangers].sort((a,b)=>(a*7+S.zone*5)%23-(b*7+S.zone*5)%23)
  for(const w of m.walkers||[])if(w.k==='roamer'){if(seen.has(w.id)&&spare.length)w.id=spare.find(i=>!seen.has(i))??w.id;seen.add(w.id)}
 })
+
+// The lodge book. A physical trace travels with the investigation.
+// Existing case indices and puzzle answers stay stable.
+const lodgeScenes={
+0:'Imo: Hold this. If anyone asks, we’re measuring subsidence.|: A shoelace stretches from your hand to the railings of the Sheldonian.|Imo: If you say “experiment” they want a risk assessment. Say “subsidence” and a man comes out with biscuits.|: The lace jumps a hundred times. Silence. Then a savage tug towards New College Lane.|Imo: There. A hundred and one. It’s gone round the back.|: A man comes out with biscuits.|Imo: Take two. It’s a long bridge.',
+1:'Mind the lace. I’ve just told a very senior fellow he can’t leave a bicycle there. I’m enjoying the authority.|You’re after a noise? I’ve got it down as lost property. Someone rang to claim it.|I said, “Could you describe it?” She said, “Certainly,” and hung up.|: The porter turns his lodge book sideways. A line of red ink. Three little dents.|The bird on the parapet sang these three notes and dropped a feather. Give ’em back to me, in order.',
+2:'A Foliowl feather. At six on May Morning we sing from Magdalen Tower. Pronounced Maudlin.|At five to six we heard ourselves singing. Quite disconcerting. Some of us were still in Cowley.|The other choir was under the water. Follow the wet footprints to the garden.',
+3:'I put a clock in the lily house so the students could record when the flowers open.|They’ve all put “noon”. The clock says five past. One student’s written “noon, according to the lily”.|Only decent scientist in the year. Find me the three labels. She wrote down both times.',
+4:'Old Oxford time runs about five minutes behind Greenwich. Great Tom still rings 101 times at 9.05 in the evening.|A reader returned a book five minutes before borrowing it. I asked if he’d enjoyed it.|He said he was very much looking forward to finding out.|: She lays the slip beside the porter’s page. The dents line up.',
+5:'Careful where you put that book. Last chap put his elbow in the gravy. I can tell you the time to the minute.|: A clear clock face is printed in the gravy. No hands.|Rowan. Said he’d settle up yesterday. Usually I’d have words. This morning I checked the till first.|He left a cylinder for Porter Pike at Tom Tower. Who’s having the bill?',
+6:'Press that end. Gently. It’s older than most of the staircases they show you on the tour.|: A click. A hundred strokes, then two voices on the same beat.|The low one’s Tom. The high one’s answering him. Rowan used to wait here to hear it.|One night he heard a little girl in the gap. Can you pick out the pattern?',
+8:'The dodo’s on loan to an exhibition on disappearance. We’ve left the label. Attendance is up.|The egg beside it started humming when I played your recording. Three bits of shell blew out into the grounds.|Would you fetch them? I’m supposed to stay here in case anyone steals the dodo.',
+9:'See that mark on the brick? That’s where the river got to. The council asked for a photograph with a ruler.|I sent one. They wrote back asking which end was zero.|All our clocks disagreed. Rowan took his plans for one perfect clock down to the Ink Vault. Work this out for me.',
+11:'Speak very softly. A chap over there’s just proposed to his girlfriend. He’s got as far as “Will you”.|: From the other side of the dome, a small anxious voice says “Get on with it, Martin.”|That’s his mum. She’s in the crypt. Now, listen for the pattern that opens Ada’s clock.',
+12:'I followed Rowan to the Globe. We watched the first five minutes twice.|I knew the second time because a man in front of me laughed just before the joke. First time, he’d had it explained to him.|Rowan wants to do that with the five minutes before the flood. If you could go back, what would you do?',
+13:'People pay good money to watch this bridge go up. You should hear the complaints when we do it.|Two engines. Two leaves. Two people with keys. London learnt the hard way to keep a spare.|Rowan only bought one key. Lend us a hand with the backup.',
+16:'We’d like to apologise for the early arrival of yesterday’s Edinburgh service. Passengers wishing to catch it should have left on Monday.|: The announcer covers the microphone.|That’s the third time I’ve had to say that. The first time they clapped.|Rowan sent this telegram from Edinburgh. The last line repeats. Tap it back.',
+17:'Two rooms. One for Dr Rowan, one for a very large breakfast. I’ve been in this trade thirty years. I put them down as twins.|At four in the morning the breakfast rang down to ask if the doctor was asleep yet.|He calls it Unison. It’s been keeping watch over him.',
+18:'Rowan asked me for a book with a happy ending. I gave him a gardening manual.|He brought it back open at “What to do when the first frost takes them”. Said he’d tried that.|The paper birds took his note into the flowerbeds. There are three pieces.',
+20:'We watched the ball drop on Calton Hill. In fog we listened for the gun. The sound arrived late, of course.|: He sees the lodge book. His hand goes to his coat pocket.|Oxford, is it? Do they still send your post on in the vacation?|: He looks across the water.|Two warnings, both right. One of them always comes second. Take that thought up the hill.',
+21:'A visitor asked why we fire the gun at one and not twelve. I told him to price up the other eleven rounds.|The ball falls. The gun fires. In Leith you get the news twice. Light gets there first.|Rowan’s machine would close that gap. Wipe the distance off the map.',
+26:'One parcel. Posted eleven years ago. Contents, one hat. Condition, wet. Current condition, I daren’t look.|You’ll need proof of identity. I can accept a passport, a driving licence or a detail the sender thought nobody else would know.'
+}
+for(const [i,line] of Object.entries(lodgeScenes))cases[i][4]=line
+Object.assign(afterwords,{
+0:'Imo: I’ve a friend on Broad Street called Pip. Lends out bicycles. Ask for the one with brakes.|: Two rings from a bus bell. There’s no bus. (The Last Bus is in your journal.)',
+1:'That’s it. Iris will know the feather. I’ll copy the page for you.|: He rubs a pencil over the dents. A time appears. 8.58.|Porter: She took the ink. Left the handwriting.',
+3:'My best student’s asked to cite the lily as co-author. I said certainly, if it comes to the viva.',
+4:'Nine in Oxford. Five past in London. Room for a whole warning to go missing.|: She stamps the slip. For the first time the stamp makes no sound.',
+8:'Two hollows inside one shell. I’ve had a look at the register. We’ve been charging it for a single.',
+11:'There you are. The dome keeps everything.|: From the gallery comes a very small “Yes”.|: Quite a lot of people pretend to blow their noses.',
+16:'It says BOTH OF THEM. Then BOTH OF THEM again. I did offer to do it on one ticket.',
+26:': A pompom pokes through the paper.|Guard Patel: I’ll put “collected in person”. Best bit of the job, that.'
+})
+// A private joke comes back as evidence and then as an ordinary act of care.
+redFile[0][4]=': A woman rules through the last note. Even the river goes quiet.|Vale: Dr Cora Vale. Keeper of the Official Record. I’ve taken the last stroke of Great Tom. I require five minutes of quiet.|Imo: You could have gone to the Bodleian.|Vale: Have you ever tried to get five uninterrupted minutes in the Bodleian, Imogen?|Imo: Put it back.|Vale: Better. Your essays used to take six pages to reach the verb.'
+valeAfter[0][2]='Imo: Eight fifty-eight. Same as the dents. That’s the night of the flood. Keep the page.'
+valeAfter[1][1]='Vale: I spent eleven years taking the minutes. You can lose a whole person between “apologies” and “matters arising”.'
+cases[10][4]=cases[10][4].replace('Look closely at Rowan’s patent.', 'Try the porter’s trick. Tip Rowan’s patent towards the light.')
+cases[27][4]=': On Broad Street the man from the Sheldonian is waiting. He holds out a tin.|Imo: He’s been here since we left. I asked him why.|: “You said subsidence, miss. I thought I’d better keep an eye.”|Imo: It’s John’s hat. Vale’s given her statement. Rowan’s sitting his viva in Convocation House.|Imo: Take the whole tin. We’re about to interrupt an Oxford ceremony.'
+cases[28][4]=cases[28][4].replace('The Vice-Chancellor coughs.', 'The biscuit tin goes round twice. The Vice-Chancellor takes a third and coughs.')
+again[28][0]='Rowan stands up. John moves the tin a little closer. There’s one shortbread left.'
+const lodgeLocals={
+13:'A man chained his bike to mine in Freshers’ Week. We’ve been to two weddings together. Still don’t know whose lock it is.',
+14:'New College dates from 1379. Round here you get called new until somebody remembers what was there before.',
+15:'They’ve moved the queue for the pies. These six people are waiting to see where it went.',
+16:'That’s Tom. The students call him Great Tom. Those of us on the early shift have other names.',
+18:'If you fall in on the Oxford side we call it punting. On the other side we still call it punting. We just look away.',
+19:'The sign says “Please keep off the grass”. Strictly speaking, the grass is winning.',
+20:'A small boy asked if the skeletons come out at night. I said no. He said, “Then why do you lock up?”',
+21:'I’ve sworn not to kindle a flame in this library. I’ve got a birthday cake downstairs and a difficult decision to make.'
+}
+for(const [z,line] of Object.entries(lodgeLocals))newAreas[z-13][5]=line
 
 // The world out of doors: what is solid, what lies beyond the edge of a map,
 // the night, the weather and the animals. What each district looks like is in

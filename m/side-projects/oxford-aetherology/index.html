@@ -288,6 +288,7 @@ const files={"sprites": "data:image/webp;base64,UklGRtxsBgBXRUJQVlA4TNBsBgAv/wNz
 //  load()                      S was replaced: at boot, by a new journey, an import or a restore
 //  ready()                     once, first frame about to be drawn
 //  map(map,put)                after every makeMap. put(x,y,kind,id,w,h,{..}) adds an object, blocking unless {walk:true}
+//  season(almanac)             the page of the year has changed, and nothing is painted yet
 //  leave(place) enter(from)    warp. Both get {zone,building,floor} of the place being left
 //  step()                      a tile was finished and nothing else took over
 //  key(k)                      a b x y m start select, before the game handles it
@@ -306,6 +307,16 @@ const files={"sprites": "data:image/webp;base64,UklGRtxsBgBXRUJQVlA4TNBsBgAv/wNz
 //  damage(d,c)                 c as for hit
 //  objective(text)             the task strip
 //  sky({phase,rain,tint,lamps})  outdoor tint, rain and lamp light in atmosphere()
+//  wild(list,z)                who may be met in district z. Return a copy: the Guide reads the original
+//  talk(line,o) fieldnote(line)   what a passer-by, a resident, an animal or the field club says, without the name
+//  stride(ms,x,y)              how long a step onto a tile takes
+//  busRows(rows,line)          the city bus menu, before Stay here
+//  bloom(yes,z) drift(yes,z)   blossom on the trees, leaves in the air
+//  palette([green,low,light,bloom,water,deep],z)  the colours of open ground
+//  groundtag('')               add to it when the painted ground depends on something new
+//  backdrop(false,t)           return true when a fight has a place of its own drawn behind it
+//  tool(name)                  team, bag, guide, map, save, options, journal. Return '' to refuse
+//  tune(name) air(list)        what is playing, and what is heard behind it
 //
 // Tables, looked up by kind before the built-in code:
 //  actors[o.k](o,t,x,y)  draw an object. x,y is its foot in map pixels
@@ -319,6 +330,7 @@ const files={"sprites": "data:image/webp;base64,UklGRtxsBgBXRUJQVlA4TNBsBgAv/wNz
 //  battle.ai=b=>({id})    a foe's own choice of move
 //  battle.cue=b=>text     what the box says before you choose, in place of the hints
 //  battle.hail yields     what it says on the way in, and when it has been answered
+//  battle.pay lose(news,then)  what winning is worth, and where losing leaves you
 //  play('name') music('name')  sounds, see audio.js. Do not name a local function play
 //  startFight(ids,lv,name,win,earn)  see battle.js: earn is saved at the moment of victory
 //  say(lines,done,opts)   opts are kept on dialog, e.g. {who:'Imo'} for a portrait
@@ -2276,14 +2288,14 @@ function interactLife(o){
  let [n,line]=townsfolk[S.zone].split('|')
  let alt=restored(cityIndex())?civic[cityIndex()][3]:['You’re up early. Even the gargoyles are still yawning.','Afternoons are best for finding new creatures. They follow the crumbs.','The lamps are coming on. I always think of the people who lit them by hand.','Can’t sleep either? I’m out counting moths.'][period()]
  let k='met'+S.zone+'-'+period()
- let msg=flag(k)?alt:townLine(S.zone,line);S.done[k]=1;save();return say(n+': '+msg)
+ let msg=flag(k)?alt:townLine(S.zone,line);S.done[k]=1;save();return say(n+': '+gather('talk',msg,o))
  }
  if(o.talk==='courier'){
  let q=civic[cityIndex()][2][civicStage(cityIndex())]
  return say(q?['A letter for '+q[3]+'. Could you check they’re in?','Try the brass stand at '+address(q)+'. The town projects are in your journal.']:civic[cityIndex()][3])
  }
  let id=wildlife[S.zone][(S.zone+period()+1)%wildlife[S.zone].length]
- return say('Field club: I saw '+species[id][0]+' here this '+timeOfDay().toLowerCase()+'. Tap a roaming creature to draw it. Five sketches earn a prize.')
+ return say(gather('fieldnote','Field club: I saw '+species[id][0]+' here this '+timeOfDay().toLowerCase()+'. Tap a roaming creature to draw it. Five sketches earn a prize.'))
 }
 function sketchPage(z,back){
  let id=S.done['sketch'+z]-1,canvas=notepad(152,79),c=canvas.getContext('2d'),h=S.done['hour'+z]||0
@@ -2381,7 +2393,7 @@ const weather=()=>S.steps>80&&Math.floor(S.steps/81+stationOf(S.zone))%6===0
 const cavern=()=>[4,21,28,32].includes(S.zone)
 const timeOfDay=()=>periods[period()]+(!inside()&&weather()&&!cavern()?' · showers':'')
 function* streetSurface(c){
- let z=S.zone,town=aliases[z],oxford=town==='Oxford',edin=town==='Edinburgh',urban=[0,2,5,7,10,11,12,13,14,15,16,20,23,24,29,30,34,36].includes(z),spring=[0,10,13,18,19,31].includes(z)
+ let z=S.zone,town=aliases[z],oxford=town==='Oxford',edin=town==='Edinburgh',urban=[0,2,5,7,10,11,12,13,14,15,16,20,23,24,29,30,34,36].includes(z),spring=gather('bloom',[0,10,13,18,19,31].includes(z),z)
  let ink='#413649',stone=oxford?'#e6c28b':edin?'#b3a295':'#d79a79',shade=oxford?'#ac7750':edin?'#806457':'#a35c49',lit=oxford?'#ffe8ab':edin?'#ddd0af':'#f7cb94'
  let b=(...a)=>rect(c,...a),e=(...a)=>oval(c,...a),rand=(x,y)=>(x*433+y*173+x*y*37+z*53)%107
  map.lights=[];map.flags=[];map.flowers=[];map.plumes=[];map.panes=[]
@@ -2502,7 +2514,7 @@ function lifeSprite(o,t,x,y){
  if(mixed&&n%4===1)at(g,props[10],x-9,y+2)
  oval(g,x+3,y-2,17,5,'#26443762')
  drawTree(img,x-Math.round(img.width*big/2),y-Math.round(img.height*big),Math.round(img.width*big),Math.round(img.height*big),gust(x,y,t))
- if([0,10,13,18,19,31].includes(S.zone)&&o.x%4===0)for(let j=0;j<20;j++){
+ if(o.x%4===0&&gather('bloom',[0,10,13,18,19,31].includes(S.zone),S.zone))for(let j=0;j<20;j++){
  let a=x+(j*17%23)-11,b=y-31+(j*7%20)
  rect(g,a,b,3,2,j%3?'#e7909d':'#ffe0d5');rect(g,a+1,b-1,2,2,'#ffcec9')}
  return true
@@ -2653,7 +2665,7 @@ function populate(obj){
  if(f!==1)walker(...roomSpot('pet',6,12),chambers[type][6],'pet',true)
  return
  }
- let id=wildlife[z][(z+period())%wildlife[z].length]
+ let about=gather('wild',wildlife[z],z),id=about[(z+period())%about.length]
  let [lx,ly]=[[z===2?17:15,13],[23,17],[11,12],[28,12]][period()]
  walker(lx,ly,7+(z%9),'local')
  walker(z===47?10:[27,14,25,18][period()],[15,11,23,16][period()],6+((z+6)%10),'courier')
@@ -2665,7 +2677,7 @@ function populate(obj){
  walker(22,24,5+(z%9),'passing')
  if([2,5,7,13,15,29,30].includes(z)){walker(13,15,9,'passing');walker(26,13,14,'passing')}
  }
- walker(z===47?12:29,21,wildlife[z][(z+period()+1)%wildlife[z].length],'wild',true)
+ walker(z===47?12:29,21,about[(z+period()+1)%about.length],'wild',true)
 }
 function living(t){
  let dt=Math.min(60,t-map.lastTick);map.lastTick=t
@@ -3169,7 +3181,7 @@ function passerby(o){
  let n=(S.zone+o.id+period())%lines.length
  let trade=urbanAreas.has(S.zone)&&o.talk==='vendor'
  if(trade)return menu(['Book cart','Street kiosk','Barrow'][cityIndex()],[['Browse wares',shop],['Local gossip',()=>say(lines[n])],['Leave',close]])
- say(name+': '+lines[n])
+ say(name+': '+gather('talk',lines[n],o))
 }
 
 // Prices in pounds. New stock lives on the same save as the original bag.
@@ -3231,8 +3243,7 @@ function paceChange(){
  hintTime=now()+980;save();play('pace',pace());refresh()
 }
 function moveTime(x,y){
- if(pace()==='Ride')return ['cobbles','stone','path','dock','bridge','gate'].includes(map.grid[y][x])?55:100
- return pace()==='Run'?79:125
+ return gather('stride',pace()==='Ride'?['cobbles','stone','path','dock','bridge','gate'].includes(map.grid[y][x])?55:100:pace()==='Run'?79:125,x,y)
 }
 function cycleArt(x,y,t){
  let side=S.dir===1||S.dir===2,dir=S.dir===1?-1:1
@@ -4040,9 +4051,10 @@ function trailTalk(o){
  if(o.talk==='local'){
  let heard=flag('localStop'+n)
  S.done['localStop'+n]=true;save()
- return say(name+': '+(heard&&rideStage()===n?'Try the round sign first. Looking for the brass punch? '+tickets[n][2]:line))
+ return say(name+': '+(heard&&rideStage()===n?'Try the round sign first. Looking for the brass punch? '+tickets[n][2]:gather('talk',line,o)))
  }
  if(o.talk==='naturalist'){
+ const news=gather('fieldnote','');if(news)return say(news)
  let creature=wildlife[S.zone][(S.zone+period())%wildlife[S.zone].length]
  return say(['Field journal • '+names[S.zone]+' • '+periods[period()],species[creature][0]+' • '+species[creature][1]+'. '+species[creature][3],flag('sketch'+S.zone)?'That drawing of yours is in the field club book. We’re putting you down as a co-author.':'Look for a creature off the path. You can draw it without a battle.'])
  }
@@ -4273,10 +4285,10 @@ k=>{for(let i=0;i<5;i++){const a=i*2*PI/5+k.q*3,x=k.S[0]+Math.cos(a)*30,y=k.S[1]
 function* earthworks(c,R,palette){
  const z=S.zone,trail=z>=37,urban=urbanAreas.has(z),coast=z===44||z===48
  if(cavern())return
- const [green,low,light,bloom,water,deep]=palette||(
+ const [green,low,light,bloom,water,deep]=gather('palette',palette||(
  [3,7,12,30,31,34].includes(z)?['#adb76c','#728654','#d2d67b','#ffbe61','#569dbb','#397b9b']:
  aliases[z]==='Edinburgh'?['#81ac78','#52795d','#b9cc81','#cf9abd','#538ca8','#3c678e']:
- ['#85be7c','#4a8b64','#bbd884','#fff4b8','#559fbc','#367da3'])
+ ['#85be7c','#4a8b64','#bbd884','#fff4b8','#559fbc','#367da3']),z)
  const shades=(hex,levels)=>levels.map(k=>{
  let f=parseInt(hex.slice(1),16),b=a=>Math.min(255,Math.max(0,(a&255)+k))
  return (0xff000000|b(f)<<16|b(f>>8)<<8|b(f>>16))>>>0})
@@ -4386,20 +4398,24 @@ function layTraffic(obj){
  map.traffic={line,y,stop:stop*16+8,elapsed:0,last:0}
 }
 function byBicycle(){return say('Pip’s bicycle couriers have a rule about buses. “If you can sit upstairs, you’re cheating.” Finish the delivery first.')}
+// Set down beside the stop of another district, with the bus pulling away.
+function arriveBy(z){
+ S.ride=false;warp(z,-1,0,19,14)
+ let dest=map.stop
+ let place=[[1,0],[-1,0],[0,-1],[0,1]].map(([dx,dy])=>[dest.x+dx,dest.y+dy]).find(([x,y])=>!solid(x,y)&&!map.links.some(l=>eq(l,x,y))&&!map.obj.some(a=>eq(a,x,y)))
+ if(place){[S.x,S.y]=place;follow=dirs.map(([x,y])=>({x:x+S.x,y:y+S.y})).find(o=>!solid(o.x,o.y)&&o.y!==13)||null;save()}
+ map.traffic.elapsed=2650;sceneTime=0
+}
 function boardLocal(){
  let {line}=map.traffic
  if(!S.team.length)return say('Meet Dr Fenwick in Radcliffe Square before taking the bus.')
  if(S.done.parcel)return byBicycle()
  let rows=line.route.filter(z=>z!==S.zone&&accessible(z)).map(z=>[names[z],()=>{
  if(S.money<2)return say('The fare is £2. You can still walk the route on foot.')
- S.money-=2;S.ride=false;warp(z,-1,0,19,14)
- let dest=map.stop
- let place=[[1,0],[-1,0],[0,-1],[0,1]].map(([dx,dy])=>[dest.x+dx,dest.y+dy]).find(([x,y])=>!solid(x,y)&&!map.links.some(l=>eq(l,x,y))&&!map.obj.some(a=>eq(a,x,y)))
- if(place){[S.x,S.y]=place;follow=dirs.map(([x,y])=>({x:x+S.x,y:y+S.y})).find(o=>!solid(o.x,o.y)&&o.y!==13)||null;save()}
- map.traffic.elapsed=2650;sceneTime=0
+ S.money-=2;arriveBy(z)
  say(['This is '+names[z]+'. £2 paid.',streetLines[z]])
  },'£2 · '+(flag('visit'+z)?'Return visit':'New stop')])
- rows.push(['Stay here',close])
+ rows=gather('busRows',rows,line);rows.push(['Stay here',close])
  menu(aliases[S.zone]+' · Bus '+line.no,rows,close,'Local service • '+names[S.zone]+'. Pay on boarding. You have £'+S.money+'.')
 }
 const streetLines={
@@ -4673,7 +4689,7 @@ function prepare(){
 const groundCache=new Map()
 // What the painter leaves behind for the things that move over it.
 const sceneryOf=({flowers,lights,flags,plumes,ripples,panes,skyline,drips})=>({flowers,lights,flags,plumes,ripples,panes,skyline,drips})
-const groundKey=()=>S.zone+'|'+map.grid.map(r=>r.join(',')).join('/')+'|'+map.obj.filter(o=>['house','prop','stall'].includes(o.k)).map(o=>o.k+o.id+':'+o.x+','+o.y).join('/')+'|'+(map.stop?.x??'')
+const groundKey=()=>S.zone+'|'+map.grid.map(r=>r.join(',')).join('/')+'|'+map.obj.filter(o=>['house','prop','stall'].includes(o.k)).map(o=>o.k+o.id+':'+o.x+','+o.y).join('/')+'|'+(map.stop?.x??'')+'|'+gather('groundtag','')
 function bake(){
  if(inside())return map.plan?paintRoom():renderBase()
  const key=groundKey()
@@ -4912,7 +4928,7 @@ function world(t,overview=false){
  sprite(o,t)
  if(occludes)g.globalAlpha=1
  }
- if(!inside()&&[3,7,12,30,31,33,34,35].includes(S.zone)){
+ if(!inside()&&gather('drift',[3,7,12,30,31,33,34,35].includes(S.zone),S.zone)){
  for(let j=0;j<55;j++){
  let x=(j*83+Math.floor(t/75))%640,y=(j*53+Math.floor(t/50))%480
  rect(g,x,y,3,1,'#f3b13c');rect(g,x+1,y-1,2,1,'#ca603b')
@@ -5511,7 +5527,7 @@ function lost(){
  const grown=b.foe?S.team.flatMap(p=>{const old=p.id,r=study(p,b.wild?0:insight(p,b.foe,true)*.8);return r.length?[[p,old,r]]:[]}):[],changed=grown.filter(a=>a[0].id!==a[1])
  const news=grown.length?[grown.map(([p,old])=>species[old][0]+' (Lv '+p.lv+')').join(', ').replace(/, ([^,]*)$/,' and $1')+(grown.length>1?' have':' has')+' been over what went wrong, and gained a level.']:[]
  const after=()=>{const c=changed.shift();if(c)showEvolution(c[1],c[0].id,after)}
- emit('fightEnd',battle,'lost');clearEffects();battle=null;heal();let z=stationOf(S.zone);warp(z,-1,0,18,14);say(['Your partners needed a rest. The local scholars helped you back to town.',...news,...(n===1&&S.team.length<3?['Tutors examine you in threes. An ink seal and some long grass would even that up.']:n===2&&log.level!=='Gentle'?['If an examiner has your number, Options has a gentler setting. Nobody will ask.']:[])],after)
+ emit('fightEnd',battle,'lost');clearEffects();battle=null;heal();if(b.lose)return b.lose(news,after);let z=stationOf(S.zone);warp(z,-1,0,18,14);say(['Your partners needed a rest. The local scholars helped you back to town.',...news,...(n===1&&S.team.length<3?['Tutors examine you in threes. An ink seal and some long grass would even that up.']:n===2&&log.level!=='Gentle'?['If an examiner has your number, Options has a gentler setting. Nobody will ask.']:[])],after)
 }
 // line may be empty when the picture has said it already.
 function finish(line,result){
@@ -5560,7 +5576,7 @@ function winRound(){
  // Rowan, once. Half his side is down and he asks for it back.
  if(b.name==='Rowan'&&b.round===2&&b.ids.length===5){b.ids.splice(3,0,foe.id);b.again=3}
  if(b.round+1<b.ids.length)return showWin(ev,()=>interval(b,sendOut))
- let gain=b.wild?10:60+b.lv*4;S.money+=gain
+ let gain=b.wild?10:b.pay??60+b.lv*4;S.money+=gain
  if(b.wild&&S.ball===0){S.ball++;ev.spare=true}
  if(!b.wild)delete fightLog().lost[b.name]
  if(typeof b.earn==='string')S.done[b.earn]=1;else if(b.earn)b.earn()
@@ -5577,6 +5593,7 @@ function interval(b,then){
 }
 // Oxford, London or Edinburgh behind, and the two platforms.
 function battleBackdrop(t){
+ if(gather('backdrop',false,t))return
  let night=[4,9,21,28,32].includes(S.zone),sea=[6,17,18,22,25,26,35,40,44,45,47,48].includes(S.zone),autumn=S.zone===3||aliases[S.zone]==='Edinburgh'
  let sky=night?['#645989','#ad95b2','#686082','#44435f']:sea?['#8cbcd7','#d9edeb','#9edce0','#629abd']:autumn?['#edb577','#f7e5ae','#daad7b','#a16d61']:['#a4d9dc','#edf1c5','#c9dcb5','#7db5a0']
  let gradient=g.createLinearGradient(0,0,0,164);sky.forEach((v,i)=>gradient.addColorStop(i/3,v))
@@ -5844,11 +5861,11 @@ function listen(){
  if(dialog&&heard!==heardCase){heardCase=heard;telling=caseTunes[heard]||null}
  else if(!dialog&&!mode&&!battle)telling=null
  if(battle)afterFight=t
- const name=trackNames[held]||held,want=!m||held==='hush'?null:Object.hasOwn(Sound.TUNES,name)?name:sceneTune(),once=Sound.cur?.tune.once
+ const name=trackNames[held]||held,want=!m||held==='hush'?null:Object.hasOwn(Sound.TUNES,name)?name:gather('tune',sceneTune()),once=Sound.cur?.tune.once
  // A fanfare is heard out, unless a fight starts, the sound goes off or silence is called for.
  if(want!==Sound.cur?.name&&!(once&&want&&!(battle&&playing!=='fight')))Sound.tune(want,{badges:S.badges,fade:held==='hush'?.8:battle?.15:.9,wait:!battle&&afterFight&&t-afterFight<1500?1:0})
  playing=battle?'fight':'place'
- Sound.air(volume('effects')?sceneAir():[])
+ Sound.air(volume('effects')?gather('air',sceneAir()):[])
  hourChange();strikeHour()
  Sound.pump()
 }
@@ -6340,7 +6357,7 @@ function whenStill(fn){
 const toolKeys={t:'team',b:'bag',i:'bag',g:'guide',m:'map',v:'save',o:'options',p:'options'}
 function openTool(name){
  if(!mode&&!dialog&&!battle)forgetMenus()
- if(!ready||dialog||battle||alert||modal||banner)return
+ if(!ready||dialog||battle||alert||modal||banner||!gather('tool',name))return
  whenStill(()=>{if(mode)close();({team,bag,guide:dex,map:regionMap,save:manual,options,journal})[name]()})
 }
 function hot(k){
@@ -7378,6 +7395,367 @@ on('load',()=>{
  // everybody is rested once, because HP is counted differently now.
  for(const m of track()){for(const [id,lv] of syllabus(m))if(lv<=m.lv&&id!==32)equip(m,id);m.hp=maxHP(m);m.pp=m.moves.map(i=>moves[i].pp)}
 })
+
+// All the way round on the 24. Two pounds, four stops, and everybody on it has a
+// scholar in their bag. The ride itself is never saved: close the page and you
+// are at the stop where you got on.
+//
+//  roundTrip.ride       null, or the trip: route, leg, lights spent, deck, crowd
+//  roundTrip.people     name, coat, decks (0 down, 1 up), when, scholars, first and last words
+//  S.ext.bus            rides finished, who has been met, who was aboard last time
+const roundTrip=(()=>{
+ const people=[
+  ['Girl in the front seat','tour',[1],{hours:[0,1]},[8,12],'I’m driving. You can do the left turns.','Fine. But I’m still driving.',''],
+  ['Crossword man',4,[0],{},[4,6],'Seven letters, “to dispute politely”. Shall we?','Contest. Of course it was.','paper'],
+  ['Retired cabbie',12,[1],{},[10,17],'I’d have gone by Gower Street.','I still would have.',''],
+  ['Nurse off nights','white',[0],{hours:[0]},[0,19],'I’ve been awake since Tuesday. Go easy or go quickly.','Lovely. Wake me at St Pancras.','flask'],
+  ['Cellist with a cello','gold',[0],{},[9,22],'The cello’s got its own ticket. It’s the better traveller.','We’re in the pit tonight, if you need us.','cello'],
+  ['Mudlark with a bucket','rower',[1],{},[20,27],'Mind the bucket. Some of that’s Tudor and some of it’s a sandwich.','You can have the sandwich. The Tudor bit I’ve got to declare. It’s on my permit.','bucket'],
+  ['Geologist on a day off',9,[0],{},[11,23],'It’s all clay under London. That’s why it holds a grudge.','Undermined. And that’s my actual job.','rock'],
+  ['Weather presenter','plum',[1],{},[24,14],'It was dry when I said it.','Scattered defeats, clearing later.','brolly'],
+  ['Woman with a lamp',15,[0],{},[1,16],'I’m moving house by bus. This is trip nine.','The lamp saw that.','lamp'],
+  ['Piano tuner',6,[0],{},[9,25],'Don’t hum. I’m off duty.','That was in tune. I’ll give you that.','fork'],
+  ['Trainspotter upstairs','gavin',[1],{},[8,18],'I know it’s a bus. I’m branching out.','You’re in the book. So’s this bus. The 24 doesn’t go to St Paul’s. I’ve written to them.','book'],
+  ['Knitter with a sleeve','green',[0,1],{},[13,5],'Don’t sit on the sleeve. I don’t know whose arm it is yet.','I’ve dropped a stitch. I’m going to say that was you.','wool'],
+  ['Barrister in a hurry','gownG',[0],{term:true},[26,21],'I put it to you that you were about to sit down.','No further questions.','brief'],
+  ['Poet with a day job',6,[1],{hours:[2]},[7,6],'Nothing rhymes with Bloomsbury. I’ve given it six years.','Leave me the window. I can use this.','book'],
+  ['Amateur astronomer','gavin',[1],{hours:[3]},[14,18],'Best seat in London for it. You can see nearly four stars.','One of those was a crane.','scope'],
+  ['Kew gardener','green',[0],{season:'spring'},[25,13],'Don’t lean on the pot. It’s older than the bus and it’s had a difficult morning.','It likes you. It doesn’t like anyone.','plant'],
+  ['Tour guide','red',[1],{season:'summer'},[3,6],'On your left, a challenger. Please stay with the group.','And that concludes the tour.','brolly'],
+  ['Lost fresher','small',[1],{pages:[11]},[4,2],'They told me to change at Reading. I’ve changed everything.','Is any of this Oxford?','map'],
+  ['Judge with a sandwich','red',[0],{days:[1001,1007],pages:[11]},[26,5],'I’ve been in stockings since eight. After the Abbey they give us breakfast, at lunchtime. I’ve learnt to bring my own. All rise.','Judgment for the other side. Do you want half of this?','sandwich'],
+  ['Allotment man',12,[0],{season:'autumn'},[13,16],'It’s a marrow. It’s been a long year. Sit down.','Take a marrow. Please. Take two.','marrow'],
+  ['Invigilator on the way in',11,[0],{pages:[7]},[19,5],'You may turn over your scholar now.','Pens down, then.','brief'],
+  ['Carol singer',15,[1],{feast:'christmas'},[22,9],'We do requests. We only know the four.','You were flat, but you meant it.','book'],
+  ['Father Christmas','santa',[0],{feast:'christmas'},[24,5],'I’m on at two. The beard’s real, the belly’s a cushion. Don’t tell upstairs.','Ho. As they say.','sack'],
+  ['Back half of a horse','horse',[1],{feast:'christmas'},[23,1],'The front half’s downstairs. We’re not speaking.','Tell him I put up a fight.','']
+ ].map(([name,coat,decks,when,team,hello,done,bag],id)=>({id,name,coat,decks,when,team,hello,done,bag}))
+ const whitlock={id:-1,name:'Mrs Whitlock',coat:'inspector',team:[4,17,26],hello:['Tickets, please. All the way round? Nobody goes all the way round.','I’ll have to check that. Properly.'],done:'Valid. I’ve never been so annoyed by a ticket.'}
+ const notices=['Exact fare only','Quiet upstairs, please','Please move down inside','Heating stuck on','Priority seat','This bus is on diversion']
+ const called={
+  5:['Westminster. The bell’s Big Ben, the tower’s the tower, and I’m on a schedule.','Westminster. If you’ve come to change something, it’s the second door.'],
+  24:['St Paul’s. You can whisper on one side of the dome and be heard on the other. Try it with the rent.','St Paul’s. Mind the steps. They’re mostly people having lunch.'],
+  23:['Bloomsbury. Mind the writers. They stop without signalling.','Bloomsbury. It’s all squares. If you’re lost, you’re in the right one.'],
+  29:['St Pancras. Change here for Paris. I’m not going.','St Pancras. If you’re running, it’s left. If you’re crying, there’s a statue for that.']
+ }
+ const views=[
+  'A man goes by with a ladder and a wedding cake. He’s decided which one he’d drop.',
+  'Two pigeons get on at the back. They get off at the next lights, as if they’d remembered something.',
+  'A wedding’s coming out of a church. Somebody’s uncle waves at the bus. You wave back. You’ll be in the photographs now.',
+  'A blue plaque goes past too fast to read. Somebody lived there, and did something.',
+  'A woman in an office is watering a plastic plant. She looks up. Neither of you says anything.',
+  'You can see straight into a ballet class. Fourteen people on one leg. One goes, and then they all do.',
+  'Another 24 goes the other way. The drivers lift one finger each. It’s the warmest thing you’ve seen all day.',
+  'A dog in a bicycle basket overtakes you. It doesn’t look round.',
+  'Somebody has drawn a face on the inside of the glass. Behind it, London does its hair.'
+ ],seasonal={
+  winter:'Every kitchen has its light on. For the length of one street you know what everybody’s having.',spring:'A tree has come out all at once. The whole of your side of the bus goes quiet and pretends it hasn’t.',
+  summer:'Everyone on the grass has taken one thing off. For some of them it’s only the tie.',autumn:'A man is sweeping leaves into a pile. There’s a small girl behind him. You can see how this ends, and he can’t.'
+ }
+ // Who else is on. None of them wants an argument.
+ const strays={
+  sleeper:['Let her sleep',()=>': She’s written her stop on the back of her hand. There’s time.'],
+  flask:['Woman with a flask',()=>{const m=S.team.filter(m=>m.hp<maxHP(m)).sort((a,b)=>a.hp/maxHP(a)-b.hp/maxHP(b))[0];if(!m)return ['It’s tomato. I always make too much.',': You have the lid. It’s very good.'];m.hp+=Math.ceil((maxHP(m)-m.hp)/2);save();play('heal');return ['It’s tomato. I always make too much. Give it to the one who looks worst.',': '+species[m.id][0]+' has the lid. Then it has the flask.']}],
+  dog:['The dog',()=>': No owner. No lead. It’s looking out of the window. You look out as well, and for two streets it leans on you.'],
+  umbrella:['Hand in the umbrella',()=>{ride.umbrella=true;return ['Driver: That’ll be somebody’s.']}]
+ }
+ // Two dings: somebody wants the next one.
+ effects.busbell='b88/.5*.5 b88/.9@.19*.45'
+ let ride=null
+ const log=()=>{const s=extra('bus',{rides:0,met:[],last:[],notice:-1,day:0,won:0});for(const k of ['met','last'])if(!Array.isArray(s[k]))s[k]=[];return s}
+ // The first ride of the day finds everybody flush. After that they have mostly paid somebody already.
+ function takings(){const s=log(),d=almanac.date(),n=d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();if(s.day!==n||!(s.won>=0)){s.day=n;s.won=0}return s}
+ const pick=a=>a[Math.floor(rnd()*a.length)],lookOf=k=>humans[typeof k==='number'?k:almanacPeople.coat(k)]
+ const fits=p=>{const w=p.when;return (!w.hours||w.hours.includes(period()))&&(!w.season||w.season===almanac.season)&&(w.days&&almanac.follows()?almanac.on(...w.days):!w.pages||w.pages.includes(almanac.page))&&(!w.feast||w.feast===almanac.feast)&&(!w.term||!!almanac.term&&almanac.term!=='vacation')}
+ const lights=()=>2+(ride.notice===5),lastLeg=()=>ride.leg===ride.route.length-1,next=()=>ride.route[ride.leg]
+ // Somebody new for an empty seat: strangers to this ride, and if possible to the last one.
+ function fill(){
+  for(const d of [0,1])for(let i=0;i<3;i++){
+   if(ride.crowd[d][i]||ride.stray?.deck===d&&ride.stray.seat===i)continue
+   const near=[...ride.crowd[0],...ride.crowd[1]].filter(Boolean),free=people.filter(p=>p.decks.includes(d)&&fits(p)&&(p.id||i===2)&&!ride.used.has(p.id)&&!near.some(q=>almanacPeople.base(q.p.coat)===almanacPeople.base(p.coat)))
+   const score=p=>rnd()+(log().last.includes(p.id)?1:0)-(p.id?0:9)-(Object.keys(p.when).length?.45:0)-(log().met.includes(p.id)?0:.2),p=free.map(p=>[score(p),p]).sort((a,b)=>a[0]-b[0])[0]?.[1]
+   if(p){ride.used.add(p.id);ride.crowd[d][i]={p,beaten:false}}
+  }
+ }
+ function board(){
+  if(S.money<2)return say('The fare is £2. You can still walk the route on foot.')
+  if(almanac.christmasDay)return say(': No buses on Christmas Day. The shelter’s all yours. It has a very good echo.')
+  const line=dayLines.find(l=>l.no==='24').route,at=line.indexOf(S.zone),s=log(),kinds=notices.map((_,i)=>i).filter(i=>i!==s.notice)
+  ride={route:[1,2,3,4].map(i=>line[(at+i)%4]).filter((z,i)=>i===3||accessible(z)),leg:0,spent:0,deck:0,beaten:0,money:0,used:new Set,crowd:[[],[]],sat:null,notice:pick(kinds),order:[...S.team],px:0,v:0,last:0,stop:null,seen:[],again:takings().won>2}
+  s.notice=ride.notice;S.money-=2;S.ride=false
+  if(rnd()<.6)ride.due={kind:pick(Object.keys(strays)),leg:Math.floor(rnd()*Math.max(1,ride.route.length-1))}
+  stray();fill();save();play('coin')
+  say(['Driver: '+(ride.again?'Round again? They’re nearly out of change up there.':'All the way round? You know it comes back here.'),': There’s a card by the driver. “'+notices[ride.notice]+'.”'],aboard)
+ }
+ function stray(){
+  if(ride.stray&&ride.stray.leg!==ride.leg)ride.stray=null
+  if(ride.due?.leg!==ride.leg)return
+  const deck=ride.due.kind==='umbrella'?0:Math.floor(rnd()*2),seat=[0,1,2].find(i=>!ride.crowd[deck][i])??1
+  ride.stray={...ride.due,deck,seat};ride.crowd[deck][seat]=null;ride.due=null
+ }
+ // ---- Between fights
+ function aboard(){
+  if(!ride)return
+  if(!S.team.some(m=>m.hp>0))return putOff([],()=>{})
+  if(ride.spent>=lights())return lastLeg()?tickets():arrive()
+  ride.sat=null;const d=ride.deck,rows=[],st=ride.stray
+  ride.rows=[]
+  ride.crowd[d].forEach((c,i)=>{if(c&&!c.beaten){rows.push([c.p.name,()=>sit(c,i)]);ride.rows.push(i)}})
+  if(st&&!st.done&&st.deck===d){rows.push([strays[st.kind][0],()=>{st.done=true;ride.sat=st.kind==='sleeper'||st.kind==='umbrella'?null:st.seat;say(strays[st.kind][1](),aboard,st.kind==='flask'?{who:strays.flask[0]}:{})}]);ride.rows.push(st.seat)}
+  rows.push([d?'Downstairs':'Upstairs',()=>{ride.deck^=1;play('stairs');aboard()}],['Look out of the window',gaze],['Team',team])
+  menu(d?'Top deck':'Lower deck',rows,()=>{aboard();focusRow(rows.length-2)},notices[ride.notice],null,{self:aboard,must:true})
+ }
+ function gaze(){
+  const all=[...views,...(seasonal[almanac.season]?[seasonal[almanac.season]]:[])],left=all.filter(v=>!ride.seen.includes(v)),v=pick(left.length?left:all)
+  ride.seen.push(v);ride.spent++;ride.gaze=true;say(': '+v,()=>{if(ride)ride.gaze=false;aboard()})
+ }
+ const level=()=>Math.max(8,Math.min(50,strongest()-5+ride.deck*2+Math.floor(ride.beaten/3)))
+ function sit(c,i){
+  ride.sat=i
+  say(c.p.hello,()=>{ride.foe=c;startFight(c.p.team,level(),c.p.name,()=>say(c.p.done,aboard,{who:c.p.name}),()=>{c.beaten=true;ride.beaten++;ride.spent++;const m=log().met;if(!m.includes(c.p.id))m.push(c.p.id)})},{who:c.p.name})
+ }
+ function tickets(){
+  ride.sat=null;ride.asked=true
+  say(whitlock.hello,()=>{ride.foe={p:whitlock};startFight(whitlock.team,Math.max(8,strongest()-1),whitlock.name,()=>say(whitlock.done,home,{who:whitlock.name}),()=>{ride.beaten++})},{who:whitlock.name})
+ }
+ // ---- Stops
+ function arrive(){
+  const z=next(),d=pick(called[z]),more=[]
+  if(ride.umbrella){ride.umbrella=false;more.push(': A man gets on, soaked. The driver holds the umbrella out without looking. He’s so pleased he puts it up.')}
+  else if(ride.stray?.kind==='dog')more.push(': The dog gets off. It lets a pushchair go first.')
+  ride.at=z;ride.sat=null;ride.stop=ride.px+330;for(const deck of ride.crowd)deck.forEach((c,i)=>{if(c?.beaten||c&&rnd()<.25&&!lastLeg())deck[i]=null})
+  play('busbell');say(['Driver: '+d,...more],atStop)
+ }
+ function atStop(){
+  if(!ride)return
+  menu(names[ride.at],[['Stay on',onward],['Ring the bell',off,'Get off here']],()=>atStop(),'',null,{must:true})
+ }
+ function onward(){
+  ride.at=null;ride.leg++;ride.spent=0;stray();fill();play('door')
+  if(!lastLeg())return aboard()
+  say(': Somebody in a cap gets on at the front. All over the bus, people start going through their pockets.',aboard)
+ }
+ const up=n=>n>0?': You’re £'+n+' up, less the two.':''
+ function leave(){
+  const r=ride,s=log();s.last=[...r.used];const at=m=>r.order.includes(m)?r.order.indexOf(m):9;S.team.sort((a,b)=>at(a)-at(b));ride=null;close();return r
+ }
+ function off(){const z=ride.at,r=leave();arriveBy(z);say([': Several people thank the driver, so you do too.',...(r.money?[up(r.money)]:[])])}
+ function home(){
+  const z=ride.route.at(-1),r=leave();log().rides++;arriveBy(z);save()
+  say([': Same stop, forty minutes later. The pigeon hasn’t moved.',up(r.money)],()=>{close();newKeepsake()})
+ }
+ function putOff(news,then){
+  const deck=ride.deck,z=next();leave();heal();arriveBy(z)
+  say([deck?': You take the stairs carefully. Behind you, the top deck goes back to its crossword.':': This is you, apparently. The doors close with real tact.',...news],then)
+ }
+
+ // ---- Joining in
+ on('busRows',(rows,line)=>line.no==='24'&&line.route.filter(accessible).length>1?[...rows,['Stay on all the way round',board,'£2 · there and back']]:rows)
+ on('tool',()=>ride?'':undefined)
+ on('load',()=>ride=null);on('leave',()=>ride=null)
+ on('fight',b=>{
+  if(!ride)return
+  const boss=ride.foe?.p===whitlock;b.aboard=ride.deck
+  b.pay=Math.ceil((boss?60:((ride.deck?20:12)+2*ride.beaten)*(ride.notice===0?1.25:1))/(ride.again?3:1));b.lose=putOff
+  if(boss)b.cue=b=>b.turn||b.round?fightHint(b):'She only takes small change. Nothing over a third.'
+ })
+ on('battleMenu',(rows,b)=>ride&&ride.notice===0?rows.map(r=>r[0]==='Bag'?['Bag',()=>say(': The card says exact fare only. The driver looks at the bag, and then at the card.',battleMenu),'Shut']:r):undefined)
+ on('fightEnd',(b,how)=>{if(!ride||how!=='won')return;ride.money+=b.pay;takings().won++;if(ride.notice===2&&S.team.length>1){const m=S.team[b.slot];S.team.splice(b.slot,1);S.team.push(m)}})
+ on('damage',(d,c)=>{
+  if(!ride)return
+  const low=S.team.reduce((a,m)=>m.lv<a.lv?m:a,S.team[0])
+  // The faculty's loudest moves, and nobody's own.
+  if(ride.notice===1&&c.id>31&&moves[c.id].power>56)d*=.75
+  if(ride.notice===3)d*=1.1
+  if(ride.notice===4&&!c.enemy&&c.attacker===low)d*=1.2
+  if(ride.foe?.p===whitlock)d=Math.min(d,Math.floor(maxHP(c.target)/3))
+  return Math.max(1,Math.round(d))
+ })
+ on('tune',()=>ride&&!battle?'bustle':undefined);on('air',()=>ride&&!battle?['traffic','crowd']:undefined)
+ function met(){menu('The 24',people.filter(p=>log().met.includes(p.id)).map(p=>[p.name,()=>say(p.done,met,{who:p.name}),p.decks.length>1?'Either deck':p.decks[0]?'Upstairs':'Downstairs']),journal,'',null,{self:met})}
+ on('menu:journal',rows=>log().met.length?[...rows,['The 24',met,'People you have sat beside',,,{value:log().met.length+' of '+people.length}]]:rows)
+ on('boot',()=>{
+  const i=keepsakes.push([()=>S.ext.bus?.rides>0,'The roller blind',()=>'Westminster, St Paul’s, Bloomsbury, St Pancras. You can wind it. It always comes back to where you got on.'])-1,was=actors.keepsake
+  actors.keepsake=(o,t,x,y)=>{
+   if(o.id!==i)return was(o,t,x,y)
+   const b=(...a)=>rect(g,...a),k='#262538';oval(g,x,y-1,12,3,'#2a203055');b(x-13,y-33,27,4,k);b(x-12,y-32,25,2,'#b9824f');b(x-14,y-34,3,6,k);b(x+12,y-34,3,6,k);b(x-11,y-29,23,26,k)
+   for(let j=0;j<4;j++){b(x-8,y-27+j*6,[15,11,17,13][j],2,'#f4c64f');b(x-8,y-24+j*6,[9,13,8,12][j],1,'#8a7a4c')}
+   b(x-12,y-4,25,3,k);b(x-11,y-4,23,1,'#d3a06a');if(!flag('keep'+i)&&!calm())b(x+12,y-38+Math.round(Math.sin(t/260)*2),3,3,'#ffd98a')
+  }
+ })
+
+ // ---- The picture. A bus with its side off, and London going past the far windows.
+ const ink='#262538',panes=[[16,22,48,29],[68,22,48,29],[120,22,48,29],[172,22,48,29],[224,22,48,29],[68,92,48,29],[120,92,48,29],[172,92,40,29],[217,92,17,54],[243,92,30,27]]
+ const seats=[[92,143,193],[106,166,240]],floors=[150,74]
+ const dark=()=>period()===3
+ function plane(q,x,y){
+  const b=(...a)=>rect(q,...a),s=almanac.season,e=(...a)=>oval(q,...a),n=dark(),bark=n?'#2b2740':'#7d6a5c'
+  b(x-2,y-72,5,72,ink);b(x-1,y-72,3,72,bark);for(let i=0;i<9;i++)b(x-1+i%2,y-66+i*8,2,3,n?'#3b3654':'#b5a68c')
+  if(s==='winter'){for(const [u,v,w,h] of [[-14,-84,2,16],[-14,-72,13,2],[10,-90,2,18],[2,-74,10,2],[-6,-96,2,26],[3,-100,2,30],[-20,-90,7,2],[12,-84,8,2]]){b(x+u,y+v,w,h,ink);if(!n)b(x+u,y+v,w,1,'#f4f6fa')}if(almanac.feast==='christmas')for(let i=0;i<16;i++)b(x-18+i*17%37,y-98+i*11%46,2,2,['#ffd98a','#ff8d78','#9fe0c4'][i%3]);return}
+  const [d,m,l]=n?['#1d2c3c','#2a4048','#3c5a58']:s==='autumn'?['#8a4230','#cf6f35','#f3b44c']:s==='spring'?['#4a8b5a','#7dbb62','#cbe88c']:['#2f6b4a','#4b9a58','#8fcb6c'],leaves=[[-13,-78,14,11],[12,-80,14,11],[0,-93,16,12],[0,-76,15,10]]
+  for(const [u,v,w,h] of leaves)e(x+u,y+v,w+1,h+1,ink);for(const [u,v,w,h] of leaves){e(x+u,y+v,w,h,d);e(x+u-1,y+v-2,w-3,h-3,m)}
+  for(let i=0;i<34;i++)b(x-24+i*31%48,y-102+i*17%36,2+i%2,1,l)
+ }
+ // One street that goes on for ever, and the four places it stops at.
+ const terrace=[6,2,6,16,37,6,5,6,31,2],landmark={5:18,24:19,23:21,29:23},WIDE=1080
+ function street(){
+  return paintOnce('bus-street'+[period(),almanac.page].join(),WIDE,134,q=>{
+   // The next street over, a little paler for the distance.
+   let x=-20;for(let i=0;x<WIDE;i++){const k=[37,22,6,16,33,6,12,5,31][i%9],h=dark()?afterDark(k,.45,12):houses[k];q.drawImage(h,x,104-h.height);x+=h.width+[-8,6,-4][i%3]}
+   q.globalCompositeOperation='source-atop';q.globalAlpha=dark()?.3:.42;rect(q,0,0,WIDE,134,['#cfe3e8','#cfe3ea','#eeb295','#2a3058'][period()]);q.globalAlpha=1;q.globalCompositeOperation='source-over'
+   x=0;for(let i=0;x<WIDE;i++){const h=dark()?afterDark(terrace[i%10],.6,12):houses[terrace[i%10]];q.drawImage(h,x,132-h.height);x+=h.width-3}
+   for(let i=0;i<5;i++){plane(q,96+i*216,134);const u=200+i*216;if(u<WIDE-10){rect(q,u-1,62,4,72,ink);rect(q,u,62,1,72,'#5b6b7c');rect(q,u-5,60,12,3,ink);rect(q,u-4,50,10,11,ink);rect(q,u-3,51,8,9,dark()?'#ffd582':'#cfe3e6');rect(q,u-2,52,2,6,'#fffbe0')}}
+  })
+ }
+ function skyline(){
+  return paintOnce('bus-sky'+[period(),almanac.season].join(),288,134,q=>{
+   bandsOf(q,288,[[[0,30,'#8cc6e0'],[30,24,'#a9d8e4'],[54,20,'#cfe6dc'],[74,60,'#efe6c4']],[[0,30,'#7fbfe0'],[30,24,'#a0d4e8'],[54,20,'#c5e3e4'],[74,60,'#e6ecd4']],[[0,26,'#8a7fae'],[26,22,'#c58ea6'],[48,22,'#eda987'],[70,64,'#f9d08a']],[[0,30,'#1c2140'],[30,24,'#282d52'],[54,20,'#3a3b64'],[74,60,'#514a72']]][period()])
+   if(almanac.season==='winter'&&period()<2){q.globalAlpha=.4;rect(q,0,0,288,134,'#dfe7ef');q.globalAlpha=1}
+   if(dark())starsOn(q,288,50,30);else for(let i=0;i<4;i++){oval(q,30+i*78,20+i%2*14,16,3,'#ffffff77');oval(q,38+i*78,17+i%2*14,9,3,'#ffffffaa')}
+  })
+ }
+ function city(y0=0){
+  const X=Math.floor(ride.px),st=street(),off=((X%WIDE)+WIDE)%WIDE
+  g.drawImage(skyline(),0,y0)
+  g.drawImage(st,-off,y0);if(off>WIDE-288)g.drawImage(st,WIDE-off,y0)
+  // A stop has somewhere worth stopping for behind it.
+  for(const [z,x] of ride.marks||[])if(x-X>-200&&x-X<460){const h=dark()?afterDark(landmark[z],.6,20):houses[landmark[z]];g.drawImage(h,Math.round(x-X-h.width/2),y0+133-h.height)}
+  rect(g,0,y0+128,288,30,dark()?'#4a4966':'#c5b498');rect(g,0,y0+128,288,1,dark()?'#6d6a86':'#f9e4bc')
+  for(let i=0;i<7;i++){const u=((i*97+i*i*31-X*(1+i%3*.12))%420+420)%420-40;at(g,humans[[4,6,7,11,12,14,15][i]],Math.round(u),y0+137,i%2>0)}
+  if(ride.stop!=null){const u=Math.round(ride.stop-X+76);rect(g,u,y0+94,3,44,ink);rect(g,u+1,y0+94,1,44,'#f4efe0');oval(g,u+1,y0+98,8,8,ink);oval(g,u+1,y0+98,7,7,'#d34941');rect(g,u-7,y0+96,17,4,'#314461');rect(g,u-4,y0+97,11,1,'#fff')}
+ }
+ function roll(t){
+  const dt=Math.min(60,Math.max(0,t-ride.last));ride.last=t;ride.marks||=[[ride.route.at(-1),60]]
+  if(ride.at!=null){
+   if(ride.halt!==ride.at+'-'+ride.leg){ride.halt=ride.at+'-'+ride.leg;ride.stop=ride.px+(calm()?0:300);ride.marks=[...ride.marks.slice(-1),[ride.at,ride.stop+150]]}
+   const left=ride.stop-ride.px;ride.v=Math.min(ride.v||.05,left/620);ride.px=left<.6?ride.stop:ride.px+Math.max(.012,ride.v)*dt
+  }else if(calm())ride.px=Math.max(ride.px,(ride.stop??0)+(ride.spent+1)*217)
+  else{ride.v=Math.min(.075,ride.v+dt*.00004);ride.px+=ride.v*dt}
+ }
+ const moquette=(b,x,y,w,h,up)=>{const [d,m,l]=up?['#2f3a6b','#45569a','#6f86cc']:['#7a2a3c','#a83f4c','#d86a5c'];b(x,y,w,h,m);for(let i=0;i<w*h/12;i++)b(x+(i*7)%w,y+(i*5)%h,2,1,i%3?d:l);b(x,y,w,1,l)}
+ function seat(x,f,up){
+  const b=(...a)=>rect(g,...a)
+  oval(g,x,f,21,3,'#1d1a2c55');for(const s of [-1,1]){b(x+s*10-9,f-31,18,24,ink);b(x+s*10-8,f-32,16,1,ink);moquette(b,x+s*10-8,f-30,16,20,up);b(x+s*10-8,f-31,16,3,'#f0c26a');b(x+s*10-8,f-31,16,1,'#fff0b8')}
+  b(x-20,f-10,40,7,ink);moquette(b,x-19,f-9,38,4,up);b(x-19,f-5,38,1,'#4b2436');b(x-15,f-3,3,4,ink);b(x+12,f-3,3,4,ink)
+ }
+ // Sat down: the coat stops at the cushion and the shoes stick out below it.
+ function seated(im,x,f){const h=im.height,l=Math.round(x-im.width/2);g.drawImage(im,0,0,im.width,h-5,l,f-4-h+2,im.width,h-5);g.drawImage(im,0,h-5,im.width,5,l,f-6,im.width,5)}
+ // From behind, for somebody who would rather look at London.
+ const turned=k=>paintOnce('back'+k,22,30,q=>{
+  const im=lookOf(k),w=im.width;q.drawImage(im,0,0);const d=q.getImageData(0,0,22,30),p=d.data,hair=(12*22+4)*4
+  const c=[p[hair],p[hair+1],p[hair+2]];for(let y=7;y<16;y++)for(let x=4;x<w-4;x++){const i=(y*22+x)*4,l=p[i]*.3+p[i+1]*.59+p[i+2]*.11;if(p[i+3]>9&&l>66){const k=.82+((x*5+y*3)%7)*.05;p[i]=c[0]*k;p[i+1]=c[1]*k;p[i+2]=c[2]*k}}q.putImageData(d,0,0)
+ })
+ function luggage(k,x,f){
+  const b=(...a)=>rect(g,...a),e=(...a)=>oval(g,...a)
+  if(k==='cello'){e(x+9,f-12,8,9,ink);e(x+9,f-20,6,6,ink);b(x+6,f-40,6,16,ink);e(x+9,f-12,7,8,'#7a3f3a');e(x+9,f-20,5,5,'#7a3f3a');b(x+7,f-39,4,15,'#7a3f3a');b(x+4,f-17,2,9,'#b5695a');b(x+8,f-39,1,14,'#b5695a')}
+  if(k==='paper'){b(x-8,f-15,16,9,ink);b(x-7,f-14,14,7,'#f4efe0');for(let i=0;i<12;i++)b(x-6+i%4*3,f-13+(i>>2)*2,2,1,i%3?'#8d8a99':ink);b(x,f-14,1,7,'#c9c4b4')}
+  if(k==='bucket'||k==='sack'){const s=k==='sack';e(x+13,f-3,s?9:7,3,ink);b(x+(s?5:6),f-14,s?17:14,11,ink);b(x+(s?6:7),f-13,s?15:12,10,s?'#a87c4c':'#5f7f96');b(x+(s?6:7),f-13,3,10,s?'#d0a468':'#93b3c4');b(x+(s?8:7),f-14,s?9:12,2,s?'#f0c26a':'#8a7458')}
+  if(k==='rock'||k==='sandwich'){const s=k==='sandwich';b(x-5,f-14,10,6,ink);b(x-4,f-13,8,4,s?'#f3dfae':'#9a8f86');b(x-4,f-13,s?8:3,1,s?'#fff6d8':'#cfc6ba');if(s)b(x-4,f-11,8,1,'#5f9f68')}
+  if(k==='brolly'){b(x+11,f-24,3,22,ink);b(x+12,f-22,2,14,'#c04440');b(x+12,f-22,1,14,'#ee7f6c');b(x+10,f-26,3,2,'#b9824f')}
+  if(k==='lamp'){b(x+12,f-24,2,22,ink);b(x+8,f-3,10,2,ink);b(x+6,f-34,14,11,ink);b(x+7,f-33,12,9,'#f0c26a');b(x+8,f-33,3,9,'#fff0b8')}
+  if(k==='book'||k==='map'||k==='brief'){const c={book:'#4a8b64',map:'#f4efe0',brief:'#e9e2cc'}[k];b(x-6,f-15,12,8,ink);b(x-5,f-14,10,6,c);b(x,f-14,1,6,ink);if(k==='brief')b(x-5,f-12,10,1,'#d8657a');if(k==='map'){b(x-4,f-13,3,2,'#8cc884');b(x+2,f-11,3,2,'#7fc4e2')}}
+  if(k==='flask'){b(x+7,f-16,5,10,ink);b(x+8,f-15,3,8,'#5f8f62');b(x+8,f-16,3,2,'#e9e2cc')}
+  if(k==='fork'){b(x+7,f-19,1,7,'#e6ebf2');b(x+10,f-19,1,7,'#e6ebf2');b(x+7,f-12,4,1,'#b7bdcc');b(x+8,f-11,2,4,'#8d93a4')}
+  if(k==='wool'){e(x+13,f-6,5,4,ink);e(x+13,f-6,4,3,'#e48fa8');b(x+10,f-7,5,1,'#ffd3d2');b(x-6,f-13,13,5,'#e48fa8');b(x-6,f-13,13,1,'#ffd3d2');for(let i=0;i<4;i++)b(x-5+i*3,f-11,1,2,'#b5607c')}
+  if(k==='scope'){for(let i=0;i<9;i++)b(x+5+i,f-14-i,3,3,ink);for(let i=0;i<8;i++)b(x+6+i,f-14-i,2,1,'#d9a441');b(x+9,f-12,1,10,ink);b(x+12,f-12,1,10,ink)}
+  if(k==='plant'){b(x+7,f-10,12,8,ink);b(x+8,f-9,10,6,'#b5654a');b(x+8,f-9,10,1,'#e39a72');for(const [u,v] of [[8,-20],[17,-19],[12,-25],[5,-15],[20,-14]]){b(x+u,f+v,2,8,'#2f6b4a');b(x+u-1,f+v,2,4,'#6fae5c')}}
+  if(k==='marrow'){e(x,f-10,11,4,ink);e(x,f-10,10,3,'#4b8a4a');b(x-8,f-11,16,1,'#b8d873');b(x-7,f-9,13,1,'#2f6b4a')}
+ }
+ function strayArt(s,x,f,t){
+  const b=(...a)=>rect(g,...a),e=(...a)=>oval(g,...a)
+  if(s.kind==='umbrella'&&!s.done){b(x-13,f-13,26,3,ink);b(x-12,f-12,20,1,'#4b7fb0');b(x-12,f-13,20,1,'#8fc0e4');b(x+10,f-15,3,2,'#b9824f')}
+  if(s.kind==='sleeper'){g.save();seated(lookOf('plum'),x-9,f+1);g.restore();b(x-14,f-20,4,1,ink);b(x-8,f-20,4,1,ink);if(!calm()||t<0)for(let i=0;i<3;i++){const k=(t/900+i/3)%1;words(g,'z',x-2+k*9,f-28-k*12,10,'#f4f6fa')}else words(g,'z',x+2,f-30,10,'#f4f6fa')}
+  if(s.kind==='flask'){seated(lookOf(11),x-9,f);luggage('flask',x-9,f)}
+  if(s.kind==='dog'){const wag=calm()?0:Math.round(Math.sin(t/110));b(x-13,f-19,12,11,ink);b(x-12,f-18,10,9,'#b9824f');b(x-12,f-18,3,9,'#d9a86c');b(x-6,f-28,13,11,ink);b(x-5,f-27,11,9,'#b9824f');b(x-5,f-27,8,2,'#d9a86c');b(x+4,f-23,5,4,ink);b(x+4,f-22,4,2,'#f0d9b0');b(x+7,f-23,2,2,ink);b(x+1,f-24,2,2,ink);b(x-7,f-27,4,8,'#6b4038');b(x-15,f-20-wag,3,5,ink);b(x-9,f-9,3,2,'#f0d9b0');b(x-4,f-10,3,3,'#f0d9b0');b(x-5,f-18,9,2,'#c04440')}
+ }
+ // Where the menu lies over the picture, slide the bus until whoever is being looked at is in the part that shows.
+ function lean(){
+  let x=0,y=0
+  if(mode==='menu'){
+   const c=cv.getBoundingClientRect(),p=$('panel').getBoundingClientRect(),k=288/(c.width||288),w=p.left>c.left+40?Math.min(288,(p.left-c.left)*k):288,h=w===288?Math.max(40,Math.min(216,(p.top-c.top)*k)):216
+   const i=ride.at==null&&ride.rows&&cursor>=0?ride.rows[cursor]:null,at=i!=null?seats[ride.deck][i]:ride.deck?68:226
+   if(w<280)x=Math.max(w-288,Math.min(0,w/2-at));if(h<158)y=ride.deck?Math.min(0,h-78):Math.min(0,h-158)
+  }
+  const go=(a,b)=>calm()||Math.abs(b-a)<1?b:a+(b-a)*.22
+  ride.dx=go(ride.dx||0,x);ride.dy=go(ride.dy||0,y);return [Math.round(ride.dx),Math.round(ride.dy)]
+ }
+ const pole=(b,x,y,h)=>{b(x-1,y,4,h,ink);b(x,y,2,h,'#e0a336');b(x,y,1,h,'#fff0a8')}
+ function cutaway(t){
+  if(!ride)return
+  const [x,y]=lean();if(!x&&!y)return wholeBus(t)
+  rect(g,0,0,288,216,'#262538');g.save();g.translate(x,y);wholeBus(t);g.restore()
+ }
+ function wholeBus(t){
+  roll(t)
+  if(!dialog&&!mode&&!modal&&!alert&&!banner){ride.at!=null?atStop():aboard()}
+  if(!ride)return world(t)
+  const b=(...a)=>rect(g,...a),e=(...a)=>oval(g,...a),n=dark(),[shade,red,hi,cream]=dayLines[1].paint,moving=!calm()&&ride.v>.01&&ride.at==null,jog=moving?Math.round(Math.sin(t/95)*.6):0
+  // The road, with somebody on it who is getting there first.
+  b(0,0,288,216,n?'#1c2140':'#8cc6e0');g.drawImage(skyline(),0,0);b(0,140,288,76,n?'#45435e':'#686576');for(let k=0;k<150;k++)b(((k*87+k*k*13-ride.px*1.5)%300+300)%300-6,158+k*19%44,2+k%3,1,k%3?'#544e5c66':'#cbc4b644')
+  for(let i=0;i<7;i++)b(((i*48-ride.px*1.5)%336+336)%336-30,184,22,2,n?'#8d8894':'#e1dbc3')
+  b(0,203,288,13,n?'#5b5870':'#c5b498');b(0,203,288,2,n?'#8481a0':'#f9e4bc');b(0,201,288,2,'#4c4249');for(let i=0;i<19;i++)b(((i*18-ride.px*1.6)%342+342)%342-24,205,1,11,n?'#48455e':'#a08f78')
+  // The shell.
+  e(144,163,142,5,'#1d1a2c77');b(5,12,278,148,ink);b(9,9,268,4,ink);b(6,13,276,146,red);b(10,10,266,3,hi);b(12,10,262,1,cream);b(6,13,2,146,hi);b(280,13,2,146,shade);b(11,16,266,136,ink)
+  for(const d of [1,0]){const y=d?17:86,h=d?58:65;b(12,y,264,h,n?'#c9a980':'#ead9b4');b(12,y,264,2,'#fff6d8');for(let i=0;i<33;i++)b(12+i*8,y+38,1,h-38,n?'#a98a6a':'#cdb98f');b(12,y+36,264,1,'#fff6d8');b(12,y+37,264,1,'#b59a72')}
+  // Glass, and what is behind it.
+  g.save();g.beginPath();for(const [x,y,w,h] of panes)g.rect(x,y,w,h);g.clip();city();g.restore()
+  for(const [x,y,w,h] of panes){
+   b(x-1,y-1,w+2,1,ink);b(x-1,y+h,w+2,1,ink);b(x-1,y,1,h,ink);b(x+w,y,1,h,ink);b(x,y+h-1,w,1,'#ffffff55');b(x,y,w,2,'#2a305533')
+   for(let i=0;i<9;i++)b(x+w*.62-i,y+3+i*2,3,2,'#ffffff2e');if(h<30&&w>40)b(x,y+7,w,1,'#e6ebf2aa')
+   if(almanac.season==='winter'){for(let i=0;i<9;i++){b(x+i,y+h-1-(9-i)/2,1,(9-i)/2+1,'#ffffffaa');b(x+w-1-i,y+h-1-(9-i)/2,1,(9-i)/2+1,'#ffffffaa')}}
+  }
+  // Door leaves and the cab.
+  b(225,92,1,54,ink);b(217,118,17,2,'#e0a336');b(215,146,21,4,'#e0a336');b(236,86,5,64,ink);b(237,86,3,64,shade);b(236,102,9,12,ink);b(237,103,7,10,'#fffbef');for(let i=0;i<3;i++)b(238,105+i*2,5-i%2,1,i?'#8d8a99':'#c04440')
+  // The driver, who has seen it all and says about a fifth of it.
+  b(262,121,3,18,ink);b(256,118,11,3,ink);b(246,131,22,19,ink);b(247,132,20,17,'#45569a');at(g,humans[8],256,143+jog);b(241,136,35,14,ink);b(242,137,33,13,red);b(242,137,33,2,hi);b(246,142,25,1,shade)
+  // Stairs, seen from the foot of them.
+  b(14,86,46,64,ink);b(15,87,44,63,'#b59a72');for(let i=0;i<8;i++){const y=143-i*8;b(17+i*4,y,40-i*4,7,ink);b(18+i*4,y+1,38-i*4,6,'#8a7f9a');b(18+i*4,y+1,38-i*4,1,'#f4c64f')}for(let i=0;i<30;i++)b(17+i,122-Math.floor(i*1.05),2,3,i%2?'#e0a336':'#fff0a8')
+  b(14,50,2,24,ink);b(14,56,42,2,ink);b(14,55,42,1,'#e0a336');for(let i=0;i<5;i++)b(20+i*8,57,2,17,ink);b(16,74,42,2,'#1d1a2c')
+  // Floors, and the board that says where this is.
+  b(12,74,264,2,'#8a7f9a');b(12,74,264,1,'#c9c4d4');b(12,150,264,2,'#8a7f9a');b(12,150,264,1,'#c9c4d4');b(6,76,276,10,cream);b(6,76,276,1,'#fff6d8');b(6,85,276,1,shade)
+  const where=names[ride.at??next()];b(16,76,108,10,ink);words(g,where,20,85,10,'#ffd45c')
+  const X=i=>150+i*Math.floor(116/ride.route.length),far=ride.at!=null?ride.leg+1:ride.leg+(ride.spent+.5)/(lights()+1);b(X(0),80,X(ride.route.length)-X(0)+1,2,shade);for(let i=0;i<=ride.route.length;i++){b(X(i)-2,78,5,6,shade);b(X(i)-1,79,3,4,i<far?'#c6363b':'#fffbef')}const m=Math.round(X(0)+(X(1)-X(0))*far);b(m-3,77,7,7,ink);b(m-2,78,5,4,'#f4c64f')
+  b(6,152,276,7,red);b(6,152,276,1,hi);b(6,157,276,2,shade)
+  for(const x of [62,218]){e(x,160,13,13,ink);b(x-15,152,31,2,shade);e(x,160,9,9,'#4c4a60');e(x,160,6,6,'#a9998b');e(x,160,4,4,ink);const a=ride.px/11;for(let i=0;i<4;i++)b(x+Math.round(5*Math.cos(a+i*PI/2)),160+Math.round(5*Math.sin(a+i*PI/2)),1,1,'#fff6d8')}
+  b(279,146,4,5,'#fff6b1');b(5,146,2,5,'#ff9784')
+  if(almanac.feast==='christmas')for(const y of [19,88])for(let i=0;i<32;i++){const x=16+i*8,v=y+Math.round(Math.abs(Math.sin(i*PI/4))*3);b(x,v-1,8,1,'#2f6b4a');b(x+2,v,2,3,(calm()||Math.floor(t/500)%2^i%2)?['#ffd45c','#ff7a66','#8fe0b8','#8fc0ff'][i%4]:'#8a7a6a')}
+  // Everybody.
+  const row=mode==='menu'&&!dialog&&ride.at==null&&ride.rows&&cursor>=0&&cursor<ride.rows.length?ride.rows[cursor]:ride.sat
+  for(const d of [1,0]){
+   const f=floors[d];for(const x of d?[76,136,206]:[68,117,168])pole(b,x,d?19:88,f-(d?19:88))
+   seats[d].forEach((x,i)=>{
+    const c=ride.crowd[d][i],lit=d===ride.deck&&row===i,j=(i+d)%2?jog:-jog
+    if(lit){for(let k=0;k<3;k++)e(x,f-14,27-k*4,20-k*3,'#fff0b0'+['33','40','55'][k])}
+    seat(x,f,d)
+    if(c){if(c.beaten)g.drawImage(turned(c.p.coat),x-20,f-33+j);else{seated(lookOf(c.p.coat),x-9,f+j);}if(c.p.bag)luggage(c.p.bag,x-9,f)}
+    if(ride.stray?.deck===d&&ride.stray.seat===i&&!(ride.stray.done&&ride.stray.kind==='umbrella'))strayArt(ride.stray,x,f,t)
+    if(d===ride.deck&&ride.sat===i)seated(humans[0],x+10,f+j)
+    if(lit&&ride.sat==null){const u=x-9,v=f-39+(calm()?0:Math.round(Math.sin(t/170)*1.5));for(let k=0;k<6;k++)b(u-6+k,v-1+k,13-k*2,2,ink);for(let k=0;k<4;k++)b(u-4+k,v+k,9-k*2,1,'#ffd45c')}
+   })
+   if(d===ride.deck&&ride.sat==null){at(g,humans[ride.gaze?3:0],d?68:226,f+1)}
+  }
+  if(lastLeg()&&ride.at==null&&ride.deck===0||ride.asked)at(g,lookOf('inspector'),ride.deck?90:ride.asked?186:224,floors[ride.deck]+1)
+  if(n){g.globalAlpha=.1;b(12,17,264,134,'#ffcf7a');g.globalAlpha=1}
+  if(moving&&t%26000<9000){const u=t%26000/9000;bikeSprite(-40+u*370,199,t/90,1,'#458477')}
+ }
+ scenes.push({when:()=>ride&&!battle,draw:cutaway})
+ // The aisle, for as long as it takes to settle it.
+ on('backdrop',(_,t)=>{
+  if(!ride)return
+  roll(t);const b=(...a)=>rect(g,...a),e=(...a)=>oval(g,...a),up=ride.deck,n=dark(),wall=n?'#c9a980':'#ead9b4'
+  b(0,0,288,216,wall);b(0,0,288,5,'#fff6d8');b(0,5,288,1,'#b59a72')
+  g.save();g.beginPath();for(let i=0;i<3;i++)g.rect(3+i*97,10,89,42);g.clip();city(up?-14:-72);g.restore()
+  for(let i=0;i<3;i++){const x=3+i*97;b(x-1,9,91,1,ink);b(x-1,52,91,1,ink);b(x-1,10,1,42,ink);b(x+89,10,1,42,ink);b(x,19,89,1,'#e6ebf2aa');b(x,51,89,1,'#ffffff66');for(let k=0;k<13;k++)b(x+58-k,13+k*3,5,3,'#ffffff26');if(almanac.season==='winter')for(let k=0;k<14;k++)b(x+k,51-(14-k)/2,1,(14-k)/2,'#ffffffaa')}
+  b(0,53,288,2,'#fff6d8');b(0,55,288,1,'#b59a72')
+  b(0,84,288,132,n?'#565470':'#7d7a92');b(0,84,288,1,ink);b(0,85,288,1,'#a9a6bc');for(let i=0;i<13;i++)b(0,90+i*7+i*i*.35,288,1,n?'#494762':'#6c6982');for(let k=0;k<130;k++)b((k*87+k*k*13)%291,88+k*k*7%118,2,1,k%3?'#544e5c55':'#d9d4e455')
+  const row=[...ride.crowd[up]].filter(c=>c&&c!==ride.foe&&!c.beaten);for(const [i,x] of [22,66,110,154,266].entries()){seat(x,87,up);const c=[1,3].includes(i)?row.shift():null;if(c)seated(lookOf(c.p.coat),x-8,87)}
+  pole(b,4,6,190);pole(b,176,6,82);pole(b,281,6,190)
+  if(almanac.feast==='christmas')for(let i=0;i<30;i++){const v=6+Math.round(Math.abs(Math.sin(i*PI/5))*4);b(i*10,v-1,10,1,'#2f6b4a');b(i*10+4,v,2,3,(calm()||Math.floor(t/500)%2^i%2)?['#ffd45c','#ff7a66','#8fe0b8','#8fc0ff'][i%4]:'#8a7a6a')}
+  const mat=(x,y,w)=>{const [d,m,l]=up?['#2f3a6b','#6f86cc','#a9bbea']:['#7a2a3c','#d8766a','#f3b59c'];e(x,y+4,w,13,'#26253866');e(x,y,w,14,ink);e(x,y,w-2,13,d);e(x,y,w-4,12,'#f0c26a');e(x,y,w-6,11,m);e(x,y-1,w-12,8,l)};mat(215,90,69);mat(69,147,90)
+  return true
+ })
+ return {people,whitlock,notices,fits,board,get ride(){return ride}}
+})()
 
 // The creatures are processes, not poses: a cell pinches, a tide goes in and out.
 // Each has six frames. Every sixth of a second its canvases move on to the next,
@@ -11027,6 +11405,1233 @@ function drawBanner(t){
 on('bell',n=>award(sigils[n-1]+' Bell',n===8?'Eight bells. The ring is whole.':n+' of 8',{bell:n}))
 layout()
 
+// The year. One page of an almanac is in force at a time, and it says what
+// season it is, whether it is term, and whether anything is being celebrated.
+// It is read at a door or by turning a page, never while the player stands there.
+// What people say about it is in x-season-people.js, and what it looks like is in
+// x-season-look.js and x-season-feasts.js.
+//
+//  almanac.page season term feast christmasDay   see hooks.js for the 'season' event
+//  almanac.turn(n)       hold page n, or follow the date again with null
+//  almanac.freeSpot(x,y) [x,y] of the nearest place to put a person or a stall, or null
+//  almanac.date()        the day on the player's machine
+//  almanac.on(a,b)       true from day a to day b (month, then day), but only while it follows the date
+//  almanac.once(k)       true the first time it is asked about k in this journey
+//  Tests: window.__season='plain' or a page number; window.__date='2026-12-25'.
+const almanac=(()=>{
+ // Name, season, term, feast, and what is said when it is turned to.
+ const sheets=[
+  ['Hogmanay','winter','vacation','hogmanay','The year is changing, and Edinburgh is seeing to it personally.'],
+  ['January','winter','vacation','','January. The decorations are down and nobody will say who has the ladder.'],
+  ['Hilary term','winter','hilary','','Hilary term. It gets dark at four and the library gets kinder.'],
+  ['Late Hilary','spring','hilary','torpids','Eighth week. The crocuses are up, and so is the river.'],
+  ['Easter vacation','spring','vacation','','The students have gone home with their reading. Some of it will be read.'],
+  ['Trinity term','spring','trinity','','Trinity term. Everyone is revising on the grass. You can tell by the hats over their faces.'],
+  ['May Morning','spring','trinity','may','Nobody has slept. Everybody says it was worth it.'],
+  ['Finals','summer','trinity','finals','Finals. There are people in black and white on every corner, moving their lips.'],
+  ['Degree days','summer','vacation','degrees','The gowns are hired, the parents are lost, and the sun has come out for the photographs.'],
+  ['August','summer','vacation','festival','August. The colleges are full of people who chose to be here.'],
+  ['September','autumn','vacation','','September. The city has a tidy up and tries on its scarf.'],
+  ['Michaelmas term','autumn','michaelmas','matriculation','Michaelmas term. Three thousand new undergraduates are pretending to know where they’re going.'],
+  ['The clocks go back','autumn','michaelmas','clocks','There’s an hour going spare. Everyone has plans for it. Everyone will sleep.'],
+  ['November','autumn','michaelmas','fifth','Fifth week. Somebody has bought biscuits and left them out without a note.'],
+  ['Oxmas','winter','michaelmas','christmas','Oxmas. Christmas dinner, a month early, in a paper hat. The other one is at home.'],
+  ['Christmas vacation','winter','vacation','christmas','The quads are empty. A radio is playing in the lodge.']
+ ]
+ // From this day (month, then day) to the one before the next.
+ const from=[[103,1],[114,2],[301,3],[315,4],[421,5],[430,6],[503,5],[531,7],[621,8],[801,9],[901,10],[1004,11],[1024,12],[1102,13],[1121,14],[1206,15],[1229,0]]
+ const pageOn=d=>{const n=(d.getMonth()+1)*100+d.getDate();return from.findLast(a=>a[0]<=n)?.[1]??0}
+ const mine=()=>extra('season',{page:null,met:{},post:[]}),valid=n=>Number.isInteger(n)&&n>=0&&n<sheets.length
+ const today=()=>window.__date?new Date(window.__date+'T12:00'):new Date()
+ const own={page:-1,season:'',term:'',feast:'',christmasDay:false,sheets,pageOn,date:today}
+ function read(){
+  const held=mine().page,test=valid(held)?null:window.__season,plain=test==='plain',n=valid(held)?held:plain?-1:valid(test)?test:pageOn(today())
+  const d=today();own.christmasDay=!plain&&test==null&&!valid(held)&&d.getMonth()===11&&d.getDate()===25
+  if(n===own.page)return false
+  const [,season='',term='',feast='']=sheets[n]||[]
+  Object.assign(own,{page:n,season,term,feast})
+  groundCache.clear();ahead=null;aheadFor='';for(const k in rims)delete rims[k]
+  emit('season',own);return true
+ }
+ on('load',read);on('leave',read)
+ own.follows=()=>!valid(mine().page)&&window.__season==null
+ own.on=(a,b)=>{const d=today(),n=(d.getMonth()+1)*100+d.getDate();return own.follows()&&n>=a&&n<=b}
+ own.turn=n=>{mine().page=valid(n)?n:null;read();markStory(true);const [x,y]=[S.x,S.y];if(follow&&solid(follow.x,follow.y))follow=null;settle();save();return S.x!==x||S.y!==y}
+ own.once=k=>{const m=mine().met;if(m[k])return false;m[k]=1;save();return true}
+ // Clear of the road, of doors, of anybody with a part to play and of any gap a person could plug.
+ own.freeSpot=(x,y,far=12)=>{
+  const at=(u,v)=>v*map.W+u,open=(u,v)=>u>=0&&v>=0&&u<map.W&&v<map.H&&!solid(u,v),ring=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]]
+  let best=null,score=far+1
+  for(let v=Math.max(2,y-far);v<Math.min(map.H-1,y+far);v++)for(let u=Math.max(2,x-far);u<Math.min(map.W-2,x+far);u++){
+   const d=Math.abs(u-x)+Math.abs(v-y)+(map.grid[v][u]==='grass'?4:0)
+   if(d>=score||!open(u,v)||map.reach&&!map.reach.has(at(u,v))||map.hide?.has(at(u,v))||map.traffic&&Math.abs(v-map.traffic.y)<1||eq(S,u,v)||!inside()&&veiled(u,v))continue
+   if(map.links.some(l=>Math.abs(l.x-u)+Math.abs(l.y-v)<3)||map.obj.some(o=>!['prop','fixture','scenery'].includes(o.k)&&Math.max(Math.abs(o.x-u)-(o.w>>1),Math.abs(o.y-v))<2))continue
+   // Walk round it once: everything that was joined must still be joined.
+   const r=ring.map(([a,b])=>open(u+a,v+b));let runs=0;for(let i=0;i<8;i+=2)if(r[i]&&!(r[(i+7)%8]&&r[(i+6)%8]))runs++
+   if(runs>1||r.filter(Boolean).length<5)continue
+   best=[u,v];score=d
+  }
+  return best
+ }
+
+ // ---- The page in the journal
+ const order={Winter:[14,15,0,1,2],Spring:[3,4,5,6],Summer:[7,8,9],Autumn:[10,11,12,13]},low=s=>s.toLowerCase()
+ const palettes={winter:['#b9cfe6','#e6eef6','#f4f6fa','#c3cfe3'],spring:['#a9d8e4','#f3e9cf','#8cc884','#5f9f68'],summer:['#7fc4e2','#e8f0c8','#7fbf62','#4f8f50'],autumn:['#e7b98a','#f7e3b4','#c9a553','#8f6f3a']}
+ // One tree, four times over.
+ function vignette(b,e,s,x,on){
+  const [sky,haze,grass,shade]=palettes[s],ink='#33344a'
+  b(x-1,3,58,50,on?'#e0a336':ink);b(x,4,56,48,ink);b(x+1,5,54,46,sky);b(x+1,24,54,14,haze);for(let i=0;i<27;i++)b(x+1+i*2,23,1,1,haze)
+  if(s==='summer'){e(x+45,14,5,5,'#fff3bb')}
+  b(x+1,38,54,13,grass);for(let i=0;i<14;i++)b(x+2+i*37%52,40+i*5%10,3,1,shade)
+  // A wall and a tower a long way off.
+  const far=s==='winter'?'#93a3c4':s==='autumn'?'#c99a72':'#93b3b4';b(x+34,32,21,6,far);b(x+41,20,7,18,far);b(x+43,15,3,5,far);b(x+44,12,1,3,far);if(s==='winter'){b(x+34,31,21,1,'#fff');b(x+41,19,7,1,'#fff')}
+  e(x+18,44,13,3,shade);b(x+15,28,6,16,ink);b(x+16,28,3,16,'#8a5a42');b(x+19,28,1,16,'#6b4038')
+  if(s==='winter'){for(const [u,v,w,h] of [[9,22,2,8],[11,27,5,2],[24,18,2,9],[20,25,5,2],[17,14,2,14],[12,17,5,2],[13,14,2,4],[21,16,4,2]]){b(x+u,v,w,h,'#5e4048');b(x+u,v-1,w,1,'#fff')}for(let i=0;i<16;i++)b(x+3+i*23%51,7+i*13%29,1,1,'#fff');b(x+9,43,20,2,'#fff')}
+  else{const [d,m,l]={spring:['#a9607c','#e48fa8','#ffd3d2'],summer:['#2f6b4a','#4b9a58','#8fcb6c'],autumn:['#8a4230','#cf6f35','#f3b44c']}[s]
+   for(const [u,v,r] of [[10,22,8],[26,23,8],[18,15,10],[18,24,9]])e(x+u,v,r+1,r,ink)
+   for(const [u,v,r] of [[10,22,8],[26,23,8],[18,15,10],[18,24,9]]){e(x+u,v,r,r-1,d);e(x+u-1,v-1,r-2,r-3,m)}
+   for(let i=0;i<20;i++)b(x+6+i*19%23,9+i*11%18,2,1,l)
+   if(s!=='summer')for(let i=0;i<9;i++)b(x+4+i*17%34,41+i*3%8,2,1,l)}
+ }
+ const leafs=()=>{const c=notepad(244,56),j=c.getContext('2d'),b=(...a)=>rect(j,...a),e=(...a)=>oval(j,...a);Object.keys(order).forEach((s,i)=>vignette(b,e,low(s),2+i*61,own.season===low(s)));return c}
+ // What it was and what it is now, in the one place.
+ const pick=n=>()=>{const moved=own.turn(n);say([n==null?'The almanac falls open where it should.':sheets[n][4],...(moved?['The bank, on reflection.']:[])])}
+ function open(){
+  menu('Almanac',[...Object.keys(order).map(s=>[s,()=>leaf(s),order[s].map(i=>sheets[i][0]).join(', '),,,{here:own.season===low(s)}]),['Today',pick(null),'Whatever it says on the wall at home',,,{tick:!valid(mine().page)}]],journal,'',leafs(),{self:open})
+ }
+ function leaf(s){menu(s,order[s].map(i=>[sheets[i][0],pick(i),{vacation:'Out of term',michaelmas:'Term',hilary:'Term',trinity:'Term'}[sheets[i][2]],,,{tick:own.page===i}]),open)}
+ own.open=open
+ on('menu:journal',rows=>S.team.length&&own.page>=0&&!S.done.parcel?[...rows,...(rows.some(r=>r[0]==='Records')?[]:[['Records']]),['Almanac',open,sheets[own.page][0]]]:rows)
+
+ // ---- Down for the season: one visitor in each stretch of long grass, and now
+ // and then a whole crowd of something. The list in the Guide stays as it is.
+ const visitors={spring:[13,0,7,25],summer:[12,20,9,27],autumn:[16,6,26,5],winter:[18,14,24,22]}
+ const visitor=z=>{const v=visitors[own.season];return v&&(v.slice(z%4).concat(v)).find(i=>!wildlife[z].includes(i))}
+ const day=()=>Math.floor((S.steps+(S.hourShift||0))/640)
+ const meadows=[1,3,6,8,10,12,17,18,19,22,23,24,25,26,27,31,33,34,35,37,38,39,40,41,42,43,44,45,46,47,48]
+ // One city at a time has it, for a day.
+ function crowd(){
+  if(own.page<0)return null
+  const h=fnv('crowd'+day()+'-'+own.page),n=k=>parseInt(h.slice(k,k+3),16),open=meadows.filter(z=>flag('visit'+z)&&accessible(z));if(!open.length||n(0)%5===0)return null
+  const z=open[n(2)%open.length],near=species.map((_,i)=>i).filter(i=>i<28&&i!==15&&i!==visitor(z)&&!wildlife[z].includes(i)&&wildlife.some((a,y)=>a.includes(i)&&Math.abs(levels[y]-levels[z])<7))
+  return near.length?{z,id:near[n(5)%near.length],n:n(4)}:null
+ }
+ own.crowd=crowd;own.visitor=visitor
+ on('wild',(list,z)=>{
+  const v=visitor(z);if(v==null)return
+  const all=[...list,v],c=crowd();return c?.z===z?[...all,...all.map(()=>c.id)]:all
+ })
+ const many=id=>({0:'Cytinies',4:'Abaxes',14:'Noctheses',19:'Somnimbuses'})[id]||species[id][0]+'s',where=z=>([8].includes(z)||z>=46?'on ':'at ')+([37,44,45,46].includes(z)?'the ':'')+names[z]
+ const news=[
+  (n,p)=>n+', all over '+p.slice(3)+' since breakfast. We’ve stopped counting and started apologising.',
+  (n,p)=>'an unusual number of '+n+' '+p+'. Two is unusual. There are sixty.',
+  (n,p)=>'something’s going on '+p+'. It’s '+n+'. They’ve formed a queue and nobody knows what for.',
+  (n,p)=>n+' '+p+'. Bring a hat. Bring two and lend me one.',
+  (n,p)=>n+' '+p+'. They’ll be gone by tomorrow. We’ll still be here, obviously.'
+ ]
+ // Said at the first asking, and at every other one after that.
+ let heard=''
+ on('fieldnote',()=>{const c=crowd(),k=c&&day()+'-'+c.z;if(!c||aliases[c.z]!==aliases[S.zone])return;if(heard===k)return void(heard='');heard=k;return 'Field club: '+news[c.n%5](many(c.id),where(c.z)).replace(/^./,x=>x.toUpperCase())})
+ const firstSight={winter:'It isn’t from round here. It looks at the cold as if it had ordered it.',spring:'It’s only down for the season. It has found the good patch already.',summer:'It isn’t from round here either. It’s here for the light.',autumn:'It has come for the damp, and to be left alone with a book.'}
+ on('fight',b=>{
+  if(!b.wild||b.ids[0]!==visitor(S.zone)||wildlife[S.zone].includes(b.ids[0])||!own.once('seen-'+own.season))return
+  const line=firstSight[own.season],was=b.cue;b.cue=b=>b.turn?was?was(b):fightHint(b):line
+ })
+
+ // ---- Ice. In winter the loch at Duddingston holds, and so does the flooded end
+ // of Port Meadow. It is ground like any other, only quicker.
+ const sheetsOfIce={47:{over:'water',cut:[18,11,34,25]},3:{over:'grass',cut:[4,23,13,26]}}
+ const icy=(x,y)=>map.grid[y]?.[x]==='ice'
+ const rink={47:[[27,18.5,6.2,4.4,0,'black']],3:[[8.4,25.2,3.6,.9,0],[8.4,25.2,3.6,.9,2.2],[8.4,25.2,3.6,.9,4.1]]}
+ const coats={},skaters=[[6,'green',[190,80,84],12,2.9],[14,'teal',[96,150,200],0,2.9],[10,'red',[230,190,90]]]
+ function minister(){
+  // Black from the hat down, and nothing in his hands but each other.
+  const c=dyed(6,'green',[50,48,64],12,2.1),j=c.getContext('2d'),b=(...a)=>rect(j,...a),k='#1d1b2b',l='#3b3950'
+  b(4,2,13,2,k);b(6,-1,9,4,k);b(6,0,9,2,l);b(6,2,9,1,k);b(3,4,15,2,k);b(4,4,13,1,l);b(6,16,10,3,k);b(7,16,8,1,l);b(5,17,2,1,'#c98d63');b(15,17,2,1,'#c98d63');return c
+ }
+ const dress=k=>{if(coats[k]==null){coats[k]=humans.length;humans.push(k==='black'?minister():dyed(...skaters[k]))}return coats[k]}
+ on('boot',()=>on('map',(m,put)=>{
+  if(own.season!=='winter'||inside()||!sheetsOfIce[S.zone])return
+  const {over,cut:[x0,y0,x1,y1]}=sheetsOfIce[S.zone],z=S.zone,tree=(x,y)=>m.obj.some(o=>o.k!=='person'&&!o.walk&&y<=o.y&&y>o.y-o.h&&x>=o.x-(o.w>>1)&&x<o.x-(o.w>>1)+o.w)
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   if(m.grid[y][x]!==over||z===47&&(m.grid[y][x+1]==='lawn'||m.grid[y][x+2]==='lawn'))continue
+   if(z===3&&(tree(x,y)||m.blocked.has(y*40+x)))continue
+   // The cairn is on an island, and still is.
+   m.grid[y][x]='ice';if(z===47&&x>23&&x<29&&y>15&&y<19)continue
+   m.blocked.delete(y*40+x);m.reach?.add(y*40+x)
+  }
+  for(const [i,[cx,cy,rx,ry,a,coat]] of rink[z].entries())put(Math.round(cx+rx*Math.cos(a)),Math.round(cy+ry*Math.sin(a)),'roamer',dress(coat??i),1,1,{walk:true,talk:'skater',who:coat||i,round:[cx,cy,rx,ry],a})
+  if(z===47){if(!mine().met.stone)put(30,18,'curling',0,1,1);const p=own.freeSpot(17,17);if(p)put(...p,'person',12,1,1,{job:'cast',who:'Curler',line:'We wrote the rules here. Mostly they say to take your turn and stop shouting. We kept half.'})}
+ }))
+ on('stride',(ms,x,y)=>icy(x,y)?Math.min(ms,58):undefined)
+ let cuts=[],last=0
+ on('step',()=>{
+  if(inside()||!icy(S.x,S.y))return
+  if(S.ride){S.ride=false;refresh();hint='The bicycle stays on the bank';hintTime=now()+1500}
+  if(!S.done.parcel&&!mode&&!dialog&&own.once('ice')){interruptRoute();say(S.zone===3?'It’s about a foot deep and mostly grass. If you fall in, stand up.':['It creaks. It has been asked to do this before.','It hasn’t held like this for years. Everyone has been very sensible and gone out on it.'])}
+ })
+ on('enter',()=>cuts=[])
+ on('ground',t=>{
+  const dt=Math.min(60,t-last);last=t;if(!map.obj.some(o=>o.talk==='skater'))return
+  for(const o of map.obj)if(o.talk==='skater'&&!dialog&&!mode&&!alert&&o!==targetLife){
+   const [cx,cy,rx,ry]=o.round,a=o.a+dt/(rx*330)*(calm()?.6:1),x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a)
+   if(Math.hypot(x-S.x,y-S.y)<1.1&&Math.hypot(x-S.x,y-S.y)<Math.hypot(o.x-S.x,o.y-S.y))continue
+   o.left=x<o.x;o.a=a;o.x=x;o.y=y
+  }
+  // Where you have been.
+  const u=walk?walk.dx*(1-walk.f):0,v=walk?walk.dy*(1-walk.f):0,x=S.x-u,y=S.y-v,p=cuts.at(-1)
+  if(walk&&icy(S.x,S.y)&&icy(S.x-walk.dx,S.y-walk.dy)){const far=p?Math.hypot(p[0]-x,p[1]-y):9;if(far>.2)cuts.push([x,y,far>1.3,(p?.[3]||0)+Math.min(far,1)])}
+  if(cuts.length>260)cuts.splice(0,cuts.length-260)
+  etch()
+ })
+ // One foot and then the other, each pushing out and running on until the next.
+ // Corners are leaned round, and the oldest marks are nearly gone.
+ const frost=['#ffffff38','#ffffff66','#ffffff96','#ffffffc8']
+ function etch(){
+  const n=cuts.length,run=[];for(let i=0,r=0;i<n;i++)run.push(cuts[i][2]?++r:r)
+  const soft=i=>{let x=0,y=0,k=0;for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++)if(run[j]===run[i]){const w=6-Math.abs(i-j);x+=cuts[j][0]*w;y+=cuts[j][1]*w;k+=w}return [x/k,y/k]}
+  let was=null,q=n?soft(0):null
+  for(let i=0;i<n;i++){
+   const p=q,next=i+1<n&&run[i+1]===run[i];q=i+1<n?soft(i+1):null
+   const u=next?q[0]-p[0]:was?.d[0]||0,v=next?q[1]-p[1]:was?.d[1]||0,l=Math.hypot(u,v)||1,s=cuts[i][3]/2.4,k=Math.floor(s),f=s-k,foot=k%2?1:-1,out=foot*(9*f*f-2)
+   const at={k,run:run[i],d:[u,v],x:p[0]*16+8-v/l*out,y:p[1]*16+14+u/l*out*.8}
+   const age=(i+260-n)/260,worn=(k*7+Math.floor(f*7)*5)%11
+   if(was&&was.k===k&&was.run===at.run&&f<.93&&worn>(1-age)*7-1){pixelLine(was.x,was.y,at.x,at.y,frost[Math.min(3,Math.floor(age*4*(f<.15||f>.8?.7:1)))]);if(age>.5&&f>.3&&f<.7)pixelLine(was.x,was.y+1,at.x,at.y+1,'#7fa3c84d')}
+   was=at
+  }
+ }
+ // Walkers of the season speak for themselves.
+ own.roamers={}
+ uses.roamer=o=>own.roamers[o.talk]?own.roamers[o.talk](o):false
+ // He does not give a name.
+ own.roamers.skater=o=>{
+  if(o.who!=='black')return say([['It’s frozen as far as the horse. After that it’s an opinion.'],['I can go forwards. Stopping’s next week.'],['My grandad skated here to Godstow. He says Godstow. He came back by bus.']][o.who]||'He skates on.')
+  if(flag('skater'))return say(': Eleven. No, don’t tell me. Eleven and a half.')
+  if(!S.team.length)return say(': He goes past backwards, reading.')
+  say([': He goes past you backwards, reading. He raises one finger: when I’ve finished the page.',': He finishes the page.'],()=>startFight([11,24,22],levels[S.zone]+3,'Man in the black hat',()=>say(': He tips his hat, folds his arms again, and carries on from where he was.'),()=>S.done.skater=1))
+ }
+ on('talk',(line,o)=>o.k==='beast'&&o.id==='heron'&&own.season==='winter'?mine().met.stone?'The heron has moved up one, into the space.':'It lifts one foot and puts down the other. It has been standing on something.':undefined)
+ function stoneArt(c,x,y){
+  const b=(...a)=>rect(c,...a),e=(...a)=>oval(c,...a),k='#33344a'
+  e(x,y-1,10,4,'#2a305544');e(x,y-5,9,6,k);e(x,y-6,8,5,'#7d8294');e(x-1,y-8,6,3,'#a9afc0');b(x-8,y-5,17,1,'#5a5f74');b(x-5,y-14,9,3,k);b(x-4,y-13,8,1,'#c98d63');b(x+2,y-12,3,4,k);b(x+3,y-12,1,3,'#8a5a42')
+  b(x-4,y-4,1,3,'#d6dbe6');b(x-3,y-4,1,1,'#d6dbe6');b(x-3,y-2,1,1,'#d6dbe6');b(x+1,y-4,1,3,'#d6dbe6');b(x+2,y-3,1,2,'#d6dbe6')
+ }
+ actors.curling=(o,t,x,y)=>{stoneArt(g,x,y);rect(g,x-9,y-1,19,2,'#e6f1fa');rect(g,x-7,y+1,15,1,'#b7cfe6');if(!calm()&&Math.floor(t/900)%5===0)rect(g,x-6,y-11,2,2,'#fff')}
+ uses.curling=o=>{
+  if(!own.once('stone'))return
+  map.obj=map.obj.filter(a=>a!==o);map.blocked.delete(o.y*40+o.x);save();play('stone',1);newKeepsake()
+  say([': A curling stone, frozen in. Somebody has been waiting two hundred years for their turn.',': It comes up at the second go. There are initials on it. You can feel them better than you can read them.'])
+ }
+ own.stoneArt=stoneArt
+ on('boot',()=>{
+  Sound.STEP.ice='n3800/.05*.22^.8 n1500/.03*.2'
+  const i=keepsakes.push([()=>!!mine().met.stone,'The curling stone',()=>'It holds the door open. It has been told this is an honour, and it was a very good door.'])-1,was=actors.keepsake
+  actors.keepsake=(o,t,x,y)=>{if(o.id!==i)return was(o,t,x,y);stoneArt(g,x,y);if(!flag('keep'+i)&&!calm())rect(g,x+9,y-20+Math.round(Math.sin(t/260)*2),3,3,'#ffd98a')}
+ })
+ return own
+})()
+
+// The feasts: what is put up, who comes, and what there is to do. Winter is Christmas
+// in every town; the rest have a street each.
+//
+//  feasts.room(x,y,w)    the nearest place that something w tiles wide (odd) can be walked round, or null
+//  S.ext.feast           got{} what has been given, star, coal, doors[], leaflets
+const feasts=(()=>{
+ const {abs,cos,sin,round,max,min,hypot}=Math,noise=roomNoise,own={},book=()=>extra('feast',{got:{},star:0,coal:0,doors:[],leaflets:0}),on_=(...n)=>almanac.page>=0&&n.includes(almanac.feast),out=()=>!inside()&&!cavern()
+ // Once a year by the date, once a journey by the page.
+ const year=()=>S.ext?.season?.page==null&&window.__season==null?(window.__date?new Date(window.__date):new Date).getFullYear():'',had=k=>!!book().got[k+year()]
+ const once=k=>{if(had(k))return false;book().got[k+year()]=1;save();return true}
+ const lights=/^(christmas|hogmanay)$/,decked=()=>lights.test(seasonLook.feast)
+ const festive=()=>on_('christmas','hogmanay'),town=z=>urbanAreas.has(z)||[6,22,25,26,35].includes(z)
+ own.room=(x,y,w=1)=>{
+  const h=w>>1,T=map.traffic,open=(u,v)=>u>1&&v>3&&u<38&&v<28&&!solid(u,v)&&(!map.reach||map.reach.has(v*40+u))&&!map.hide?.has(v*40+u)&&!(T&&abs(v-T.y)<1)&&!['grass','ice','bridge'].includes(map.grid[v][u])&&!(S.x===u&&S.y===v)
+  let best=null,score=11
+  for(let v=max(5,y-10);v<min(27,y+10);v++)for(let u=max(3,x-10);u<min(37,x+10);u++){
+   const d=abs(u-x)+abs(v-y);if(d>=score)continue
+   let ok=true;for(let j=-1;j<2&&ok;j++)for(let i=-h-1;i<=h+1;i++)if(!open(u+i,v+j)){ok=false;break}
+   if(!ok||veiled(u,v)||map.links.some(l=>abs(l.x-u)<h+3&&l.y>v-5&&l.y<v+4)||map.obj.some(o=>abs(o.x-u)<=h+1+(o.w>>1)&&o.y>=v-1&&o.y<=v+1||['person','item','page','bell','roamer'].includes(o.k)&&!o.round&&abs(o.x-u)<=h+1&&o.y>v-4&&o.y<=v+1))continue
+   best=[u,v];score=d
+  }
+  return best
+ }
+
+ // ---- What is put up. [w,h,painter,what moves], as in x-world-places.js.
+ const bulbs=['#e2453f','#ffd15c','#4fb06a','#5a9be0','#fff3c9'],lit=['#ff8a78','#fff0a0','#9cf0a8','#a8d8ff','#ffffff']
+ const chalet=(awn,goods)=>[58,50,({b,box})=>{
+  for(let j=0;j<11;j++)b(4+j*.9|0,12-j,50-j*1.8|0,1,j%3?'#7e4c39':'#a56b47')
+  box(5,13,48,34,stones.oak);b(8,18,42,15,'#3b2230');b(8,18,42,2,'#2a1622');b(10,20,38,1,'#ffdb8666')
+  goods(b);b(4,33,50,4,'#d59a64');b(4,33,50,1,'#f3c98e');b(4,36,50,1,'#5b3431');for(let i=0;i<5;i++)b(8+i*9,39,1,8,'#5b3431')
+  for(let i=0;i<10;i++){b(4+i*5,13,5,5,i%2?'#fff3e2':awn);b(4+i*5,18,5,1,i%2?'#cdbfb4':'#5b3431')}
+ },(x,y,t)=>{for(let i=0;i<8;i++){const u=x-24+i*7,v=y-37+(i%2);rect(g,u,v,2,2,(calm()?i:Math.floor(t/700+i))%2?bulbs[i%5]:lit[i%5])}if(!calm())for(let j=0;j<3;j++){const f=(t/2600+j/3)%1;oval(g,x+14+round(sin(f*5+j)*2),y-22-round(f*20),1+f*2|0||1,1+f*2|0||1,'#ffffff55')}}]
+ const fir=(w,h,n)=>[w,h,({b,e})=>{
+  const c=w>>1,rows=h-14;b(c-2,h-10,5,9,'#5b3431');b(c-1,h-10,2,9,'#8a5a42');b(c-8,h-6,17,6,'#8b3236');b(c-7,h-6,15,2,'#c04a3c')
+  for(let j=0;j<rows;j++){const k=j/rows,s=Math.floor(k*n),f=k*n-s,W=max(1,round((w/2-2)*(.16+.84*(s+f*1.05)/n)*(1-.13*(1-f))));b(c-W,5+j,W*2+1,1,'#245642');b(c-W,5+j,W*1.1|0,1,'#33784a');if(f<.26&&s)b(c-W,5+j,W*2+1,1,'#1c3a3c');if(f>.86)for(let i=-W;i<W;i+=3)b(c+i,5+j,2,1,'#f8fcfd')}
+  for(let s=0;s<n;s++)for(let i=0;i<=w;i++){const k=(s+.72)/n,W=(w/2-3)*k,u=c-W+i*2*W/w;if(i%2)b(u|0,5+rows*k-2+sin(i/w*PI)*3|0,1,1,'#ffd98a')}
+  b(c-1,0,3,7,'#ffe28a');b(c-3,2,7,3,'#ffe28a');b(c,2,1,3,'#fffbe0')
+ },(x,y,t)=>{for(let i=0;i<w*h/90;i++){const k=.14+noise(i,w,80)/100,u=(noise(i,7,200)/100-1)*(w/2-5)*k,on=calm()||sin(t/480+i*1.9)>-.35;rect(g,x+u,y-h+7+k*(h-22),2,2,on?lit[i%5]:bulbs[i%5])}}]
+ const fire=(w,h)=>[w,h,({b,e})=>{for(let i=0;i<9;i++){const u=(i-4)*w/11;for(let j=0;j<h*.42;j++)b(w/2+u*(1-j/h*1.5)-1|0,h-2-j,3,1,i%2?'#7e4c39':'#5b3431')}e(w>>1,h-2,(w>>1)-3,2,'#3b2230')},
+  (x,y,t)=>{for(let i=0;i<w*.8;i++){const f=calm()?noise(i,3,90)/100:(t/(700+i%5*130)+noise(i,3,100)/100)%1,u=(noise(i,9,200)/100-1)*w*.34*(1-f*.75);rect(g,x+u+sin(t/190+i)*(calm()?0:1.4),y-5-f*h*1.05,f>.7?2:3,f>.6?2:4,f<.28?'#fff3b0':f<.55?'#ffc14d':f<.8?'#f0803a':'#b8423a')}}]
+ const goods={
+  pies:b=>{for(let i=0;i<9;i++){b(10+i*4,28,4,4,'#8a5a3c');b(10+i*4,28,4,2,'#e8b46a');b(11+i*4,28,1,1,'#fff6d8')}for(let i=0;i<4;i++)b(13+i*9,23,6,3,i%2?'#f0d9a8':'#b5454c')},
+  stars:b=>{for(let i=0;i<6;i++){const u=11+i*6,v=21+i%2*4,k=['#ffe28a','#f7a9c4','#fff3e2','#e2675a','#a8d8ff','#ffd15c'][i];b(u+1,v,2,6,k);b(u-1,v+2,6,2,k)}},
+  parcels:b=>{for(let i=0;i<5;i++){const k=['#b5454c','#4f7fbe','#4c8f6a','#d9a24a','#8a6ab0'][i],h=5+i*3%5;b(11+i*7,32-h,6,h,k);b(13+i*7,32-h,1,h,'#fff3c9');b(11+i*7,32-h+2,6,1,'#fff3c9')}}
+ }
+ const things={
+  pies:chalet('#c04a3c',goods.pies),paperstars:chalet('#3f8269',goods.stars),parcels:chalet('#3f5f94',goods.parcels),
+  fir:fir(34,58,4),norway:fir(62,112,6),bonfire:fire(52,40),brazier:fire(16,16),
+  boards:[78,46,({b,box})=>{box(1,28,76,17,stones.oak);b(1,28,76,3,'#e8b98a');for(let i=0;i<10;i++)b(4+i*8,33,1,11,'#5b3431');b(5,0,2,29,'#5b3431');b(71,0,2,29,'#5b3431');for(let i=0;i<64;i++)b(7+i,3+round(2*sin(i/6)),1,23,i%8<4?'#8b2f3f':'#b5454c');b(7,2,64,3,'#d9a24a');for(let i=0;i<8;i++)b(9+i*8,5,4,4,'#d9a24a');b(27,11,24,10,'#fff3d6');b(30,13,18,1,'#8b2f3f');b(33,17,12,1,'#5b5f78')}],
+  maypole:[62,84,({b,e})=>{b(30,6,3,77,'#fff3e2');for(let j=0;j<74;j+=8)for(let i=0;i<4;i++)b(30,8+j+i,3,1,'#c04a3c');b(25,3,13,5,'#3f8a55');b(26,2,11,3,'#74bf62');b(30,0,3,3,'#ffd15c')},
+   (x,y,t)=>{for(let i=0;i<6;i++){const a=(calm()?0:t/2600)+i*PI/3,u=cos(a)*24,v=sin(a)*8;pixelLine(x,y-76,x+u|0,y-26+v|0,['#e2675a','#ffd15c','#74bf62','#5a9be0','#f39cbd','#fff3e2'][i])}}],
+  camera:[22,34,({b,box})=>{for(let j=0;j<18;j++){b(10-j*.42|0,15+j,2,1,'#5b3431');b(12+j*.42|0,15+j,2,1,'#7e4c39')}b(11,15,1,17,'#5b3431');box(4,5,14,10,stones.iron);b(9,7,5,5,'#33344a');b(10,8,2,2,'#a8d8ff');b(1,2,20,3,'#33344a');b(1,5,4,9,'#33344a')}]
+ }
+ // ---- Lights on the houses, where the snow ends.
+ const eaves={},bits=['#f4c64f','#e4574f','#7fc4e2','#fffbef','#8fcb6c','#f39cbd']
+ const garland=(s,id,panes,line,feast)=>{
+  if(!lights.test(feast))return
+  const c=s.getContext('2d'),W=s.width,H=s.height,b=(x,y,w,h,k)=>rect(c,x,y,w,h,k),spots=eaves[id]=[]
+  let last=null
+  for(let x=3;x<W-3;x++){let y=line[x];if(y==null||y>H*.8)continue;y+=1+round(sin((x%11)/11*PI)*1.6);if(last==null||abs(y-last)<5){b(x,y,1,1,'#2f3f3a')}if(x%5===2){spots.push([x,y+1,(x/5|0)%5]);b(x,y+1,2,2,bulbs[(x/5|0)%5])}last=y}
+  const rooms={};for(const [x,y,n] of panes){const r=rooms[n]||=[x,y,x,y];r[0]=min(r[0],x);r[1]=min(r[1],y);r[2]=max(r[2],x);r[3]=max(r[3],y)}
+  for(const n in rooms){const [x,y,u,v]=rooms[n],m=(x+u)>>1,q=(n*7+id*3)%6;if(v-y<4)continue;if(q<2){b(m,v-2,1,3,'#fff6e0');b(m,v-4,1,2,'#ffd15c');b(m-1,v-3,3,1,'#ffb04a88')}else if(q===2){b(m,y+1,1,5,'#ffe28a');b(m-2,y+3,5,1,'#ffe28a');b(m-1,y+2,3,3,'#fff6c8')}}
+  if(W>50){const x=W>>1,y=H-15;oval(c,x,y,4,4,'#1c3a3c');oval(c,x,y,3,3,'#3f8a55');b(x-1,y-1,3,3,'#5b3431');b(x-1,y+2,3,2,'#e2453f');b(x-3,y-1,1,1,'#ffd15c');b(x+3,y,1,1,'#e2453f');b(x,y-3,1,1,'#e2453f')}
+ }
+ function rows(m,z){
+  const l=[];if(z>=37||!festive())return l
+  for(const [x,y,w,s] of m.rows||[])l.push([x+2,y-rowStyles[s].h+(rowStyles[s].shop?4:3),w-4])
+  for(const lot of m.parcels||[])for(const [x,y,w] of lot.wings||[])l.push([x+4,y-wingHeight(lot)+2,w-6])
+  return l
+ }
+ const along=(l,fn)=>{for(const [x,y,w] of l)for(let i=0;i<w;i++)fn(x+i,y+round(sin((i%14)/14*PI)*2),i)}
+ function* floor(c,m,z){
+  along(rows(m,z),(x,y,i)=>{rect(c,x,y,1,1,'#2f3f3a');if(i%7===3)rect(c,x,y+1,2,2,bulbs[(i/7|0)%5])});yield
+  if(festive()&&town(z))for(const [i,[x,y,w,h]] of (m.panes||[]).entries())if(noise(x>>3,y,7)===0&&h>6&&w>2){rect(c,x+(w>>1),y+h-4,1,3,'#fff6e0');rect(c,x+(w>>1),y+h-6,1,2,'#ffd15c')}
+  if(on_('finals')&&[0,14].includes(z))for(let i=0;i<260;i++){const x=noise(i,3,520)+60,y=noise(i,9,150)+190;if(m.grid[y>>4][x>>4]!=='water')rect(c,x,y,1+i%2,1,bits[i%6])}
+ }
+ // Strings from lamp to lamp.
+ function strings(){
+  const out=[],posts=map.obj.filter(o=>o.k==='prop'&&o.id===7).sort((a,b)=>a.y-b.y||a.x-b.x)
+  for(let i=1;i<posts.length;i++){const a=posts[i-1],b=posts[i];if(a.y===b.y&&b.x-a.x<13&&b.x-a.x>2)out.push([a.x*16+8,a.y*16-14,(b.x-a.x)*16])}
+  return out
+ }
+ const hang=(t,glow)=>{for(const [x,y,w] of map.strings||=strings()){if(!inView(x+w/2,y,w/2+20))continue;const sag=5+w/22;for(let i=0;i<=w;i++){const v=y+round(sin(i/w*PI)*sag);if(!glow)rect(g,x+i,v,1,1,'#33344a');if(i%9===4){const k=(i/9|0)%5,on=calm()||sin(t/600+i)>-.5;if(glow){if(on)oval(g,x+i+1,v+2,3,3,lit[k]+'40')}rect(g,x+i,v+1,2,3,on?lit[k]:bulbs[k])}}}}
+ // Bulbs on the walls with nothing in front of them.
+ function shining(){
+  const l=[];along(rows(map,S.zone),(x,y,i)=>{if(i%7===3)l.push([x,y+1,(i/7|0)%5,0])})
+  const wide=o=>o.k==='house'?houses[o.id]:o.k==='prop'&&o.id<4?{width:36,height:40}:o.k==='ware'&&!o.flat?wareSprite(o.id):null
+  const solidOnes=map.obj.map(o=>[o,wide(o)]).filter(a=>a[1])
+  for(const o of map.obj)if(o.k==='house'){const im=houses[o.id];for(const [x,y,k] of eaves[o.id]||[])l.push([o.x*16+8-(im.width>>1)+x,o.y*16+15-im.height+y,k,o.y])}
+  return l.filter(([x,y,,foot])=>!solidOnes.some(([o,im])=>o.y>(foot||y/16)&&abs(o.x*16+8-x)<im.width/2&&o.y*16+15-im.height<y&&y<o.y*16+15))
+ }
+
+ // ---- Who comes.
+ const coat=k=>/^(torch|morris)/.test(k)?look(k):almanacPeople.coat(k)
+ on('boot',()=>{
+  seasonLook.trims.push(garland);seasonLook.floors.push(floor);Object.assign(wares,things)
+  Object.assign(wareLines,{fir:['It has been watered with half a cup of tea every day. It’s never looked better.','The star’s crooked. Everybody has offered to fix it. Nobody’s tall enough to be thanked.'],norway:['It’s from Norway. It’s very tall and hasn’t complained once. The real one’s in the Square, a short walk up Whitehall. This is its cousin.'],bonfire:['It’s warm on the front and freezing on the back. Turn round every so often, like a sausage.'],maypole:['Six ribbons, six dancers, one knot. They’ve stopped pretending it’s on purpose.'],boards:['Tonight: a man, a chair and a wheel of cheese. Tomorrow: the same, without the chair.']})
+  const was=uses.ware,cast=jobs.cast;uses.ware=o=>stalls[o.id]?stalls[o.id]():was(o);jobs.cast=o=>(parts[o.part]||cast)(o)
+  Object.assign(Sound.TUNES,tunes);Object.assign(almanac.roamers,walkers)
+  on('map',(m,put)=>{
+   if(almanac.page<0||!out()||S.zone===36)return
+   const z=S.zone,at=(x,y,w)=>w?own.room(x,y,w):almanac.freeSpot(x,y),stand=(p,...a)=>{if(p)put(...p,...a);return p},ware=(id,x,y,w=1)=>stand(at(x,y,w),'ware',id,w,1)
+   const who=(x,y,look,part,name,line)=>stand(at(x,y),'person',coat(look),1,1,{job:'cast',part,who:name,line}),people=(x,y,looks,name,lines)=>looks.forEach((k,i)=>who(x+i*2,y,k,lines?'':'carol',name,lines?.[i]))
+   const ring=(n,talk,looks,at,speed,back)=>{for(let i=0;i<n;i++){const a=i*2*PI/n;put(round(at[0]+at[2]*cos(a)),round(at[1]+at[3]*sin(a)),'roamer',coat(looks[i%looks.length]),1,1,{walk:true,talk,round:at,a,n:i,speed,back})}}
+   const feast={
+    christmas(){
+     const market={13:[11,18,25,18,18,18],25:[18,25,33,25,22,11],31:[8,15,22,15,15,15]}[z]
+     if(market){['pies','paperstars','parcels'].forEach((id,i)=>ware(id,market[i*2],market[i*2+1],3));if(z!==25)ware('fir',27,21)}
+     else if(z===5){stand(at(15,20),'ware','norway',1,1);people(18,20,['red','green','white'],'Carol singer')}
+     else if(town(z))ware('fir',z%2?14:24,18)
+     if([2,7,16,24].includes(z))people(20,20,['red','blue','white'],'Carol singer')
+    },
+    hogmanay(){
+     if(![7,30,31].includes(z))return
+     ware('brazier',14,17);ware('brazier',27,17)
+     if(z!==30){ring(6,'torch',['torch0','torch1','torch2'],z===7?[20,21,9,3.2]:[20,16,8,2.6],.5);who(22,17,'red','coal','Woman with a scuttle')}
+    },
+    may(){
+     if(z===18){who(26,14,'gold','hymn','Man with a flask');people(24,16,['gownM','plum','red'],'Somebody in the crowd',['I’ve been up since yesterday. This is the bit it was for.','My mum’s holding the phone up. I can hear her crying in Leeds.','They sing it in Latin so nobody can complain about the words.'])}
+     if(z===2){const p=stand(almanac.freeSpot(17,19,2),'ware','maypole',1,1);if(p)ring(6,'morris',[0,1,2,3,4,5].map(i=>'morris'+i),[p[0],p[1]-.2,2.4,1.1],2.2)}
+     if(z===33){ware('bonfire',20,13,3);ring(4,'morris',['paint'],[20,17,4,1.6],1.3)}
+    },
+    finals(){
+     if(z!==0&&z!==14)return
+     who(20,17,'green','sweep','Cleaner')
+     for(const x of [15,20,24])stand(at(x,17),'litter',0,1,1,{walk:true})
+    },
+    degrees(){if(z===13){ware('camera',19,20);who(20,22,'tour','photo','Photographer');people(16,18,['graduate','gownB'],'New graduate',['It’s hired. It’s got somebody else’s mint in the pocket.','The rabbit fur’s fake. So was my second chapter.'])}},
+    festival(){if(z===7||z===30){const a=z===7;ware('boards',a?15:20,a?26:22,5);who(a?19:21,a?26:25,'paperhat','volunteer','Compère');ring(3,'leaflet',['gold','plum','paint'],a?[14,21,5,2]:[20,19,9,1.4],.45)}},
+    clocks(){if(z===10&&period()===3)ring(5,'lap',['gownM','gownG'],[31,22.4,4.4,2.6],.55,true)},
+    fifth(){if([17,31,37,41].includes(z)){const p=ware('bonfire',22,17,3);if(p)people(p[0]-2,p[1]+2,['red','green','white'],'By the fire',['The guy’s wearing my old gown. He’s got a better degree than me.','I came for the fireworks. I’m staying for the potato.','I wrote my name with a sparkler. I ran out of sparkler at “Alex”.'])}}
+   }
+   feast[almanac.feast]?.();seasonLook.dressWares()
+  })
+ })
+ // A torch to carry; ribbons and handkerchiefs to dance in.
+ const wearing={}
+ const carry=(base,X,Y,fn)=>{const im=typeof base==='string'?humans[almanacPeople.coat(base)]:base,s=surface(im.width+X*2,im.height+Y),c=seasonLook.ink2d(s);c.drawImage(im,X,Y);fn((...a)=>rect(c,...a),s.width,s.height);return humans.push(s)-1}
+ // The same whites on six people.
+ const whites=n=>seasonLook.redo(humans[n],(d,W,H)=>{for(let i=(H-13)*W*4;i<(H-3)*W*4;i+=4){const [r,g,b,a]=d.slice(i,i+4),L=(r*3+g*6+b)/10,v=min(1,.62+L/260);if(a>99&&L>21&&(i>(H-11)*W*4||r<g*1.25||L<95)){d[i]=250*v;d[i+1]=246*v;d[i+2]=240*v}}})
+ const look=k=>wearing[k]??=/^torch/.test(k)?carry(['red','blue','plum'][+k.at(-1)],5,9,(b,w,h)=>{b(w-6,h-24,3,15,'#33263a');b(w-5,h-24,1,14,'#a56b47');b(w-8,h-28,7,5,'#33263a');b(w-7,h-28,5,4,'#8a8fa5')}):carry(whites([6,7,4,14,12,10][+k.at(-1)]),4,0,(b,w,h)=>{const r=+k.at(-1)%2?'#e2453f':'#3f8a55';for(let i=0;i<9;i++){b(8+i,h-14+i*.7|0,1,2,r);b(16-i,h-14+i*.7|0,1,2,i%2?r:'#ffd15c')}b(8,h-3,3,1,'#ffd15c');b(15,h-3,3,1,'#ffd15c');b(1,h-16,4,3,'#fff');b(w-5,h-16,4,3,'#fff')})
+
+ // ---- What they have to give.
+ const paid=(n,then)=>S.money<n?say(': You turn out your pockets. The pockets have nothing to add.'):(S.money-=n,save(),refresh(),play('coin'),then())
+ const given=(k,n=1)=>{const key={tea:'tea',ball:'ball',repel:'repel',money:'money'}[k];if(key)S[key]+=n;else credit(k,n);save();refresh();play('gift');lift(k)}
+ const ask=(line,title,label,fn,leave='Another time',price)=>say(line,()=>menu(title,[...label?[[label,fn,price]]:[],[leave,close]],close,price?'£'+S.money:''))
+ const stalls={
+  pies:()=>ask('Pie seller: Six for five pounds or one for one pound. It’s a maths town.','Pie seller','One mince pie',()=>paid(1,()=>{
+   const m=S.team.filter(m=>m.hp<maxHP(m)).sort((a,b)=>a.hp/maxHP(a)-b.hp/maxHP(b))[0];if(m)m.hp=maxHP(m);save();play('heal')
+   say(m?': '+species[m.id][0]+' has the pie. You have the crumbs.':': You eat it yourself. It’s mostly sugar and somebody’s opinion about cloves.')
+  }),'Just looking','£1'),
+  paperstars:()=>ask('Star folder: They fold flat for January. So do I.','Star folder',book().star?'':'A paper star',()=>paid(2,()=>{book().star=1;save();play('gift');say(': It goes in the window at home. You will be able to see it from the road.')}),'Just looking','£2'),
+  parcels:()=>had('parcel')?say('Parcel man: One each. I don’t know what’s in them either. That’s what makes it fair.'):ask('Parcel man: Lost property, wrapped. It’s one each, it’s free, and I can’t tell you what’s in it. I’ve asked it.','Parcel man','Take a parcel',()=>{
+   if(!once('parcel'))return
+   const [k,n,line]=[['cordial',1,'a bottle of cordial, and a note that says “sorry about the last one”'],['gilt',1,'one gilt seal, still warm from somebody’s pocket'],['cake',1,'a cake. It’s been in there since the summer. It’s the kind that doesn’t mind'],['ball',5,'five ink seals and one left glove']][parseInt(fnv('parcel'+year()+S.steps).slice(0,4),16)%4]
+   given(k,n);say(': It is '+line+'.')
+  })
+ }
+ const parts={
+  carol:()=>ask('Carol singer: It’s fourteenth century. So is the pitch.','Carol singer','Listen to the end',()=>{
+   music('carol')
+   say([': The first verse is in tune. Everybody looks surprised, including them.',': In the second, a man with shopping joins in from the back. He is very good. He doesn’t stop walking.',': For the last one nobody has the words, so they hum, and the street gets quieter to make room for it.'],()=>{
+    music();if(!once('carol'))return say('Carol singer: You stayed for all of it. People usually stay till the hat.')
+    heal();given('cordial');say('Carol singer: You stayed for all of it. Here. It’s cordial. It’s what we’ve been using instead of talent.')
+   })
+  }),
+  hymn:()=>ask('Man with a flask: They’re about to start. Stand still and don’t cheer. It isn’t that sort of concert.','The tower','Stand and listen',()=>period()!==0?say('Man with a flask: You’ve missed it. It’s six in the morning or it’s next year.'):
+   say([': The hymn comes down very small from very high up. Nobody films it for almost a minute.',': Then the bells go off all at once, and eighteen thousand people remember they’re hungry.'],()=>{heal();play('heal');if(once('may'))given('repel');say(': Your whole team is rested. You are not. You have never felt better.')}),'Go and find breakfast'),
+  sweep:()=>had('sweep')?say('Cleaner: Look at that. You could eat off it. Somebody will.'):ask('Cleaner: Confetti I don’t mind. It’s the custard.','Cleaner','Take the other broom',()=>{
+   if(!once('sweep'))return
+   map.obj=map.obj.filter(o=>o.k!=='litter');play('cross');given('repel')
+   say(['Cleaner: You’ve done that before. You’ve got the wrists.','Cleaner: Here, have this charm. Some lad threw it at the Proctor.'])
+  },'Mind the puddle'),
+  photo:()=>ask('Photographer: Could you press the button? I’m in this one. I’m her uncle.','The camera','Press it',()=>{
+   snap=tick;play('pick');say([': Everyone blinks.','Photographer: That’s the one. That’s exactly what they look like.'],()=>{if(once('photo')){given('money',15);say('Photographer: Here’s fifteen pounds. It’s what I’d have paid somebody good.')}})
+  },'Leave it to somebody taller'),
+  volunteer:()=>had('stage')||!S.team.length?say('Compère: Give them a hand! They’re still talking about the last one. It’s mostly the lawyers.'):ask('Compère: Someone from the audience! You. The one trying to become a wall.','The stage','Get up on the boards',()=>{
+   startFight([[21,12],[9,15],[17,20]][S.steps%3],max(6,levels[S.zone]+1),'Compère',()=>{once('stage');say('Compère: They’ve no idea how that happened and neither have I. Double pay. It’s in the hat.')})
+   if(battle)battle.pay=2*(60+battle.lv*4)
+  },'Become the wall'),
+  coal:()=>{
+   const b=book(),W='Woman with a scuttle: ';if(b.coal||had('coal'))return say(W+(had('coal')?'Three doors! That’s a whole street’s luck.':'Off you go, then. Any door in Edinburgh. They’ll pretend to be surprised.'))
+   b.coal=1;b.doors=[];save();play('gift');say([W+'First foot over the door after midnight should bring coal. You’ve got the look of a person who’d carry coal.',W+'Three doors, one lump. They give it back. It’s been the same lump since 1961.'])
+  }
+ }
+ // First foot over the door, once whoever lives there has finished talking.
+ let knock=false
+ on('enter',()=>{const b=S.ext?.feast;knock=!!b?.coal&&on_('hogmanay')&&inside()&&S.floor===0&&aliases[S.zone]==='Edinburgh'&&!b.doors.includes(S.zone+'-'+S.building)})
+ on('under',()=>{
+  if(!knock||dialog||mode||alert||battle||crossfade||walk)return
+  knock=false;const b=book();b.doors.push(S.zone+'-'+S.building);const n=b.doors.length
+  say([[': You hold out the coal.','“Coal! You shouldn’t have. No, really, we’re all electric.” You are given two teas and the coal back.'],[': You hold out the coal. It is getting smaller.','“Oh, it’s the coal! We had it in ’94.” You are given three ink seals and a slice of something black.'],[': You hold out the coal. You have never been cheered for a mineral before.','You are given twenty pounds, a seat by the radiator and a song with eleven verses.']][n-1].map(t=>t.replace(/^(?=[“Y])/,': ')),()=>{
+   if(n===1)given('tea',2);else if(n===2)given('ball',3);else{given('money',20);b.coal=0;b.doors=[];if(once('coal')){given('repel');say(': Somebody’s grandmother puts a field charm in your pocket. “For the road,” she says.')}save()}
+  })
+ })
+ const walkers={
+  torch:o=>say('Torch bearer: '+['Keep it upright and don’t wave. That’s the whole training.','It’s wax. It’s mostly wax. Some of it’s my sleeve.','We walk up, we stand about, we walk down. It’s the best night of the year.'][o.n%3]),
+  morris:o=>S.zone===33?say('Drummer: '+['It’s paint. It’s only paint. It’s April’s last night and I’m wearing a leaf.','We’re the summer. The winter lot are over there, losing. They’re very good about it.'][o.n%2]):say('Morris dancer: '+['The bells are so you can hear us coming and make a decision.','That was the wrong way. If we all go the wrong way it’s a new dance.','It’s six hundred years old. We’ve got it nearly right.'][o.n%3]),
+  leaflet:o=>{
+   const b=book();if(b.leaflets>=9)return say('Student with flyers: You’ve already got one. You’ve got nine. You’re a small library.')
+   b.leaflets++;save();play('page')
+   const l=['It’s a one-woman show about tax. It’s a comedy. She’s very sad afterwards.','It’s Hamlet, but he makes his mind up. It’s twelve minutes long.','It’s free. That’s not a boast, that’s the venue.','Four stars! From my flatmate. She didn’t give the fifth. We’re not speaking.','It’s improvised. If you don’t like it, that’s on all of us.','It’s in a cupboard. Sit at the front. There’s only a front.','It’s mime. I can’t tell you any more than that.','We had two in last night. One was the fire officer. He cried.','It’s about a man who hands out leaflets. Research.'][b.leaflets-1]
+   say(['Student with flyers: '+l],()=>{if(b.leaflets===9&&once('leaflets')){given('money',9);say(': Nine leaflets by the end of the street. There’s a pound folded in every one.')}})
+  },
+  lap:()=>{
+   ask('Student in a gown: '+(had('lap')?'Once is keeping the hour steady. Twice is just walking.':'We’re walking backwards so the extra hour doesn’t fall over. Mind the sundial. It’s asleep.'),'Merton Garden','Walk a lap, backwards',()=>{
+    if(S.done.parcel)return say(': Not with somebody’s parcel under your arm.')
+    if(period()!==3)return say('Student in a gown: Only at night. In the day it’s just people being odd.')
+    if(!once('lap'))return say(': You walk a lap. The hour has already gone back. It gives you a look.')
+    // An hour back, by any road that doesn’t run below nothing.
+    S.hourShift=(S.hourShift||0)>=160?S.hourShift-160:(S.hourShift||0)+480;play('chime',0);markStory(true);save()
+    say([': You walk backwards into the same hour. It’s tidier than you left it.',...(flag('end')?['Imo: An hour, every year, and they walk round a lawn. You and I nearly broke London for five minutes.']:[])])
+   },'Walk forwards, like a coward')
+  }
+ }
+
+ // ---- What moves.
+ let last=0,snap=-1e9
+ on('ground',t=>{
+  const dt=min(60,t-last);last=t
+  for(const o of map.obj)if(o.k==='roamer'&&walkers[o.talk]&&o.round&&!dialog&&!mode&&!alert&&o!==targetLife){
+   const [cx,cy,rx,ry]=o.round,a=o.a+dt/(rx*620)*(o.speed||1)*(calm()?.6:1),x=cx+rx*cos(a),y=cy+ry*sin(a)
+   if(hypot(x-S.x,y-S.y)<1.1&&hypot(x-S.x,y-S.y)<hypot(o.x-S.x,o.y-S.y))continue
+   o.left=o.back?x>o.x:x<o.x;o.a=a;o.x=x;o.y=y;o.moving=true
+  }
+ })
+ actors.litter=(o,t,x,y)=>{for(let i=0;i<56;i++)rect(g,x-22+noise(i+o.x,2,44),y-14+noise(i,5,15),1+i%3,1+i%2,bits[i%6])}
+ function choir(t){
+  const o=map.obj.find(o=>o.k==='house'&&o.id===17);if(!o)return
+  const X=o.x*16+8,Y=o.y*16+34-houses[17].height;for(let i=0;i<5;i++){const x=X-12+i*5,y=Y-(calm()?0:sin(t/300+i)>.7?1:0);rect(g,x-1,y-2,5,5,'#33344a');rect(g,x,y-2,3,5,'#fffbef');rect(g,x,y-5,3,3,i%3?'#f1c79c':'#8a5a42');rect(g,x,y-6,3,1,['#5b3431','#d9a24a','#33263a'][i%3]);rect(g,x+1,y-3,1,1,'#7a3236')}
+ }
+ const torchlight=()=>map.obj.filter(o=>o.k==='roamer'&&o.talk==='torch')
+ on('over',t=>{
+  if(almanac.page<0||!out())return
+  if(decked()){hang(t,false);home(t)}
+  for(const o of torchlight()){const x=o.x*16+(o.left?-1:18),y=o.y*16-19;for(let i=0;i<7;i++){const f=calm()?i/7:(t/420+i/7)%1;rect(g,x-1+sin(i*4+(calm()?0:t/130))*(1-f)*2,y-f*9,f<.6?3:2,3,f<.3?'#fff3b0':f<.65?'#ffb84a':'#e2653a')}}
+  if(on_('may')&&S.zone===18&&period()===0)choir(t)
+ })
+ function home(t){if(S.zone!==0||!S.ext?.feast?.star)return;const o=map.obj.find(o=>o.k==='house'&&o.i===0);if(!o)return;const [px,py]=glassOf(o.id)[0]||[20,30],im=houses[o.id],x=o.x*16+8-(im.width>>1)+px+3,y=o.y*16+15-im.height+py+3;oval(g,x,y,6,6,'#ffe28a30');rect(g,x-4,y-1,9,3,'#ffe28a');rect(g,x-1,y-4,3,9,'#ffe28a');rect(g,x-2,y-2,5,5,'#fff6c8')}
+ on('screen',t=>{
+  if(almanac.page<0||!out()||battle)return
+  const phase=period(),late=phase>=2||almanac.season==='winter'&&phase===1&&(S.steps+(S.hourShift||0))%160>=120
+  g.save();g.translate(ox,oy)
+  if(late){
+   if(decked()){hang(t,true);for(const [i,[x,y,k]] of (map.shining||=shining()).entries())if(inView(x,y,4)){const on=calm()||sin(t/700+i*1.3)>-.4;if(on)oval(g,x+1,y+1,2,2,lit[k]+'45');rect(g,x,y,2,2,on?lit[k]:bulbs[k])}}
+   for(const o of map.obj)if(o.k==='ware'&&things[o.id]){const x=o.x*16+8,y=o.y*16+15,h=wareSprite(o.id).height;if(!inView(x,y,90))continue
+    if(stalls[o.id]){rect(g,x-20,y-29,41,14,'#ffb84a30');lampLight(x-18,y-30,28);lampLight(x+18,y-30,28)}
+    if(o.id==='fir'||o.id==='norway'){things[o.id][3](x,y,t);for(let i=0;i<h/7;i++){const f=.14+noise(i*3,h===58?34:62,80)/100;oval(g,x+(noise(i*3,7,200)/100-1)*(h*.27-5)*f+1,y-h+8+f*(h-22),3,3,lit[i*3%5]+'48')}oval(g,x,y-h+4,6,6,'#ffe28a40');rect(g,x-1,y-h+1,3,7,'#fff0a0');rect(g,x-3,y-h+3,7,3,'#fff0a0')}
+    if(o.id==='bonfire'||o.id==='brazier'){things[o.id][3](x,y,t);const r=(o.id==='bonfire'?44:19)+(calm()?0:sin(t/170)*2);for(const k of [1,.7,.4])oval(g,x,y-8,round(r*k),round(r*k*.62),'#ff9a3a20')}}
+   for(const o of torchlight()){const x=o.x*16+(o.left?-1:18),y=o.y*16-20;oval(g,x,y,9,9,'#ff9a3a2c');oval(g,x,y,5,5,'#ffc14d38')}
+  }
+  g.restore()
+  if(phase===3&&!calm()&&(on_('hogmanay')&&[5,7,25,30,31,33].includes(S.zone)||on_('fifth')&&[17,31,37,41].includes(S.zone)))fireworks(t)
+  if(tick-snap<420&&!calm()){g.globalAlpha=1-(tick-snap)/420;rect(g,0,0,g.canvas.width,g.canvas.height,'#fff');g.globalAlpha=1}
+ })
+ function fireworks(t){
+  const {width:W}=g.canvas
+  for(let j=0;j<4;j++){
+   const q=t/2700+j*.27,n=Math.floor(q),f=q-n,x=noise(n,j+3,W-50)+25,y=18+noise(n,j+9,38),k=['#ff8a78','#ffe28a','#9cf0a8','#a8d8ff','#f7a9e0'][noise(n,j,5)]
+   if(f<.22){const u=f/.22;for(let i=0;i<5;i++)rect(g,x,y+(1-u)*90+i*3,1,2,i?'#ffe28a88':'#fff');continue}
+   const u=(f-.22)/.78,r=27*(1-(1-u)**2.4);g.globalAlpha=max(0,1-u*u)
+   for(let i=0;i<22;i++){const a=i*PI/11+n,m=i%2?1:.6;for(let s=0;s<3;s++)rect(g,x+cos(a)*r*m*(1-s*.12),y+sin(a)*r*m*.85*(1-s*.12)+u*u*13,s?1:2,s?1:2,s===0&&u<.2?'#fff':k)}
+   g.globalAlpha=1
+  }
+ }
+
+ // ---- What is sung.
+ const tunes={
+  // In dulci jubilo.
+  carol:{u:.2,bar:6,ch:'F F F F F F F C F F Dm C F Gm F C F',acc:'open',bass:'long',v:'flute',w:'horn',rest:1,mel:
+   '-5 F4|F42 F4 A42 Bb4|C52 D5 C52 F4|F42 F4 A42 Bb4|C52 D5 C53|C52 D5 C52 Bb4|A43 F43|G42 G4 A42 G4|F42 G4 A43|C52 D5 C52 Bb4|A43 F43|G42 G4 A42 G4|F42 G4 A43|D42 D4 E42 E4|F43 C53|A42 A4 G42 G4|F45 -1'}
+ }
+ on('tune',name=>on_('christmas')&&out()&&!battle&&period()<3&&/^(oxford|london|edinburgh)$/.test(name||'')?'carol':undefined)
+ return own
+})()
+
+// The seasons in paint. Trees and roofs are recoloured copies of the painted sprites.
+// The ground is recoloured once, in its cached sheet. Only what falls is live.
+//
+//  seasonLook.finish(b)   season a painted district, a few rows at a time
+//  seasonLook.feast       whose decorations are up: a page behind the almanac until the paint is dry
+//  seasonLook.trims       fn(sprite,id,panes,line,feast) dresses a snowed house; line is where its roof ends
+//  seasonLook.floors      function*(c,map,zone) adds to the painted ground, after the season has
+const seasonLook=(()=>{
+ const {abs,cos,sin,floor,round,max,min,sqrt,hypot}=Math,noise=roomNoise,real=()=>almanac.page>-1,own={trims:[],floors:[]},hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),dyes=s=>s.split(' ').map(v=>hx('#'+v)),ink2d=s=>s.getContext('2d'),pen=c=>(...a)=>rect(c,...a),is=s=>almanac.season===s,outside=()=>real()&&!inside()&&!cavern()
+ const dye=(d,i,k)=>{d[i]=k[0];d[i+1]=k[1];d[i+2]=k[2]}
+ const lum=(r,g,b)=>(r*3+g*6+b)/10,ramp=(cols,v)=>cols[max(0,min(cols.length-1,v|0))]
+ const snow=dyes('7f97b8 9fb6d0 bccfe2 d6e3ef e9f1f7 f8fcfd')
+
+ // ---- Sprites. Everything keeps its size.
+ // What everything has on: the season, and whose lights.
+ const plain={s:'',feast:''};let kept=null,guise=plain
+ const today=()=>real()?{s:almanac.season,feast:is('winter')?almanac.feast:''}:plain
+ // Houses are dressed when first drawn.
+ const keep=()=>{
+  if(kept)return kept
+  kept={props:[...props],houses:[...houses]}
+  for(const i in kept.houses){const im=kept.houses[i];if(im)Object.defineProperty(houses,i,{configurable:true,enumerable:true,get(){if(guise.s!=='winter')return im;const was=guise,k=was.feast+i;if(!made[k]){guise=plain;made[k]=house(i,was.feast);guise=was}return made[k]}})}
+  return kept
+ }
+ function redo(im,fn){
+  const s=surface(im.width,im.height),c=ink2d(s);c.drawImage(im,0,0)
+  const p=c.getImageData(0,0,s.width,s.height);fn(p.data,s.width,s.height);c.putImageData(p,0,0);return s
+ }
+ const leaves=(im,cols)=>redo(im,d=>{for(let i=0;i<d.length;i+=4){
+  const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]<20||r>g+14&&r<175&&b<110&&g<110)continue
+  dye(d,i,ramp(cols,(lum(r,g,b)-22)/185*cols.length))
+ }})
+ const coats={
+  fresh:dyes('23423f 2f6a4a 4c9a55 74bf62 a5dc78 d8f3a2'),deep:dyes('1c3a3c 245642 33784a 4f9850 7cb95a b5d873'),
+  rust:dyes('3f2334 7a3236 a8443a cc6040 e58a50 f7bd78'),gold:dyes('4a3032 8f5a34 c08a3a e0b045 f3cf62 fdeb9c'),moss:dyes('2b3b38 4a6340 728a48 98ab55 bfc968 e2e08c')
+ }
+ // Bare branches with the snow still on them.
+ function twigs(w,h,n,lines){
+  const s=surface(w,h),c=ink2d(s),b=pen(c),ink='#33263a',wood='#6d4a4c',lit='#97695c',cx=w>>1,set=new Set
+  for(const [x,y,u,v,t] of lines){const k=max(abs(u-x),abs(v-y));for(let i=0;i<=k;i++)for(let j=0;j<t;j++)set.add(round(y+(v-y)*i/k)*w+round(x+(u-x)*i/k)+j)}
+  const at=(x,y)=>x>=0&&x<w&&y>=0&&set.has(y*w+x)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!at(x,y)&&(at(x-1,y)||at(x+1,y)||at(x,y+1)&&y<h-6||at(x,y-1)))b(x,y,1,1,ink)
+  for(const p of set){const x=p%w,y=p/w|0;b(x,y,1,1,at(x-1,y)&&!at(x+1,y)?wood:lit)}
+  for(const p of set){const x=p%w,y=p/w|0;if(!at(x,y-1)&&y<h-6&&(x*7+y*5+n)%9)b(x,y-1,1,(x+y)%3?1:2,'#f8fcfd')}
+  b(cx-6,h-2,13,1,'#e9f1f7');b(cx-7,h-1,15,1,'#d6e3ef');return s
+ }
+ function bare(w,h,n){
+  const X=x=>n%2?w-1-x:x
+  return twigs(w,h,n,[[15,34,15,19,3],[14,35,19,35,1],[13,36,20,36,1],[15,24,8,17,2],[8,17,3,14,1],[8,17,6,9,1],[6,20,2,20,1],[15,20,12,10,2],[12,10,8,4,1],[12,11,15,3,1],[17,20,20,11,2],[20,11,19,4,1],[20,11,25,5,1],[17,25,24,18,2],[24,18,29,15,1],[24,18,25,11,1],[26,17,30,20,1],[10,19,10,13,1],[22,20,22,14,1],[7,13,3,9,1],[23,8,28,9,1]].slice(0,n===2?19:21).map(([x,y,u,v,t])=>[X(x*w/33|0),y*(h-2)/36,X(u*w/33|0),v*(h-2)/36,t]))
+ }
+ // The two old ones in a park.
+ function great(n){
+  const l=[],limb=(x,y,a,len,t,left)=>{const u=x+cos(a)*len,v=y-sin(a)*len*.86;l.push([x,y,u,v,t]);if(left)[-.68,.05,.66].forEach((d,i)=>{const q=noise(l.length+i*3,n,9)/9;if(i!==1||left>1)limb(u,v,a+d+q*.3-.15,len*(.66+q*.17),max(1,t-2),left-1)})}
+  limb(49,82,PI/2,25,7,4);for(const j of [0,1,2])l.push([48-j,81+j,56+j,81+j,1]);return twigs(104,86,n,l)
+ }
+ const made={}
+ own.tree=(name,n=0)=>made[name+n]||=(()=>{const [a,,o,p]=keep().props;return {pink:()=>p,orange:()=>o,bare:()=>bare(a.width,a.height,n)}[name]?.()||leaves(name==='rust'||name==='gold'?o:a,coats[name])})()
+ // Snow settles on what faces up, and on roofs down to the eaves.
+ const slate=(r,g,b)=>b>r-3&&b>=g-4&&(b>r+9||r>90),tile=(r,g,b)=>r>g*1.75&&r>90,copper=(r,g,b)=>g>r+14&&b>r
+ const roofs={0:tile,25:slate,32:()=>false,36:tile,37:tile,16:slate,21:copper}
+ own.snowed=(im,roof=()=>false,deep=3,flag=0)=>{const line=[],out=redo(im,(d,w,h)=>{
+  const paint=(i,v)=>dye(d,i,ramp(snow,v))
+  const src=d.slice()
+  for(let x=0;x<w;x++){
+   let y=0;while(y<h&&src[(y*w+x)*4+3]<128)y++
+   if(y<flag)continue
+   const top=y;let gap=0,n=0
+   for(;y<h&&y<h*.72;y++){
+    const i=(y*w+x)*4,r=src[i],g=src[i+1],b=src[i+2];if(src[i+3]<128)break
+    const L=lum(r,g,b)
+    if(roof(r,g,b)&&(L>58||y-top>2)){n++;gap=0;paint(i,L>52?2.2+L/62+((x*3+y*5)%7===0?-1:0):1)}
+    else if(L<70&&++gap<4)continue
+    else if(n<4&&y<h*.3)continue
+    else break
+   }
+   line[x]=n<4?top+deep+2:y
+   if(n<4)for(let j=1;j<=deep-((x*5+(x>>2)*3)%5===0?1:0);j++){const i=((top+j)*w+x)*4;if(top+j<h-3&&src[i+3]>128)paint(i,j===deep?3:5)}
+  }
+  // Ledges lower down: anything lit with nothing above it.
+  for(let y=6;y<h*.8;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,u=i-w*4,v=u-w*4;if(src[i+3]>128&&src[u+3]<60&&src[v+3]<60)for(const j of [0,1])if(j||lum(src[i],src[i+1],src[i+2])>40)paint(i+j*w*4,5-j)}
+ });out.line=line;return out}
+ const laden=im=>redo(im,(d,w)=>{for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]<20||r>g)continue;const L=lum(r,g,b),y=i/4/w|0,x=i/4%w;if(L>72||L>58&&(x+y)%2)dye(d,i,ramp(snow,1.6+(L-58)/26))}})
+ function house(id,feast){
+  const im=kept.houses[id],panes=glassOf(id),W=im.width,on=new Set(panes.map(([x,y])=>y*W+x))
+  const s=own.snowed(im,roofs[id]||slate,3,{3:8,24:12}[id]||0),c=ink2d(s)
+  for(const p of on)if(!on.has(p+W)&&!on.has(p+2*W)&&(p/W|0)>im.height*.3)rect(c,p%W,(p/W|0)+2,1,1,'#f1f7fa')
+  for(const fn of own.trims)fn(s,+id,panes,s.line,feast)
+  return s
+ }
+ const piece=(k,i)=>{
+  const p=kept.props;if(!k||i>10||i===1&&k!=='winter')return p[i]
+  if(k!=='winter')return i&&i!==2&&i!==3?p[i]:own.tree({spring:'fresh',summer:'deep',autumn:'orange'}[k])
+  return made['w'+i]||=i===0||i===2||i===3?bare(p[0].width,p[0].height,0):i===1||i===10?laden(p[i]):own.snowed(p[i],undefined,i===7?2:3)
+ }
+ const put_on=k=>{guise=k;for(let i=0;i<11;i++)props[i]=piece(k.s,i)}
+ // Laying out a neighbour, with no sheet to paint on, is no reason to change.
+ const still=()=>base===null||turning||held?.go
+ function wear(){if(still())return;keep();put_on(outside()?today():plain)}
+ const bareWare={}
+ const coldWare=o=>{bareWare[o.id]||=wareSprite(o.id);return made['ware'+o.id]||=own.snowed(bareWare[o.id],undefined,o.flat?1:2)},stood=m=>m.obj.filter(o=>o.k==='ware'&&!['mercury','bigscope'].includes(o.id))
+ function dressWares(){
+  if(still())return
+  if(guise.s!=='winter')for(const id in bareWare)wareArt[id]=bareWare[id]
+  else for(const o of stood(map))wareArt[o.id]=coldWare(o)
+ }
+ // Which tree it is depends on where it stands.
+ const grove={spring:['fresh','fresh','fresh','pink'],summer:['deep'],autumn:['orange','rust','gold','orange','moss','rust','gold'],winter:['bare']}
+ const variety=(x,y,z=S.zone)=>{const n=noise(x*3+1,y*5+z,97),l=grove[guise.s];return own.tree(l[n%l.length],guise.s==='winter'?n%3:0)}
+ actors.prop=(o,t,x,y)=>{
+  if(!guise.s)return false
+  if(o.id===8&&guise.s==='winter')return frozen(x,y)
+  if(o.id===1||o.id>3)return false
+  const mixed=!urbanAreas.has(S.zone),n=(o.x*727+o.y*67+o.x*o.y*53+S.zone*41)%97,img=variety(o.x,o.y),big=mixed?.99+n/215:1.18
+  if(mixed){x+=n%11-5;y+=(n*5)%9-4}
+  if(mixed&&n%4===1)at(g,props[10],x-9,y+2)
+  oval(g,x+3,y-2,17,5,guise.s==='winter'?'#5f7fa830':'#26443762')
+  const w=round(img.width*big),h=round(img.height*big);drawTree(img,x-round(img.width*big/2),y-h,w,h,gust(x,y,t))
+ }
+ function frozen(x,y){
+  at(g,props[8],x,y);for(const [u,v,h] of [[-9,-17,7],[-6,-16,10],[-3,-24,9],[2,-24,10],[6,-16,9],[9,-17,6]]){rect(g,x+u,y+v,2,h,'#8fb9dc');rect(g,x+u,y+v,1,h-2,'#eaf6fd')}
+ }
+
+ // ---- Open ground.
+ const grounds={
+  spring:['#8fcf7a','#4f9a63','#cdeb90','#ffc4dc','#62a8c8','#3f86ad'],summer:['#b2cc68','#6b9650','#e6e288','#ffe27a','#4fb2cc','#2f8cb0'],
+  autumn:['#b9ac5e','#8a6a48','#e0c56c','#f0a04a','#569dbb','#397b9b'],winter:['#e4ecf3','#86a6b4','#f7fbfd','#e6eef6','#6d93ac','#4c728f']
+ },sharp={spring:[.6,.6,.6,1,.6,.6],summer:[.68,.6,.68,.7,.6,.6],autumn:[.7,.6,.7,.8,.6,.6],winter:[.94,.86,1,1,.7,.7]}
+ const due=new WeakMap
+ on('palette',(p,z)=>{
+  if(!real())return
+  const s=almanac.season,[r,gr]=hx(p[0]),sand=r>gr+12&&s!=='winter';due.set(base,{map,z,s,sand})
+  return p.map((v,i)=>mixTone(v,s==='spring'&&i===3&&z===38?'#8d86ee':grounds[s][i],sharp[s][i]*(sand&&i<4?.12:1)))
+ })
+ on('bloom',()=>almanac.page<0?undefined:false)
+ on('drift',()=>almanac.page<0?undefined:is('autumn')&&!calm())
+ on('groundtag',v=>{if(turning)turning.o.map||={...map,obj:[...map.obj]};return real()?v+'|'+almanac.season:v})
+
+ // What was painted there first, and must be left alone.
+ function mask(m,z){
+  const off=new Uint8Array(640*480),box=(x,y,w,h,n=1)=>{x=max(0,x|0);y=max(0,y|0);for(let v=y;v<min(480,y+h|0);v++)off.fill(n,v*640+x,v*640+min(640,x+w|0))}
+  if(z<37){for(const [x,y,w,h] of ranges(z))box(x-2,y-h-18,w+4,h+21);for(const lot of m.parcels||[])for(const [x,y,w] of lot.wings||[])box(x-1,y-wingHeight(lot)-28,w+5,wingHeight(lot)+31)}
+  for(const [x,y,w,h] of m.cliffs||[])if(h<80)box(x-2,y-10,w+4,h+20)
+  // Lawn you can walk on is lawn.
+  for(let y=5;y<29;y++)for(let x=2;x<38;x++)if(m.grid[y][x]==='lawn'&&!m.blocked.has(y*40+x))box(x*16,y*16,16,16,0)
+  for(const [x,y,w,s] of m.rows||[])box(x-1,y-rowTall(s)-8,w+2,rowTall(s)+12)
+  for(const l of m.links)if(l.door==null&&l.theme){const [dx,dy]=dirs[l.d],x=l.x*16+8,y=l.y*16+8;dx?box(dx<0?0:x-20,y-14,dx<0?x+20:640,29,2):(()=>{let h=0;while(h<137&&!m.blocked.has(((y+h)>>4)*40+l.x))h++;box(x-14,dy<0?0:y-26,29,dy<0?y+h:480,2)})()}
+  return off
+ }
+ const elders={37:[214,42,142,72,'pink'],38:[275,42,145,72,'green'],43:[320,62,150,84,'orange']}
+ const same3=(a,b,i)=>a[i]===b[i]&&a[i+1]===b[i+1]&&a[i+2]===b[i+2]
+ function* finish(base){
+  const job=due.get(base);if(!job||job.busy)return
+  job.busy=1
+  const {map:m,z,s}=job,c=ink2d(base),im=c.getImageData(0,0,640,480),d=im.data,off=mask(m,z),W=640,winter=s==='winter',sky=m.skyline,trail=z>=37
+  yield
+  const elder=elders[z],[tx,ty]=elder?[m.viewpoint[0]*16+8,m.viewpoint[1]*16+14]:[]
+  // In winter the great trees come down, and go up again bare.
+  if(elder&&winter){
+   for(let y=0;y<ty+12;y++)for(let x=tx-84;x<tx+92;x++){
+    const i=(y*W+x)*4
+    if(y<80){if(!same3(d,sky.day,i))dye(d,i,sky.day.subarray(i,i+3))}else if(hypot((x-tx-3)/82,(y-ty+44)/45)<1&&y<ty-3||d[i]>d[i+1]+6)dye(d,i,noise(x>>3,y>>1,17)?[220,233,239]:snow[2])
+   }
+  }
+  yield
+  const day=sky&&new Uint8Array(51200);if(sky)for(let j=0;j<51200;j++)day[j]=same3(d,sky.day,j*4)
+  yield
+  const kind=(x,y)=>m.grid[y>>4]?.[x>>4],crown={spring:z===37?coatOf('pink'):coats.fresh,summer:coats.deep,autumn:z===38?coats.gold:z===37?coats.rust:null}[s]
+  const row=new Uint8Array(W*2),litter={spring:'#f6b3cb',summer:'#5f8b4c',autumn:'#e58a3c',winter:'#8a6f66'}[s],lit=hx(litter),set=(i,k)=>dye(d,i,k)
+  const woods=dyes('5b7288 7189a2 90a8c0 bccfe2 e2ecf4 f8fcfd')
+  const wood={spring:coats.fresh,summer:coats.deep,autumn:dyes('7d5a42 946a42 b08048 c89a52 dbb566 ecd08a')}[s],wood2=dyes('7a4a40 95573f b56a42 cf8449 e2a05c f0c07e')
+  for(let y=0;y<480;y++){
+   if(y%6===0)yield
+   for(let x=0;x<W;x++){
+    const j=y*W+x,i=j*4,r=d[i],g=d[i+1],b=d[i+2],k=kind(x,y),L=lum(r,g,b),green=g>r+5&&g>b+7
+    let dark=0
+    if(r===237&&g===158&&b===73){set(i,lit);continue}
+    if(elder&&x>elder[0]&&x<elder[0]+elder[2]&&y>elder[1]&&y<elder[1]+elder[3]&&crown){
+     const leaf=elder[4]==='pink'?r>g+8&&b>g-8&&b>95:elder[4]==='green'?green&&L<215&&y<elder[1]+56:r>g+34&&b<g&&r>150
+     if(leaf){set(i,ramp(crown,(L-(elder[4]==='green'?30:80))/(elder[4]==='green'?165:140)*crown.length));continue}
+    }
+    if(winter){
+     if(y<84&&(sky||trail)&&!off[j]){if(green||y>50&&r>b+14&&g>b+8)set(i,ramp(woods,(L-34)/165*woods.length));continue}
+     if(k==='water'){if(green||r>b+4&&L>150)set(i,snow[L>120?5:3]);continue}
+     if(!off[j]&&(k==='lawn'||k==='flowers')&&y>80&&!trail&&r>b+22&&L>132){set(i,snow[L>200?5:4]);continue}
+     if(k==='lawn'&&!off[j]&&y>80&&b>r+5&&L<205&&L>70){const q=(x*3+y*5)%7===0?.35:.72;set(i,[r+(226-r)*q,g+(235-g)*q,b+(243-b)*q]);row[(y%2)*W+x]=0;continue}
+     if(green&&!off[j]){
+      if(L>126||k==='lawn'&&L>104&&y>80)set(i,ramp(snow,2.6+(L-104)/34))
+      else{dark=1;const up=row[((y+1)%2)*W+x]+row[(y%2)*W+x];if(!up)set(i,snow[5]);else if(up===1)set(i,snow[3+(x+y)%2]);else set(i,[r*.62+24,g*.62+26,b*.72+38])}
+     }else if(green&&off[j]&&L<150){dark=1;const up=row[((y+1)%2)*W+x];if(!up)set(i,snow[4]);else set(i,[r*.7+20,g*.66+20,b*.8+26])}
+     else if((k==='path'||k==='cobbles'||trail&&k==='lawn'||off[j]===2)&&off[j]!==1&&r>b+12&&(!off[j]||L>140)){const q=k==='cobbles'&&!off[j]?.24:.46;set(i,[r+(214-r)*q,g+(214-g)*q,b+(222-b)*q])}
+    }else if(green&&L>34){
+     if(y<84&&sky||trail&&y<84){const n=noise(x>>4,(y>>3)+z,5);set(i,ramp(s==='autumn'&&n%2?wood2:wood,(L-22)/185*6))}
+     else if(s==='autumn')set(i,[min(255,r*1.05+4),g*.97,b*.86])
+     else if(s==='summer')set(i,[min(255,r*1.05+5),min(255,g*1.01+2),b*.86])
+     else set(i,[r*1.02,min(255,g*1.05+3),b*.98])
+    }
+    row[(y%2)*W+x]=dark
+   }
+  }
+  c.putImageData(im,0,0);yield
+  if(!job.sand)yield* {winter:lay,autumn:strew,spring:bud,summer:bake_}[s](c,m,z,off)
+  for(const fn of own.floors)yield* fn(c,m,z)
+  if(sky)yield* far(sky,c,day,s,wood,wood2)
+  if(elder){
+   if(winter)for(const [n,x,y] of [[1,30,-4],[0,-23,0]]){at(c,made['great'+n]||=great(n),tx+x,ty+y);yield}
+   if(z===37){rect(c,tx-29,ty-15,61,14,'#383543');rect(c,tx-28,ty-14,59,12,'#416956');words(c,'O U C C   101',tx,ty-4,11,'#fff3cf','center');if(winter){rect(c,tx-29,ty-17,61,2,'#f8fcfd');rect(c,tx-20,ty-18,31,1,'#e9f1f7')}}
+  }
+  job.done=1
+ }
+ const coatOf=n=>n==='pink'?dyes('7c3a5c b4557f e07aa4 f39cbd ffc4d6 ffe9ee'):coats[n]
+ function* far(sky,c,day,s,wood,wood2){
+  const q=ink2d(sky.sheet),im=q.getImageData(0,0,640,80),d=im.data,W=640
+  for(let y=0;y<80;y++){if(y%16===0)yield;for(let x=0;x<W;x++){
+   const i=(y*W+x)*4,r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]<120||b>r+80)continue
+   const L=lum(r,g,b),green=g>r+5&&g>b+7||s==='winter'&&y>50&&r>b+14&&g>b+8,open=y<2||d[i-W*4+3]<120
+   let k=null
+   if(s==='winter')k=open||y<79&&d[i-W*8+3]<120?snow[5]:b>r+16&&L>110?ramp(snow,1.6+(L-110)/40+(y>46?.6:0)):green?(L>105?snow[4]:[r*.6+30,g*.6+32,b*.7+48]):null
+   else if(green)k=ramp(s==='autumn'&&noise(x>>4,(y>>3)+S.zone,5)%2?wood2:wood,(L-22)/185*6)
+   if(k)dye(d,i,k)
+  }}
+  q.putImageData(im,0,0);yield
+  const p=c.getImageData(0,0,640,80),o=p.data
+  for(let j=0;j<51200;j++)if(day[j]){const i=j*4;if(d[i+3]>250){o[i]=d[i];o[i+1]=d[i+1];o[i+2]=d[i+2]}sky.day[i]=o[i];sky.day[i+1]=o[i+1];sky.day[i+2]=o[i+2]}
+  c.putImageData(p,0,0);delete sky.hours
+ }
+
+ // ---- Winter. White on every roof, along every kerb, and swept off the way through.
+ const free=(m,x,y)=>['lawn','path','cobbles','stone','gravel','flowers','dock'].includes(m.grid[y]?.[x])
+ function* lay(c,m,z,off){
+  const b=pen(c),e=(...a)=>oval(c,...a),W='#f8fcfd',Q='#e9f1f7',T='#c6d6e6',N=(i,a,n)=>noise(i+z*31,a,n)
+  if(z<37){
+   const [,,,,,sl,rf]=cityStone[cityIndex()],p=c.getImageData(0,0,640,480),d=p.data,A=hx(sl),B=hx(rf),K=stones.slate.map(hx)
+   const trim=hx({Oxford:'#ffe8ab',Edinburgh:'#ddd0af'}[aliases[z]]||'#f7cb94')
+   const same=(i,k)=>d[i]===k[0]&&d[i+1]===k[1]&&d[i+2]===k[2],set=(i,k)=>dye(d,i,k)
+   for(const [x,y,w,h] of ranges(z))for(let v=max(1,y-h-18);v<y;v++)for(let u=max(0,x-2);u<min(640,x+w+2);u++){const i=(v*640+u)*4;if(same(i,trim)&&!same(i-2560,trim)&&(v<y-h+3||(u*7+v)%11<8)){set(i,snow[5]);if(v<y-h+3){set(i-2560,snow[5]);set(i+2560,snow[4])}}}
+   yield
+   for(const lot of m.parcels||[])for(const [x,y,w] of lot.wings||[]){const h=wingHeight(lot);for(let v=max(0,y-h-28);v<y-h+2;v++)for(let u=max(0,x-1);u<min(640,x+w+2);u++){const i=(v*640+u)*4;if(same(i,A))set(i,snow[3]);else if(same(i,B))set(i,snow[(u+v*3)%9?5:4])}}
+   yield
+   for(const [x,y,w,s] of m.rows||[]){const t=y-rowTall(s)-12;for(let v=max(0,t);v<t+36;v++)for(let u=x-2;u<x+w+2;u++){const i=(v*640+u)*4,n=K.findIndex(k=>same(i,k));if(n>=0&&n<4)set(i,snow[5-n])}}
+   c.putImageData(p,0,0)
+  }
+  yield
+  // Drifts against anything that does not move.
+  const cast=new Set(m.obj.filter(o=>!/^(house|ware|roamer)$/.test(o.k)).map(o=>round(o.y)*40+round(o.x)))
+  for(let y=4;y<29;y++){
+   yield
+   for(let x=2;x<38;x++){
+    const k=m.grid[y][x];if(!free(m,x,y)||off[(y*16+8)*640+x*16+8]||m.traffic&&abs(y-m.traffic.y)<1.6||m.blocked.has(y*40+x)&&k!=='lawn')continue
+    const X=x*16,Y=y*16,hard=k!=='lawn'&&k!=='flowers'
+    if(!hard){for(let j=0;j<3;j++){const u=X+N(x*9+j,y,13),v=Y+N(y*7+j,x,13);b(u,v,3+j,1,j?'#c3d5e6':W);b(u+1,v+1,2,1,j?'#b2c8dc':Q)}
+     if(N(x,y+90,7)===0){e(X+8,Y+9,6,3,'#c9d9e8');e(X+7,Y+7,6,3,W)}continue}
+    for(let j=0;j<4;j++)if(N(x*5+j,y,3))b(X+N(x+j*7,y,14),Y+N(y+j*3,x,15),1+j%2,1,'#f8fcfdb0')
+    for(const [dx,dy] of dirs){
+     const n=m.grid[y+dy]?.[x+dx],wall=m.blocked.has((y+dy)*40+x+dx)&&n!=='water'&&dy<=0&&!cast.has((y+dy)*40+x+dx)
+     if(!(n==='lawn'&&z<37||n==='flowers'||n==='grass'||n==='fence'||n==='railing'||wall))continue
+     for(let a=0;a<16;a+=2){const h=1+N(x*16+a,y*4+dx+dy*2,wall?5:4);dx?b(dx<0?X:X+16-h,Y+a,h,2,a%4?W:Q):b(X+a,dy<0?Y:Y+16-h,2,h,a%4?W:Q);if(h>1)dx?b(dx<0?X+h:X+15-h,Y+a+1,1,1,T):b(X+a,dy<0?Y+h:Y+15-h,2,1,T)}
+    }
+   }
+  }
+  if(m.traffic?.line)for(let x=0;x<640;x+=3){const y=m.traffic.y*16;for(const [v,q] of [[-7,1],[21,-1]]){const h=1+N(x,v+9,3);b(x,y+v+(q<0?-h:0),3,h,x%2?Q:W);if(N(x,v,4)===0)b(x,y+v+q*(h+1),2,1,'#aebccb')}}
+  yield* ice(c,m,z)
+ }
+ // Ice: the edge follows the bank.
+ function* ice(c,m,z){
+  if(!m.grid.some(r=>r.includes('ice')))return
+  const im=c.getImageData(0,0,640,480),d=im.data,cell=(x,y)=>m.grid[y]?.[x]==='ice'?1:0,cols=dyes('8fb4d2 a5c6de b7d3e7 c6deee d5e8f3'),R=(x,y,n)=>noise(x,y+z,n)
+  const wave=(x,y)=>sin(x*.11+sin(y*.07)*2)+sin(y*.13+x*.04)
+  for(let y=16;y<470;y++){
+   if(y%12===0)yield
+   for(let x=16;x<624;x++){
+    const X=(x-8+wave(x,y)*2)/16,Y=(y-8+wave(y,x)*2)/16,u=floor(X),v=floor(Y),a=X-u,b=Y-v
+    const w=cell(u,v)*(1-a)*(1-b)+cell(u+1,v)*a*(1-b)+cell(u,v+1)*(1-a)*b+cell(u+1,v+1)*a*b,i=(y*640+x)*4
+    if(w<.34)continue
+    const k=w<.42?hx('#5f86a4'):w<.5?snow[5]:w<.56?snow[3]:ramp(cols,1.9+wave(x*.5,y*.6)*.75+(R(x>>1,y,19)===0?1:0)+((x+y*2)%53<3?1:0))
+    dye(d,i,k)
+   }
+  }
+  c.putImageData(im,0,0);yield
+  const inn=(x,y)=>cell(x>>4,y>>4)&&cell((x>>4)+1,y>>4)&&cell((x>>4)-1,y>>4)
+  for(let j=0;j<40;j++){let x=R(j,3,560)+40,y=R(j,8,400)+50,a=R(j,5,628)/100;for(let n=0;n<14+j%9;n++){if(!inn(x|0,y|0))break;rect(c,x,y,2,1,'#f3fafd');rect(c,x,y+1,1,1,'#86aeca');x+=cos(a)*2;y+=sin(a)*1.2;a+=(R(j,n,9)-4)*.12}}
+ }
+
+ // ---- Autumn: a ring of leaves under every tree, and the rest blown against the walls.
+ const fallen=['#e58a3c','#c8553a','#f0b94e','#a8443a','#d98a3a','#f7d271']
+ function* strew(c,m,z,off){
+  const N=(i,a,n)=>noise(i+z*17,a,n),leaf=(x,y,k)=>{rect(c,x,y,3,1,fallen[k%6]);rect(c,x+1,y-1+(k%2)*2,1,1,fallen[(k+2)%6])}
+  for(const o of m.obj)if(o.k==='prop'&&o.id<4&&o.id!==1){const x=o.x*16+8,y=o.y*16+12;for(let j=0;j<34;j++){const a=N(j*3+o.x,o.y,628)/100,r=sqrt(N(j+o.y,o.x,100)/100);leaf(x+cos(a)*r*25-1|0,y+sin(a)*r*12|0,N(j,o.x+o.y,96))}}
+  for(let y=4;y<29;y++){
+   yield
+   for(let x=2;x<38;x++){
+    const k=m.grid[y][x];if(!free(m,x,y)||off[(y*16+8)*640+x*16+8]||m.traffic&&abs(y-m.traffic.y)<1.4)continue
+    const near=dirs.some(([a,b])=>b<=0&&m.blocked.has((y+b)*40+x+a)&&m.grid[y+b]?.[x+a]!=='water'),n=k==='lawn'?3+N(x,y,4):near?6:N(x,y,3)
+    for(let j=0;j<n;j++)leaf(x*16+N(x*7+j,y,14),y*16+(near&&k!=='lawn'?N(j,x+y*3,7):N(y*5+j,x,14))+1,N(x+j*5,y,96))
+   }
+  }
+ }
+ // ---- Spring: petals where the blossom is, crocuses and daisies where it is not.
+ function* bud(c,m,z,off){
+  const b=pen(c),N=(i,a,n)=>noise(i+z*13,a,n)
+  for(const o of m.obj)if(o.k==='prop'&&o.id<4&&o.id!==1&&own.tree('pink')===variety(o.x,o.y,z)){const x=o.x*16+8,y=o.y*16+12;for(let j=0;j<46;j++){const a=N(j*3+o.x,o.y,628)/100,r=sqrt(N(j+o.y,o.x,100)/100);b(x+cos(a)*r*27|0,y+sin(a)*r*13|0,2,1,['#ffd9e4','#f7a9c4','#fff2f4'][j%3])}}
+  const early=almanac.page<5
+  for(let y=4;y<29;y++){
+   yield
+   for(let x=2;x<38;x++){
+    if(m.grid[y][x]!=='lawn'||off[(y*16+8)*640+x*16+8]||m.blocked.has(y*40+x)&&z<37)continue
+    const n=N(x>>1,y>>1,9);if(n>3)continue
+    for(let j=0;j<4+n;j++){const u=x*16+N(x*7+j,y,14),v=y*16+3+N(y*5+j,x,12),h=n===0?(early?'#f6c945':'#ffe58a'):n===1?(early?'#9a7fe0':'#fff9f0'):early?'#f4ecff':'#ffb7cf'
+     if(early||n===0){b(u,v,1,4,'#3f8a55');b(u-1,v-2,3,2,h);b(u,v-3,1,1,h);b(u,v-1,1,1,'#fff6cf')}else{b(u-1,v,3,1,h);b(u,v-1,1,3,h);b(u,v,1,1,'#f4b63f')}}
+   }
+  }
+  if(z===38)for(let j=0;j<900;j++){const x=N(j,3,600)+20,y=N(j,9,380)+84,k=m.grid[y>>4][x>>4];if(k!=='grass'&&!(k==='lawn'&&N(x>>4,y>>4,3)===0))continue;b(x,y,1,4,'#2f7a55');b(x-1,y-2,3,2,j%3?'#7c78e6':'#a59df5');b(x+1,y-3,1,1,'#5a56c4');if(j%90===0)yield}
+ }
+ // ---- Summer: the grass has had enough, and there is a path across it.
+ function* bake_(c,m,z,off){
+  const b=pen(c),N=(i,a,n)=>noise(i+z*19,a,n)
+  m.plumes.length=0
+  const rugs=[];for(let k=0;k<260&&rugs.length<4;k++){const x=3+N(k,3,33),y=5+N(k,7,22);if(![0,1,2].every(i=>[0,1].every(j=>m.grid[y+j][x+i]==='lawn'&&!m.blocked.has((y+j)*40+x+i)&&!off[((y+j)*16+8)*640+(x+i)*16+8]))||m.obj.some(o=>abs(o.x-x-1)<3&&abs(o.y-y)<3)||m.links.some(l=>abs(l.x-x-1)<4&&abs(l.y-y)<4)||rugs.some(([u,v])=>abs(u-x)<6&&abs(v-y)<4))continue
+   const X=x*16+4,Y=y*16+3,[p,q]=[['#d8574f','#fff3e2'],['#4f7fbe','#eef4fb'],['#e0a63c','#fff6d8'],['#4c8f6a','#eef7e6']][(k+z)%4];rugs.push([x,y])
+   b(X+2,Y+3,40,24,'#2f5a3a44');b(X-1,Y,42,24,'#4a3a48');b(X,Y+1,40,22,q);for(let i=0;i<40;i+=8)b(X+i,Y+1,4,22,p+'aa');for(let i=1;i<22;i+=8)b(X,Y+i,40,4,p+'88')
+   b(X+26,Y+3,11,9,'#4a3a48');b(X+27,Y+4,9,7,'#c98d4f');b(X+27,Y+4,9,1,'#f0c27c')
+  }
+  for(let y=5;y<29;y++){
+   yield
+   for(let x=2;x<38;x++){
+    const k=m.grid[y][x];if(k!=='lawn'||off[(y*16+8)*640+x*16+8])continue
+    const X=x*16,Y=y*16
+    if(N(x>>1,y>>1,5)===0)for(let j=0;j<9;j++)b(X+N(x*7+j,y,14),Y+N(y*5+j,x,15),3+j%4,1,['#d9cd7f','#e6d892','#c4ba68'][j%3])
+    if(N(x,y,6)===0)for(let j=0;j<3;j++){const u=X+N(x+j,y,13),v=Y+3+N(y+j,x,11);b(u-1,v,3,1,'#fffbe8');b(u,v-1,1,3,'#fffbe8');b(u,v,1,1,'#f0b53c')}
+    if(N(x+3,y,11)===0){const u=X+4+N(x,y,8),v=Y+6;b(u,v,1,5,'#5f8b4c');b(u-1,v-2,3,3,'#dd4f45');b(u,v-1,1,1,'#3a2438')}
+   }
+  }
+ }
+
+ // ---- When: as soon as you are there, and before that a little at a time.
+ let work=null
+ function hurry(){if(inside()||!real())return;const j=due.get(base);if(!j||j.done)return;if(work?.base===base){for(const _ of work.run);work=null}else for(const _ of finish(base));map.panesLit=null}
+ on_season()
+ on('enter',hurry);on('ready',hurry)
+ on('under',()=>{
+  if(inside()||!real()||battle||ahead||turning||Object.values(rims).some(r=>r.work))return
+  if(!work)for(const {base:b} of groundCache.values()){const j=due.get(b);if(j&&!j.done&&!j.busy){work={base:b,run:finish(b)};break}}
+  // Roofs beyond the last gate.
+  if(!work&&is('winter'))for(const k in rims)if(k!=='vault'&&!rims[k].snow){rims[k].snow=1;work={run:whitenRim(rims[k].sheet,+k.at(-1))};break}
+  const end=now()+3;while(work&&now()<end)if(work.run.next().done)work=null
+ })
+ function* whitenRim(s,city){
+  const c=ink2d(s),shade=v=>hx(mixTone(v,'#34406a',77/255)),[,,,,,a,b,e]=cityStone[city],to=[[a,'#9fb0cc'],[b,'#c3d1e4'],[e,'#dbe5f1']].map(([v,w])=>[shade(v),hx(w)])
+  for(let y=0;y<s.height;y+=32){
+   const im=c.getImageData(0,y,s.width,32),d=im.data
+   for(let i=0;i<d.length;i+=4)for(const [k,v] of to)if(abs(d[i]-k[0])+abs(d[i+1]-k[1])+abs(d[i+2]-k[2])<5){dye(d,i,v);break}
+   c.putImageData(im,0,y);yield
+  }
+ }
+
+ // ---- Turning the page. The street keeps last month's paint while the new is mixed in idle
+ // moments, then changes all at once. One street and one rim are kept till then.
+ let held=null,turning=null,veil=null
+ // The roads out are laid dot by dot, so one at a time, for the neighbours too.
+ const laid=paintBase,aprons=roadAprons
+ paintBase=function*(){
+  const run=laid();let c=null,done=false
+  while(!done){
+   roadAprons=q=>{c=q};try{done=run.next().done}finally{roadAprons=aprons}
+   if(c){const m=map,{links}=m;for(const l of links){m.links=[l];try{aprons(c)}finally{m.links=links}yield}c=null}
+   if(!done)yield
+  }
+ }
+ function* mix(o,k){
+  for(let i=0;i<11;i++)piece(k.s,i);yield
+  for(const id of new Set(o.map.obj.filter(a=>a.k==='house').map(a=>a.id))){houses[id];yield}
+  if(k.s==='winter')for(const a of stood(o.map)){coldWare(a);yield}
+  yield* paintBase();yield* finish(base)
+  const kind=rimKind(S.zone);if(!kind||turning?.o!==o)return
+  const s=o.sheet=surface(640+2*rimMargin[0],480+rimMargin[1]+rimMargin[2]);yield* paintRim(s,kind);if(k.s==='winter')yield* whitenRim(s,+kind.at(-1))
+  o.rim=[kind,{sheet:s,work:null,snow:1}]
+ }
+ // A few milliseconds a frame. The canvas only paints when it is looked at, so it is, often.
+ const noRims=()=>{for(const k in rims)delete rims[k]}
+ const brew=o=>{
+  keep();const k=today(),run=mix(o,k);let n=0,seen=0,spent=0
+  o.work={next(){
+   const was=guise,from=now();put_on(k)
+   try{const s=run.next(),q=o.sheet||base;if(q&&!(++n%3))ink2d(q).getImageData(0,0,1,1);return s}
+   finally{put_on(was);if(seen!==tick){seen=tick;spent=0}spent+=now()-from;if(turning?.o===o&&spent>4)ahead=null}
+  }}
+ }
+ function on_season(){
+  const flip=almanac.turn
+  almanac.turn=n=>{
+   held=!inside()&&!cavern()&&(!real()||due.get(base)?.done)?{ground:{base,scenery:sceneryOf(map)},rims:{...rims}}:null
+   const page=almanac.page,moved=flip(n);held=null;if(turning)ahead=turning.o
+   if(kept&&inside()&&page!==almanac.page&&real()){
+    const o={S:{...S,building:-1,floor:0,done:{...S.done},ext:structuredClone(S.ext||{})},map:null,base:null}
+    o.key=elsewhere(o,()=>{makeMap();return groundKey()});brew(o);ahead=o
+   }
+   return moved
+  }
+  on('season',()=>{work=turning=null;if(held&&real()){held.go=1;for(const k in held.rims)if(!held.rims[k].work)rims[k]=held.rims[k]}})
+  on('leave',()=>{if(!turning)return;if(groundCache.get(turning.o.key)?.base===turning.was)groundCache.delete(turning.o.key);noRims();turning=null})
+  on('boot',()=>on('map',()=>{
+   if(held?.go&&base!==null){
+    const key=groundKey(),o={S:{...S},base:null,key}
+    brew(o);groundCache.set(key,held.ground);turning={o,was:base};held=null
+   }
+   if(kept||real()){wear();dressWares()}
+  }))
+  on('under',()=>{const end=now()+4;while(ahead&&inside()&&now()<end)paintAhead()})
+  on('screen',()=>{
+   if(veil){const f=(tick-veil.start)/320;if(f<1){g.globalAlpha=1-f;g.drawImage(veil.im,0,0);g.globalAlpha=1}else veil=null}
+   if(!turning||inside())return
+   const {o,was}=turning,e=groundCache.get(o.key);if(base===was&&(!e||e.base===was)){if(!ahead&&boundFor()<0)ahead=o;return}
+   if(!calm()){const {width:w,height:h}=g.canvas;veil={im:surface(w,h),start:tick};ink2d(veil.im).drawImage(g.canvas,0,0)}
+   if(e){base=e.base;Object.assign(map,e.scenery)}
+   map.panesLit=map.strings=map.shining=null;noRims();if(o.rim)rims[o.rim[0]]=o.rim[1]
+   turning=null;wear();dressWares()
+  })
+ }
+
+ // ---- What comes down, and the light it comes down in.
+ const trail=animateTrail;animateTrail=t=>trail(real()&&calm()?0:t)
+ const drop=(n,fn)=>{const {width:W,height:H}=g.canvas;for(let j=0;j<n*max(1,W*H/62208);j++){const [u,v]=fn(j);fn(j,((u+ox)%W+W)%W-ox,((v+oy)%H+H)%H-oy)}}
+ const falling={
+  winter(t){
+   const n=weather()?64:['christmas','hogmanay'].includes(almanac.feast)?22:0
+   drop(n,(j,x,y)=>{if(x==null)return [j*73+sin(t/900+j)*9+t/(60+j%5*9),j*139+t/(24+j%4*8)];const w=j%4===0?2:1;rect(g,x+1,y+1,w,w,'#8fa9cc99');rect(g,x,y,w,w,'#fff')})
+  },
+  spring(t){drop(almanac.page<5?9:15,(j,x,y)=>{if(x==null)return [j*83+t/38+sin(t/700+j)*12,j*57+t/(46+j%3*11)];const f=floor(t/260+j)%2;rect(g,x,y,f?3:2,1,j%3?'#ffd3e0':'#fff2f5');rect(g,x+f,y+1,1,1,'#f39cbd')})},
+  summer(t){
+   if(period()<2)return drop(5,(j,x,y)=>{if(x==null)return [j*83+t/90,j*61+sin(t/1300+j*2)*14];rect(g,x-1,y,3,1,'#ffffffd0');rect(g,x,y-1,1,3,'#ffffffd0')})
+   drop(11,(j,x,y)=>{if(x==null)return [j*83+sin(t/2100+j*2)*22,j*61+cos(t/1700+j)*13];if(sin(t/520+j*2.1)<-.1)return;oval(g,x,y,3,3,'#ffe27a33');rect(g,x,y,1,1,'#fff6b0');rect(g,x-1,y,3,1,'#ffe88a88')})
+  }
+ }
+ on('over',t=>{
+  if(!outside())return
+  const s=guise.s
+  if(map.grid[S.y]?.[S.x]==='grass'&&(s==='winter'||s==='autumn')){const x=S.x-(walk?walk.dx*(1-walk.f):0),y=S.y-(walk?walk.dy*(1-walk.f):0);for(let i=0;i<10;i++)rect(g,x*16+i*2-1,y*16+12-i%3,2,3,s==='winter'?i%3?'#a9c3cf':'#f1f7fa':i%3?'#b39a52':'#d9b765')}
+  if(!calm())falling[almanac.season]?.(t)
+ })
+ on('sky',v=>{
+  if(!outside())return
+  const {phase}=v,q=(S.steps+(S.hourShift||0))%160,s=almanac.season;let {rain,tint,lamps}=v
+  if(s==='winter'){const late=phase===1&&q>=120;rain=0;lamps=phase>=2||late||weather();tint=phase===3?'#18226270':phase===2?'#7c5a9440':late?'#c07a9430':weather()?'#5f7fb026':'#a9c4ea12'}
+  else if(!rain){
+   if(s==='autumn'){if(phase===1)tint='#f0a04a1c';if(phase===1&&q>=130)lamps=true}
+   else if(phase===2&&q<(s==='summer'?100:50)){tint=s==='summer'?'#ffb04a26':'#f3a07a24';lamps=false}
+   else if(s==='summer'&&phase===1)tint='#ffe08a14'
+  }
+  return {phase,rain,tint,lamps}
+ })
+ on('air',list=>outside()&&is('winter')?list.filter(a=>a!=='rain'):undefined)
+
+ // Beyond the last hedge.
+ const fields={spring:'#82cf76',summer:'#adc66e',autumn:'#b9a45c',winter:'#e0e9f1'}
+ const gustOver=(k1,k2)=>{const t=lastWorld,x0=max(2,floor(-ox/16)),y0=max(2,floor(-oy/16));for(let y=y0;y<min(map.H-1,y0+15);y++)for(let x=x0;x<min(map.W-1,x0+20);x++)if(map.grid[y][x]==='grass'){const q=sin(t/620-x*.55-y*.21);if(q<.55)continue;const n=noise(x,y,9);rect(g,x*16+2+n,y*16+3+n%5,2,1,k1);rect(g,x*16+3+n,y*16+4+n%5,1,3,k2);if(q>.85)rect(g,x*16+11-n%4,y*16+9,2,1,k1)}}
+ on('ground',()=>{
+  if(!guise.s)return
+  if(!due.get(base)?.done){hurry();g.drawImage(base,0,0)}
+  const {width:W,height:H}=g.canvas,z=S.zone
+  if(is('winter'))map.puddles=[]
+  if(z<37&&!rimKind(z)&&(ox>0||oy>0||ox+640<W||oy+480<H)){
+   g.save();g.beginPath();g.rect(-ox,-oy,W,H);g.rect(0,0,640,480);g.clip('evenodd');rect(g,-ox,-oy,W,H,fields[guise.s]);outskirts({x:(W/2-ox)/16,y:(H/2-oy)/16});roadsOut();for(const l of map.links)if(l.door==null&&l.theme)gateArt(l,lastWorld);g.restore()
+  }
+ })
+ on('under',()=>{if(calm())return;if(guise.s==='winter')gustOver('#f8fcfd','#bfd3dd');else if(guise.s==='autumn')gustOver('#e8c877','#c9a45a')})
+
+ // ---- A fight out of doors has the season behind it.
+ const stages={
+  spring:[['#a9dcec','#e6f5d8','#cbe8b4','#86c08d'],'#5f9a6c31','#fbf2d4','#cfe6a8',['#ffc4dc','#fff2f5']],summer:[['#7fc8ea','#dff1d0','#dfe3a0','#9dad62'],'#6d8f4c31','#fff3cf','#dfd98c',['#ffe27a','#fffbe8']],
+  autumn:[['#edb577','#f7e5ae','#daad7b','#a16d61'],'#8a5a4a31','#fbecc8','#dcc07a',['#e58a3c','#c8553a']],winter:[['#9fb9dc','#e4ecf6','#dbe6f0','#a9bfd8'],'#5f7fa831','#ffffff','#e3edf5',['#ffffff','#cfdeec']]
+ }
+ on('backdrop',(done,t)=>{
+  if(done||!outside()||S.zone===9)return
+  const z=S.zone,[sky,hedge,rim,flat,bits]=stages[almanac.season]
+  const paint=g.createLinearGradient(0,0,0,164);sky.forEach((v,i)=>paint.addColorStop(i/3,v));rect(g,0,0,288,216,paint)
+  if(z>=37){g.drawImage(base,min(352,max(0,S.x*16-144)),0,288,80,0,0,288,80);rect(g,0,0,288,80,'#fff3ce30')}
+  else{
+   const line={Oxford:[13,17,12,13,9,14,13,17],London:[21,19,23,20,18,21,23,19],Edinburgh:[25,26,25,25,24,22,25,17]}[aliases[z]]
+   g.save();g.globalAlpha=.58;line.forEach((id,i)=>{const h=[29,40,32,30,51,32,34,42][i],w=round(h*houses[id].width/houses[id].height);g.drawImage(houses[id],round(i*37+8-w/2),77-h,w,h)});g.restore()
+  }
+  for(let i=0;i<13;i++)oval(g,24*i,74+round(sin(i)*6),24,13,hedge)
+  for(const [x,y,w] of [[215,90,69],[69,147,90]]){
+   oval(g,x,y+4,w,13,'#36435973');oval(g,x,y,w,14,'#677177');oval(g,x,y,w-2,13,rim);oval(g,x,y,w-6,11,flat)
+   for(let j=0;j<w/4;j++){const a=noise(j,w,628)/100,r=.55+noise(j,x,40)/100;rect(g,x+cos(a)*(w-10)*r,y+sin(a)*10*r,3,1,bits[j%2])}
+  }
+  if(!calm())for(let j=0;j<12;j++){const x=(j*53+t/(is('winter')?44:30)+sin(t/600+j)*8)%300-6,y=(j*37+t/(is('winter')?30:36))%150;rect(g,x,y,is('winter')?j%3?1:2:3,is('winter')&&j%3===0?2:1,bits[j%2===0?0:1])}
+  return true
+ })
+
+ // ---- Things that are only there for the season. Each stands where nothing is blocked.
+ const odd={
+  snowman:{pages:[14,15,0,1],at:{16:[24,17],10:[24,20],14:[27,17],23:[27,22],31:[24,12],37:[20,20],1:[22,10],8:[24,17]},say:z=>[10,14,16].includes(z)?'It has a mortar board and no arms. It has clearly submitted.':'Somebody has given it their own scarf. It looks better on it, and they both know.',
+   art(b,e){const K='#33344a';e(0,-6,9,7,K);e(0,-6,8,6,'#e3edf5');e(-1,-7,7,5,'#f8fcfd');e(0,-17,7,6,K);e(0,-17,6,5,'#e9f1f7');e(-1,-18,5,4,'#fff');b(-3,-19,1,2,K);b(2,-19,1,2,K);b(0,-17,4,1,'#e58a3c');b(-6,-13,13,3,K);b(-5,-13,11,2,'#c8453f');b(3,-12,3,7,K);b(4,-12,1,6,'#e2675a');b(-1,-8,1,1,K);b(-1,-5,1,1,K)
+    if([10,14,16].includes(S.zone)){b(-8,-26,17,3,'#1d1b2b');b(-7,-26,15,1,'#4a4863');b(-4,-24,9,3,'#1d1b2b');b(7,-25,1,6,'#e0a63c');b(6,-20,3,2,'#e0a63c')}else{b(-6,-24,13,4,K);b(-5,-25,11,4,'#4f7fbe');b(-1,-27,3,3,'#fffbef');b(-5,-22,11,1,'#fffbef')}}},
+  leafpile:{pages:[10,11,12,13],at:{10:[26,20],31:[23,11],19:[22,9],24:[27,17],37:[17,19],43:[17,19],1:[21,9],17:[31,14],27:[23,10]},say:()=>'',
+   art(b,e,o,t){const f=o.burst?min(1,(t-o.burst)/1400):0,k=['#a8443a','#e58a3c','#f0b94e','#c8553a','#f7d271','#8a5a34'];if(!f){e(0,-4,17,6,'#4a2b34');e(0,-6,12,6,'#4a2b34');e(0,-5,16,5,'#a8443a');e(-1,-8,11,5,'#cc6040')}
+    for(let i=0;i<70;i++){const a=noise(i,3,628)/100,r=sqrt(noise(i,8,100)/100);let x=cos(a)*r*15,y=-6+sin(a)*r*5-(1-r)*5;if(f){x*=1+f*1.5;y=y*.3+(calm()?0:-sin(f*PI)*(12+i%5*7))}b(round(x),round(y),3,1,k[i%6]);b(round(x)+1,round(y)-1,1,1,k[(i+2)%6])}}},
+  fritillaries:{pages:[4,5],at:{18:[29,17]},say:()=>'A purple chessboard on a stalk. There are thousands. Nobody planted a sign.',flat:1,
+   art(b,e,o,t){for(let i=0;i<13;i++){const x=noise(i,5,38)-19,y=-noise(i,9,15),s=calm()?0:round(sin(t/900+i)*.7);b(x,y-9,1,9,'#3f8a55');b(x+s,y-10,3,1,'#3f8a55');b(x+s+1,y-9,4,5,'#4a2547');b(x+s+2,y-9,2,4,'#a5548e');b(x+s+2,y-8,1,1,'#e6a6d0');b(x+s+3,y-6,1,1,'#e6a6d0');b(x+s+1,y-5,1,1,'#a5548e');b(x+s+4,y-5,1,1,'#a5548e')}}},
+  stag:{pages:[10,11,12,13],at:{43:[24,12]},say:()=>'The stag has a great deal to say and only one word for it.',
+   art(b,e,o,t,x,y){const up=!calm()&&floor(t/2600)%2;at(g,beastSprite('stag',up),x,y);if(up)for(let i=0;i<3;i++){const f=(t/900+i/3)%1;b(21+f*9,-31-f*5+i,3,2,'#ffffff88')}}}
+ }
+ const stag=({b,e},up)=>{
+  const r='#a8653f',d='#74412f',l='#cd915c',w='#f6e4c3',k='#33243a',h=up?10:13,v=up?1:0
+  for(const x of [10,25]){b(x+3,33,3,14,'#55313a');b(x+3,45,3,2,k)}for(const x of [7,22]){b(x,31,4,14,d);b(x,31,2,12,r);b(x,37,3,1,d);b(x,45,4,2,k)}
+  e(16,28,12,7,d);e(16,27,12,6,r);e(14,24,9,3,l);b(9,33,13,1,'#dba873');for(const [x,y] of [[11,26],[16,28],[20,25],[14,30]])b(x,y,2,1,d)
+  e(5,27,3,4,w);b(2,23,3,6,d);b(3,24,1,4,l)
+  for(let j=0;j<14;j++){const u=22+(j*.42|0);b(u,30-j,9-(j>>2),2,r);b(u,30-j,2,2,l);b(u+6-(j>>2),30-j,3,2,d)}for(let j=0;j<4;j++)b(26+j%2*2,29+j,4,2,d)
+  b(27,h,8,6,r);b(28,h,5,1,l);b(33,h+2-v,6,4,r);b(33,h+2-v,5,1,l);b(34,h+5-v,4,1,w);b(38,h+2-v,1,2,k);b(32,h+1,1,2,outInk);b(33,h+1,1,1,'#fff6d8');b(23,h+1,4,2,d);b(24,h+1,2,1,'#eab09c')
+  for(const [x,c,q] of [[31,'#a98055',2],[28,'#ecd2a2',0]]){for(let j=0;j<9;j++)b(x-(j<5?j*.7|0:3)+q*(j>5),h-1-j,2,2,c);for(const [u,y,n] of [[2,3,3],[1,6,3],[-5,8,4]])for(let i=0;i<n;i++)b(x+u+q+(u<0?-(i>>1):i>>1),h-y-i,1,2,c)}
+ }
+ actors.oddity=(o,t,x,y)=>{const k=odd[o.id];if(!k.flat&&o.id!=='leafpile')oval(g,x+1,y-1,9,3,'#24364d44');k.art((u,v,w,h,c)=>rect(g,x+u,y+v,w,h,c),(u,v,w,h,c)=>oval(g,x+u,y+v,w,h,c),o,t,x,y)}
+ uses.oddity=o=>{
+  if(o.id!=='leafpile')return say(': '+odd[o.id].say(S.zone))
+  if(o.burst)return say(': It was worth it.')
+  say(': You consider it. You are a serious person. You consider it again.',()=>{o.burst=tick;play('cross');})
+ }
+ on('boot',()=>{beasts.stag=[42,48,stag];on('map',(m,put)=>{
+  if(!outside())return
+  const p=almanac.page
+  for(const id in odd){const k=odd[id],at=k.pages.includes(p)&&k.at[S.zone],spot=at&&almanac.freeSpot(...at);if(spot)put(...spot,'oddity',id)}
+  if([15,0,1].includes(p)&&S.zone===18)m.obj=m.obj.filter(o=>!(o.k==='ware'&&o.id==='punts'))
+ })})
+ return Object.defineProperty(Object.assign(own,{finish,dressWares,redo,ink2d}),'feast',{get:()=>guise.feast})
+})()
+
+// What people make of the time of year. Everybody keeps their own voice: a
+// resident says one thing about the season and then goes back to being themselves.
+// The pages they belong to are in x-season.js.
+//
+//  almanacPeople.talk   [Oxford, London, Edinburgh] for each page, lines between bars
+//  almanacPeople.cast   page, district, coat, who, what they say
+const almanacPeople=(()=>{
+ const talk=[
+  ['Everything’s shut except one café, and we’re all in it being very patient with each other.|Midnight takes about six minutes here, what with all the bells disagreeing.|I’ve made a resolution about the bins. My neighbour’s made one about my bins.',
+   'We watched the fireworks from a roof in Peckham. They were this big. We all said ooh.|The Tube ran all night and so did I. I’ve got one shoe here. It isn’t mine.',
+   'If someone tall and dark knocks after the bells with a lump of coal, let him in. It’s luck. It’s also Gavin.|My gran cleans the whole house before the bells. The new year’s not to catch us like this.'],
+  ['A man in shorts ran past me by the river. He’s new. We’ll not see him in February.|There’s a Christmas tree on my street with a label on it. It says “free”. It’s been free for a week.|The light’s coming back a minute or two a day. I’ve started mentioning it to people.',
+   'The sales are on. I’ve saved forty pounds on a coat I didn’t want.|Dry January. I’m on my ninth herbal tea and I know everyone’s secrets.',
+   'Back to work Monday. The whole street’s had soup for a week.|Burns Night’s coming. The man downstairs is practising on a haggis. You can hear it losing.'],
+  ['Noughth week. That’s the week before the first. We don’t count from one. We’ve had complaints.|People bring cushions to the library now, and call it research.|The lamps are on by four, and nobody takes it personally any more.|My bicycle’s frozen to a railing. Somebody’s left it a scarf.',
+   'An inch of snow. The city’s gone to pieces and honestly we’ve loved it.|I saw the sun on Tuesday. I’ve told everyone at work. They want to know which side of the street.',
+   'Up at half past eight, away by four. The sun’s on a job-share.|Big wind from the west. My umbrella left on Thursday. I like to think it’s in Denmark.'],
+  ['The crocuses are up. They come out before anyone’s ready and stand about looking pleased. Very Oxford.|The river’s full of boats being hit by other boats. It’s on purpose. I did ask.|Eighth week. There’s a look people get. It’s mostly eyebrows.',
+   'First warm day. Somebody opened a window at work and we carried her round the room.|The daffodils are out on the roundabout. A man got off the bus to look, and then he had to walk.',
+   'The snowdrops came up through the snow. That’s just them showing off.|It’s spring. You can tell because the rain’s got a bit of sun behind it.'],
+  ['You can get a table. Any table. I sat at four of them.|A lady asked me where they keep the university. I’ve started pointing up.|The clocks go forward in spring. Nobody’s ever told the sundial.',
+   'It’s the Boat Race soon. My whole pub shouts for one side or the other. Nobody in it went to either.|The blossom’s out in the churchyard. We all eat our sandwiches under it and nobody rings anybody.',
+   'It’s snowed on the daffodils. They’ve seen it before. They’re from here.|We rolled our eggs down Arthur’s Seat. Mine beat the minister’s. He’s asked to see it.'],
+  ['The parks are full of people reading the same page.|My tutorial was on the lawn. Only Fellows walk on it. I had to be introduced to the grass.|It’s punt weather. I’ve seen three poles go in and two come out.',
+   'First sunny Saturday. Everyone’s on the grass with one leg out, hoping.|There’s a duck on the pond with nine ducklings. The lollipop lady’s been told.',
+   'It’s fourteen degrees and there are men on the Meadows with no tops on. It’ll not last. Nor will they.|The gorse is out on the hill. It smells of coconut. Nobody’s ever explained that to my satisfaction.'],
+  ['A man dressed as a bush bought me a coffee. I had to get his wallet out for him.|Bacon sandwiches at half past six, in a ball gown. That’s Dawn, from the post office. She does it every year.|I’ve been up since yesterday. I’ve had breakfast twice and I love everybody.',
+   'There’s a bank holiday coming. All of London’s about to go to Brighton and stand in it.|The plane trees have started. I’ve been crying since Holborn. People have been very kind.',
+   'They light the fires on Calton Hill the last night of April. My eyebrows remember.|I washed my face in the dew on Arthur’s Seat, first of May, like my granny did. You’re meant to be beautiful after. Give it a minute.'],
+  ['If somebody goes past covered in foam and weeping, that’s good news.|There’s been a run on carnations. The florist’s had to put his brother on.|Keep your voice down by the Exam Schools. You can hear them turning over.',
+   'My daughter’s revising. I’ve been asked to breathe downstairs.|Strawberries are in. Four pounds. I had a good look at them for nothing.',
+   'It’s light till eleven. The bairns are in bed with their sunglasses on.|The haar’s in off the Forth. There’s a castle up there. You’ll have to trust me.'],
+  ['The marquee went up, the marquee came down, and there’s a square of grass that’ll never trust anyone again.|The students have gone and left a toaster on every wall. This is my third toaster.|There’s a lad down there in a hired gown, holding his mum’s handbag. He’s never looked cleverer.',
+   'Twenty-nine degrees. The whole city’s apologising to a fan.|A man fainted on the Central line. We were all a bit jealous of the lie-down.',
+   'The Meadows are full of barbecues. From up the hill it looks like a siege.|Two hot days. The shop’s run out of ice, fans and small talk.'],
+  ['I live here. Yes, all year. No, I don’t know where the staircase is.|I’ve been in eleven strangers’ photographs since breakfast. I’ve started doing my hair.|That college has got a conference on silence. You can hear them from the road.',
+   'Everybody’s away. I got a seat at half past eight. I didn’t know what to do with my arms.|My neighbour’s asked me to water his tomatoes. They’re taller than me now. I’ve started knocking.',
+   'My flat’s a venue. I’m in the show between six and seven, making tea.|I’ve been handed forty flyers on one street. I’ve papered the hall with them. It got three stars.'],
+  ['Nobody’s back yet. I walked down the middle of Broad Street and said good morning to a bollard.|The blackberries are out by the canal. The low ones are gone. The dogs have a system.|They mend the gargoyles in September, before anyone comes back and names them.',
+   'First day of school. Everyone at the gate in tears. The children were fine.|It’s that weekend when you can look round famous buildings. I queued two hours for somebody else’s stairs.',
+   'The Festival’s gone. I found a unicycle behind the bins. No sign of him.|That’s the heating argument started. She says October. I say look at my hands.'],
+  ['If anyone asks you the way to the library, ask them which. There are about a hundred.|I joined four societies on one pavement. I’m in the tiddlywinks. I didn’t get a say.|A great flock of gowns went past this morning. You never saw so many people holding the same map.|My son’s in his first week. He rang to ask what you do with an onion.',
+   'Start of the month, there were judges all over Westminster, coming out of the Abbey. Full robes. Two of them on their phones.|Conkers are down. There’s a man on the Heath with a string and a very serious face.',
+   'The leaves have turned. The whole hill’s the colour of a good biscuit.|Big coat weather. I found last year’s, and there was a fiver in it. I feel looked after.'],
+  ['The clocks are going back an hour. Tom Tower’s already five minutes behind. Nobody wants to be the one to tell it.|I was given an extra hour. I spent it changing the oven.|There’s a pumpkin on every college wall. That one’s got spectacles. That’ll be the Warden.',
+   'Halloween. I’ve had nine ghosts, a witch and a small accountant. He’d come about the flat.|It’s dark for the walk home now, and all the windows are lit. You see some very nice lamps.',
+   'The bairns come round guising. You don’t get a sweetie for nothing here. You’ve to do a turn.|My granny carved a neep, not a pumpkin. It took a week and it looked like the landlord.'],
+  ['Fifth week blues. They’ve put an alpaca in the quad. I’m not being funny. There’s a sign-up sheet.|There’s fog on the river till eleven. The rowers go out by sound and come back by luck.|The bonfire was a week ago and my coat’s still at it.',
+   'Fireworks every night since Tuesday. The cat’s moved in with the boiler.|They’ve switched the lights on in Oxford Street. We went to see. So had everyone. I saw a hood.',
+   'The rain’s going sideways. I hung the washing out and it’s in Fife.|Pitch dark by half four, and the whole stair smells of somebody’s mince. I’d marry them.'],
+  ['The students go home next week, so they’re having Christmas now. I’ve been to four. I can’t do up this coat.|There’s carols in the chapel tonight. Go early. I heard last year’s from behind a pillar. Very good pillar.|The market’s up on Broad Street. I bought a candle that smells of a shed. It’s my husband’s shed.',
+   'I’ve done all my Christmas shopping. My own sister’s stopped speaking to me.|The ice rink’s open. You get an hour. I spent it holding the side and making friends.',
+   'There’s a big wheel by the Scott Monument. You go round three times and see your own washing.|We got the day off for St Andrew’s, and it rained on us, so we knew it was ours.'],
+  ['The students have gone. I said good morning to a bicycle yesterday and felt better for it.|There’s one window lit in the whole quad. She’s from Singapore. The porter’s taking her a pudding.|I’ve peeled sprouts for nine. There are four of us. I panicked.',
+   'The tree in Trafalgar Square’s from Oslo. They send one every year. We send back a thank you and, I assume, needles.|The office party was Thursday. We don’t discuss it. There’s a tie on the photocopier and nobody’s claimed it.',
+   'Shortest day’s about here. After that it’s all downhill to summer. Uphill. You know what I mean.|I’ve wrapped a football. It took an hour. It looks like a wrapped football.']
+ ].map(p=>p.map(c=>c.split('|')))
+ // Page, district, coat, who, line. Nobody here is in the story, and nobody is sent anywhere.
+ const cast=[
+  [0,7,12,'Piper on a break','Four parties tonight and one pair of lungs. If it goes flat after one o’clock, that’s me being honest.'],
+  [0,30,'gavin','Gavin','Tall, dark, lump of coal. I’ve eleven doors to do after midnight and I’m scared of two of them.'],
+  [0,5,'red','Woman on a folding chair','I’ve been here since noon for the fireworks. My feet have already gone home.'],
+  [1,10,'green','Gardener','People think nothing happens in January. I’ve pruned a mulberry and had words with a squirrel.'],
+  [1,8,'blue','Walker in new boots','New boots, new year, new me. The old me’s in the café with a scone, and I miss her.'],
+  [2,14,'gownG','Student with a folder','Collections. They’re exams on last term, at the start of this one. They count for nothing. I’ve been sick twice.'],
+  [2,2,'plum','Reader in two scarves','I go to whichever library’s got the best radiator. This week I’m reading Law. I do Chemistry.'],
+  [3,17,'rower','Wet rower','Torpids. You start in a line and try to hit the boat in front. It’s called bumps. It’s very old and we’re very cold.'],
+  [3,40,'small','Cox with no voice','I’ve been shouting at eight tall men since Wednesday. It’s the happiest I’ve ever been.'],
+  [4,22,'plum','Finalist on a bench','I live here now. My college wanted my room for a conference on rest.'],
+  [4,16,4,'Conference delegate','I’ve got a lanyard, a map and a single bed. I’m fifty-six. I’ve put a poster up.'],
+  [4,42,6,'Man under a cherry tree','My wife wanted a photograph with the blossom. That was at ten. She’s still choosing the blossom.'],
+  [5,37,'white','Umpire','Two in the crowd, and one of them’s asleep. It’s our best gate of the season.'],
+  [5,18,9,'Punt hirer','I give them a pole, a paddle and a look. The paddle’s for later.'],
+  [5,2,'gownM','Student with a timetable','I’ve made a timetable. It’s in four colours. That was Monday to Thursday.'],
+  [6,18,'gold','Voice in the crowd','Six in the morning, a choir on a tower, and eighteen thousand people going “shh”.'],
+  [6,13,'white','Morris dancer','I’ve been dancing since five. There are bells on both my knees, so I can tell which one’s gone.'],
+  [6,33,'paint','Woman painted red','I was on that hill with a torch till four. I’ve got a meeting at nine. I’ve told them it’s sunburn.'],
+  [7,0,'carnation','Finalist with a carnation','White for the first, pink for the middle, red for the last. I bought all three. I’m an optimist.'],
+  [7,14,'confetti','Finalist in confetti','My friends have ruined my gown. It was a lovely thought. There’s a fine.'],
+  [7,10,11,'Invigilator on a break','Three hours of watching people think. You get to know the backs of their heads.'],
+  [8,13,'blue','Proud father','She did it in Latin. I clapped in the wrong place. So did the man next to me, and he’s a bishop.'],
+  [8,16,'graduate','Graduate with a suitcase','I handed in my key. The porter shook my hand, said well done, and asked me who I was.'],
+  [8,25,'gold','Woman in the fountain','I’m in a meeting, if anyone asks. I’m on mute.'],
+  [9,2,'tour','Tour party','Is this the one from the film? It’s all the one from the film.'],
+  [9,16,'small','Summer school student','I’ve been here a week. I’m applying to be a gargoyle.'],
+  [9,7,'plum','Student with flyers','It’s me, a chair and a wheel of cheese. It’s about my father. Half past eleven at night. Please.'],
+  [9,30,'gold','Juggler','I dropped one and they clapped. That’s the Festival for you. You never really know.'],
+  [9,48,'blue','Swimmer','It’s lovely once you’re in. That’s what we tell people. It’s a very small club.'],
+  [10,0,4,'Don with a trolley','This is the real vacation. I’ve read a whole book, and it wasn’t mine.'],
+  [10,19,'green','Gardener','You can’t eat a medlar until it’s gone off. I’ve known professors like that.'],
+  [10,41,15,'Mushroom hunter','That one’s delicious, that one’s deadly, and that one’s a golf ball.'],
+  [11,13,'gownM','Fresher in a gown','That was matriculation. It was in Latin and it was short. I think I’m married to a library.'],
+  [11,2,'tour','Second year','I’m showing them where everything is. I found out this morning.'],
+  [11,10,'blue','Father with a duvet','We’ve brought him a duvet, a lamp and a wok. He’s asked us to drop him round the corner.'],
+  [11,11,'gownG','New barrister','The wig’s horsehair. It was my uncle’s. So’s the argument.'],
+  [12,10,'gownM','Student with port','Two in the morning, full gown, backwards round the quad. Since 1971. It keeps the hour steady. Nobody’s dared to stop and check.'],
+  [12,27,'gavin','Man with two watches','I’ve come to where the time’s from, to complain about it.'],
+  [12,7,'graduate','Ghost between tours','I do the seven, the eight and the nine o’clock. I’m Agnes till half past, and then I’m the plague.'],
+  [13,20,9,'Tired chemist','Fifth week. My essay’s stopped returning my calls.'],
+  [13,45,12,'Volunteer in waders','Two trolleys and a traffic cone. That’s a good morning. The cone’s coming home with me.'],
+  [13,5,'gavin','Man with a tin of poppies','I’m here every year. Somebody always asks if I’m cold. I always say no. It’s the wrong day to complain.'],
+  [14,15,'paperhat','Student in a paper hat','Oxmas dinner. It’s the twenty-fifth. Of November. We’ll be home for the other one.'],
+  [14,16,'white','Chorister','We’ve done “Once in Royal” nineteen times and it isn’t December. I’ve started talking in descant.'],
+  [14,31,15,'Woman selling mulled wine','You get to keep the mug. You get to keep the mug because I can’t wash another one.'],
+  [15,16,8,'Night porter','All these rooms and one kettle. I’ve started saying good night to the staircases.'],
+  [15,2,'plum','Student who stayed','Everyone thinks it’s sad. I’ve had a whole library, two Christmas dinners and the key to the kitchen. Don’t tell them.'],
+  [15,23,6,'Man with a tree','It looked smaller in the shop. I’ve got to get it on the 24.'],
+  [15,29,7,'Woman by the arrivals board','My son’s on the ten past four. I’ve been here since two. I like watching other people’s get in.']
+ ]
+ const students={
+  michaelmas:['My scholar ate the reading list. I’ve put that in the email.','Is it always this dark, or is it just the books?','I’ve met forty people and they’re all called Tom.'],
+  hilary:['My room’s freezing, so I work in the chapel. I think God thinks I’m keen.','I’ve read this page four times. It’s different every time. It’s either Joyce or me.','I’m fine. I’ve just not been outside since it was round.'],
+  trinity:['I swapped my umbrella for a hat in April. I’ve been wrong every day since.','I’m not asleep. I’m revising with my eyes shut.','We’re having a picnic. It’s crisps. It’s on a very old tablecloth.']
+ }
+ const visitors={
+  Oxford:['We’ve seen forty colleges. My husband says it was the same one.','I took a photograph of a door. It’s the best door I’ve ever seen. Don’t tell the doors at home.','We’ve lost our guide. She had an umbrella. There are nine umbrellas.'],
+  Edinburgh:['I’ve seen five shows today. One of them turned out to be a queue.','We came for the comedy. We got the one about grief. It was very funny, actually.','It’s uphill in both directions. I’ve written to them.']
+ },shoppers=['I came out for one thing. These are the other eleven.','Socks. Everyone’s getting socks. I’ve made my peace with it.','Don’t look in the bag. It might be for you. It isn’t, I don’t know you, but it might’ve been.']
+
+ // ---- Clothes. A gown is black, and only comes out when there is a reason.
+ const black=[50,48,62],cloth={
+  gownM:[6,'green',black,12,2.1,'bow'],gownG:[14,'teal',black,0,2.1,'bow'],gownB:[10,'red',[212,206,196],0,1.7],graduate:[5,'navy',[44,42,56],0,2.4],carnation:[14,'teal',black,0,2.1,'flower'],confetti:[6,'green',black,12,2.1,'bits'],paperhat:[14,'teal',[190,80,92],0,2.9,'hat'],
+  gavin:[6,'green',[72,82,118],12,2.4],red:[11,'purple',[206,70,64],13],paint:[15,'tan',[226,70,56],0,1.5,'paint'],green:[11,'purple',[96,150,92],13],blue:[12,'green',[90,130,190],12,2.9],plum:[14,'teal',[176,104,170],0,2.9],rower:[10,'red',[70,120,200],0,2.1,'wet'],small:[10,'red',[120,190,160]],white:[9,'white',[236,232,214],15],gold:[7,'tan',[246,150,96],15],tour:[7,'tan',[120,200,190],15],santa:[4,'tan',[206,52,56],15,2.1,'santa'],horse:[6,'green',[176,122,74],12,2.4,'horse'],inspector:[11,'purple',[74,98,158],13,2.1,'cap']
+ },made={}
+ function coat(k){
+  if(typeof k==='number')return k
+  if(made[k]==null){
+   const [a,b,rgb,top,bright,extra]=cloth[k],im=dyed(a,b,rgb,top,bright),c=im.getContext('2d'),r=(...v)=>rect(c,...v)
+   if(extra==='bow'){const x=a===6?8:9;r(x,16,5,2,'#fffbef');r(x+2,16,1,2,'#c9c4d4')}
+   if(extra==='flower'){r(9,16,5,2,'#fffbef');r(14,18,3,3,'#8d2f3f');r(15,18,2,2,'#e4574f');r(15,21,1,2,'#4a8b64')}
+   if(extra==='bits')for(let i=0;i<22;i++)r(3+i*i*5%17,1+i*7%23,1+i%3%2,1,['#f4c64f','#e4574f','#7fc4e2','#fffbef','#8fcb6c'][i%5])
+   if(extra==='hat'){r(5,1,12,5,'#33344a');for(let i=0;i<5;i++)r(6+i*2,1+i%2,2,4-i%2,'#f4b63f');r(6,4,10,1,'#fff0a8')}
+   if(extra==='paint'){c.globalCompositeOperation='multiply';r(6,10,10,7,'#f2685c');c.globalCompositeOperation='source-over'}
+   if(extra==='santa'){r(5,1,11,1,'#6e2233');r(4,2,13,5,'#6e2233');r(5,2,11,4,'#cf4242');r(6,2,6,1,'#ee6f5c');r(3,6,15,3,'#b8b4c6');r(4,6,13,2,'#fffbef');r(16,3,4,4,'#b8b4c6');r(16,3,3,3,'#fffbef')}
+   if(extra==='horse'){r(7,17,8,5,'#c98f5c');r(9,18,2,2,'#8a5a3c');r(12,20,2,1,'#8a5a3c');r(17,18,3,1,'#4a2f2a');r(18,19,2,5,'#4a2f2a')}
+   if(extra==='cap'){r(4,1,13,5,'#1f2a48');r(5,1,11,4,'#3b5590');r(6,1,7,1,'#6f8cc8');r(3,5,15,2,'#1f2a48');r(9,3,3,2,'#f4c64f')}
+   if(extra==='wet'){r(7,20,1,3,'#a9d8f0');r(14,19,1,4,'#a9d8f0');r(10,3,1,3,'#d9f0f8')}
+   made[k]=humans.length;humans.push(im)
+  }
+  return made[k]
+ }
+ const shut=()=>cavern()||S.zone===36,city=()=>['Oxford','London','Edinburgh'].indexOf(aliases[S.zone])
+ // After everybody else has been given a place, so that nobody is moved to make room.
+ on('boot',()=>on('map',(m,put)=>{
+  const p=almanac.page;if(p<0||inside()||shut())return
+  for(const [,,look,who,line] of cast.filter(a=>a[0]===p&&a[1]===S.zone)){const at=almanac.freeSpot(...S.zone>=37?[21,16]:[15,17]);if(at)put(...at,'person',coat(look),1,1,{job:'cast',who,line})}
+  const add=(x,y,look,talk,lines)=>{const at=almanac.freeSpot(x,y);if(!at)return;const o=put(...at,'roamer',coat(look),1,1,{walk:true,talk,lines,homeX:at[0],homeY:at[1],delay:400+m.walkers.length*390});m.walkers.push(o)}
+  const c=city(),town=urbanAreas.has(S.zone),term=almanac.term
+  if(!c&&students[term]){const free=([7,11].includes(p)?['gownG','gownM','gownB']:['plum','small','blue']).filter(k=>!m.obj.some(o=>o.id===made[k]));add(23,16,free[0],'season',students[term]);if(town)add(12,17,free[1],'season',students[term])}
+  if([8,9].includes(p)&&(!c&&town||c===2&&p===9&&town))for(const [i,k] of ['gold','tour','blue'].entries())add(22+i,17+i%2,k,'season',visitors[aliases[S.zone]])
+  if([14,15].includes(p)&&c&&town)for(const [x,k] of [[12,'red'],[25,'blue']])add(x,17,k,'season',shoppers)
+  // The end of December, when anybody with somewhere to go has gone.
+  if([0,15].includes(p)&&!c){let n=S.zone;const gone=new Set(m.walkers.filter(o=>o.k==='roamer'&&o.talk==='passing'&&n++%3));m.walkers=m.walkers.filter(o=>!gone.has(o));m.obj=m.obj.filter(o=>!gone.has(o))}
+ }))
+ almanac.roamers.season=o=>say(o.lines[(S.zone+o.id+period())%o.lines.length])
+ // A resident's line about the time of year comes once, and each is said by one person.
+ on('talk',(line,o)=>{
+  const p=almanac.page;if(p<0||!['local','passing'].includes(o.talk))return
+  const s=extra('season',{page:null,met:{},post:[]}),k=(o.talk==='local'?'':'p')+S.zone;if(s.met[k]===p)return
+  if(s.said?.page!==p)s.said={page:p,list:[]}
+  const next=talk[p][city()].map((l,i)=>[city()+'-'+i,l]).find(a=>!s.said.list.includes(a[0]));if(!next)return
+  s.met[k]=p;s.said.list.push(next[0]);save();return next[1]
+ })
+
+ // ---- The pigeonhole. People you have beaten write to you, and mean it kindly.
+ const notes=[
+  'Same bench, same time, better scholars. Bring a coat.',
+  'I have found the flaw in your argument. It took me a month and a half. I’m free all day.',
+  'You were kind about winning. I’ve been thinking about it. Come and be kind again.',
+  'My supervisor says I’m ready. My supervisor is my mother.',
+  'I’m not writing about the match. How are you? Anyway, about the match.',
+  'The marrow won. Come and see it. We can fight afterwards.'
+ ]
+ const box=()=>{const s=extra('season',{page:null,met:{},post:[]});if(!Array.isArray(s.post))s.post=[];return s},zoneOf=k=>k==='dock'?6:+(String(k).match(/^(?:t|r|side|square|field)(\d+)$/)||[])[1]
+ const writers=()=>Object.keys(S.done).filter(k=>k.startsWith('duelist')&&S.done[k]).map(k=>k.slice(7)).filter(k=>zoneOf(k)<names.length&&accessible(zoneOf(k)))
+ const today=()=>Math.floor((S.steps+(S.hourShift||0))/640)
+ function post(){
+  const s=box(),d=today();if(almanac.page<0||!S.team.length||s.post.length>1||s.sent===d||Object.keys(S.done).filter(k=>k.startsWith('duelist')).length<5)return
+  const from=writers().filter(k=>!s.post.some(p=>p.key===k)&&zoneOf(k)!==S.zone);if(!from.length)return
+  const h=parseInt(fnv('post'+d).slice(0,7),16);s.sent=d;s.post.push({key:from[h%from.length],page:almanac.page,line:h%97%notes.length});hint='A note in your pigeonhole';hintTime=now()+2600
+ }
+ on('enter',post)
+ function read(){
+  menu('Pigeonhole',box().post.map(p=>[names[zoneOf(p.key)],()=>say([notes[p.line]||notes[0],(aliases[zoneOf(p.key)]===aliases[S.zone]?'':aliases[zoneOf(p.key)]+'. ')+names[zoneOf(p.key)]+', the usual place.'],read,{who:'Tutor'}),'From a tutor · '+(almanac.sheets[p.page]?.[0]||'')]),journal,'',null,{self:read})
+ }
+ on('menu:journal',rows=>almanac.page>=0&&box().post.length?[...rows,['Pigeonhole',read,'People you have beaten',,,{value:String(box().post.length)}]]:rows)
+ const waiting=o=>o.job==='duelist'&&almanac.page>=0&&box().post.find(p=>p.key===String(o.param))
+ on('boot',()=>{
+  const was=jobs.duelist
+  jobs.duelist=o=>{
+   const note=waiting(o),z=S.zone;if(!note||!flag('duelist'+o.param)||!S.team.length)return was?was(o):false
+   const [a,b]=wildlife[z],v=almanac.visitor(z)??b
+   say('Tutor: You got my note, then.',()=>startFight([a,v],Math.max(levels[z],strongest()-1),'Tutor',()=>say('Tutor: Same time next term, then.'),()=>{const s=box();s.post=s.post.filter(p=>p.key!==String(o.param))}))
+  }
+ })
+ // The same red wax, over whoever is waiting.
+ on('over',t=>{if(!inside())for(const o of map.obj)if(o.k==='person'&&waiting(o))waxSeal(g,o.x*16+8,o.y*16-20+(calm()?0:Math.round(Math.sin(t/300)*2)),7)})
+ return {talk,cast,students,visitors,shoppers,notes,coat,base:k=>typeof k==='number'?k:cloth[k][0],writers,post}
+})()
+
 // The story's own staging: what a witness says when a case closes, who else is
 // in the room, and the small print about the reward.
 //  x-story-scenes.js  the painted memories, the opening and the last page
@@ -12884,7 +14489,7 @@ actors.beast=(o,t,x,y)=>{
  else oval(g,x,y-1,beasts[o.id][0]*.36|0,3,'#24364d55')
  at(g,beastSprite(o.id,q===(wet?0:1)||!wet&&q===2),x,y,o.left)
 }
-uses.beast=o=>say(({cow:'It looks at you, chews, and decides you are not a gate.',horse:'It breathes on your hand. There is nothing in your hand. You both take a moment.',sheep:'The sheep regards you as weather.',heron:'The heron has not moved since you arrived. Neither has the fish.',raven:'“Morning,” says the raven, quite distinctly. The Yeoman Warder says he taught it that. The raven says otherwise.'})[o.id]||'It drifts off, unhurried.')
+uses.beast=o=>say(gather('talk',({cow:'It looks at you, chews, and decides you are not a gate.',horse:'It breathes on your hand. There is nothing in your hand. You both take a moment.',sheep:'The sheep regards you as weather.',heron:'The heron has not moved since you arrived. Neither has the fish.',raven:'“Morning,” says the raven, quite distinctly. The Yeoman Warder says he taught it that. The raven says otherwise.'})[o.id]||'It drifts off, unhurried.',o))
 
 // What each district looks like beyond its houses: the things that stand about
 // in it (stock), what is laid out before the houses go up (settings.lay) and
@@ -13292,7 +14897,7 @@ function landed(){
  if(pendingUI){const ask=pendingUI;pendingUI=null;save();return ask()}
  if(S.quiet)S.quiet--
  else if(map.grid[S.y][S.x]==='grass'&&rnd()<.1){
- let list=wildlife[S.zone],id=list[Math.floor(rnd()*list.length)]
+ let list=gather('wild',wildlife[S.zone],S.zone),id=list[Math.floor(rnd()*list.length)]
  S.quiet=6;keepTrip();interruptRoute();return startFight([id],levels[S.zone]+Math.floor(rnd()*3),'wild')
  }
  }

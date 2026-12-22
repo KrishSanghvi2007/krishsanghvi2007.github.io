@@ -41,7 +41,7 @@
       let me = 60, foe = 100, turn = 0, busy = false; const PLAN = [['Page flick', 9], ['Plot twist', 27], ['Page flick', 9], ['Plot twist', 27]];
       const scene = el('div', { class: 'lk-fight' }), acts = el('div', { class: 'lk-acts' }); stage.append(scene, acts);
       const bar = (n, v, m) => `<b>${n}</b><i><s style="width:${v / m * 100}%" class="${v / m <= 0.22 ? 'low' : ''}"></s></i>`;
-      const draw = (hit = '') => { const [n, d] = PLAN[turn % 4]; scene.innerHTML = `<div class="hp a">${bar('Foliowl', foe, 100)}<em class="${d > 20 ? 'big' : ''}">Next: ${n}</em></div><img class="a ${hit === 'foe' ? 'hit' : ''}" src="img/locks/foliowl.webp" alt="Foliowl, an owl made from a book"><img class="b ${hit === 'me' ? 'hit' : ''}" src="img/locks/cytiny.webp" alt="Cytiny, a cell"><div class="hp b">${bar('Cytiny', me, 60)}<em>${me} / 60</em></div>`; };
+      const draw = (hit = '') => { const [n, d] = PLAN[turn % 4]; scene.innerHTML = `<div class="hp a">${bar('Foliowl', foe, 100)}<em class="${d > 20 ? 'big' : ''}">Next: ${n}</em></div><img class="a ${hit === 'foe' ? 'hit' : ''}" src="img/locks/foliowl.webp" alt="Foliowl, an owl butterfly"><img class="b ${hit === 'me' ? 'hit' : ''}" src="img/locks/cytiny.webp" alt="Cytiny, a cell dividing in two"><div class="hp b">${bar('Cytiny', me, 60)}<em>${me} / 60</em></div>`; };
       const start = t => { me = 60; foe = 100; turn = 0; draw(); say(t || ''); };
       const act = async k => {
         if (busy) return; busy = true; const [n, d] = PLAN[turn % 4]; let t;

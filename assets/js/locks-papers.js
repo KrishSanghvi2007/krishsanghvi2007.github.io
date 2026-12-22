@@ -268,7 +268,7 @@ window.LOCK_PAPERS = H => {
         const right = k === 0; if (right) { kept[round] = { ch: k, n: 1, w: 1 }; if (round === 1) { over = true; mode = 'done'; win('A hot childhood did not prepare females for heat: they laid fewer eggs wherever they lived as adults.'); return; } round = 1; } else { kept[round] = { ch: k, n: 1, w: 1 }; }
         await wait(right ? 0 : 500); bean = [165, 62]; sis = null; chosen = null; mode = 'pick'; };
       a_drag(P, (x, y) => { if (mode !== 'pick' || y > 118) return false; grab = [x, y, bean[0] - x, bean[1] - y, Math.abs(x - 165) > 46]; }, (x, y) => { if (!grab) return; if (!grab[4]) bean = [clamp(x + grab[2], 36, 294), clamp(y + grab[3], 30, 88)]; }, x => { if (!grab) return; const far = grab[4], bx = far ? x : bean[0]; if (Math.abs(bx - 165) > 26) plant((bx < 165) === sunL ? 1 : 0); else { grab = null; bean = [165, 62]; } });
-      a_keys(P, SX - 78, 6, 156, 104, 'Grow up in the sun', () => plant(1), 'sun'); a_keys(P, CX - 78, 6, 156, 104, 'Grow up in the shade', () => plant(0), 'shade'); } },
+      a_keys(P, sunL ? 0 : 180, 6, 150, 104, 'Grow up in the sun', () => plant(1), 'sun'); a_keys(P, sunL ? 180 : 0, 6, 150, 104, 'Grow up in the shade', () => plant(0), 'shade'); } },
 
     // how the paper made its two groups: scrape the extra eggs off some beans, leave at least five on the others (EvolEcol 2021, Methods and Figs 1 and 2)
     'p-silver-spoon': { show: 'How would you give every daughter the best start?', how: 'Each bean has several beetle eggs on it. Press a bean to scrape an egg off, then let them hatch to see how many eggs a daughter from each bean lays.', play(stage, win, say) {

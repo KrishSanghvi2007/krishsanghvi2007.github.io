@@ -63,6 +63,7 @@ p{margin:0 0 1em}
 .foot a{text-decoration:none}.foot a:hover{color:var(--ink)}
 
 /* buttons */
+[hidden]{display:none!important}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:99px;text-decoration:none;background:var(--card);font-size:15px;line-height:1.2}
 .btn:hover{background:var(--paper-2)}
 .btn.solid{background:var(--accent);border-color:var(--accent);color:var(--on)}

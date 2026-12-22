@@ -150,16 +150,25 @@
 
   /* ───────── the dialog ───────── */
   const open = new Set((() => { try { return JSON.parse(localStorage.getItem('unlocked') || '[]'); } catch { return []; } })());
+  if (window.LOCK_PAPERS) Object.assign(GAMES, window.LOCK_PAPERS({ el, slider, rnd, mix, pick, wait, still, arrow }));
   if (box) {
     const $ = s => box.querySelector(s), stage = $('.lk-stage'), note = $('.lk-say'), take = $('.lk-take'), skip = $('.lk-skip'), again = $('.lk-again'); let id = null;
-    const start = () => { stage.className = 'lk-stage'; stage.replaceChildren(); box.classList.remove('won'); note.textContent = ''; take.hidden = again.hidden = true; skip.hidden = false; $('.lk-ask').textContent = GAMES[id].show || GAMES[id].ask; $('.lk-ask').classList.toggle('sr', !GAMES[id].show); let live = true; const mine = id;
+    const word = take.firstElementChild; let o = null;
+    const start = () => { stage.className = 'lk-stage'; stage.replaceChildren(); box.classList.remove('won'); note.textContent = ''; take.hidden = again.hidden = true; skip.hidden = false; const g = GAMES[id], ask = $('.lk-ask'), papery = !o.title && g.show;
+      $('h2').textContent = papery ? g.show : o.title; $('h2').classList.toggle('lk-q', !!papery); ask.textContent = papery ? g.how : g.show || g.ask || g.how; ask.classList.toggle('sr', !!papery || !g.show); let live = true; const mine = id;
       box.stop = () => { live = false; };
-      GAMES[id].play(stage, t => { if (!live || mine !== id) return; live = false; note.textContent = t; box.classList.add('won'); stage.classList.add('won'); take.hidden = again.hidden = false; skip.hidden = true; open.add(mine); try { localStorage.setItem('unlocked', JSON.stringify([...open])); } catch {} take.focus({ preventScroll: true }); take.scrollIntoView({ block: 'nearest' }); }, t => { if (live && mine === id) note.textContent = t; }); };
+      g.play(stage, t => { if (!live || mine !== id) return; live = false; note.textContent = t; box.classList.add('won'); stage.classList.add('won'); take.hidden = again.hidden = false; skip.hidden = true; open.add(mine); try { localStorage.setItem('unlocked', JSON.stringify([...open])); } catch {} take.focus({ preventScroll: true }); take.scrollIntoView({ block: 'nearest' }); }, t => { if (live && mine === id) note.textContent = t; }, o); };
+    // o: id, title (none for papers, whose question is the heading), get (what is being downloaded), size, href or run, img or imgs
+    const show = opts => { o = opts; id = o.id; if (!GAMES[id]) return false; word.textContent = `Download the ${o.get}`; take.lastElementChild.textContent = o.size || '';
+      for (const b of [take, skip]) { b.href = o.href || '#'; o.file ? b.setAttribute('download', '') : b.removeAttribute('download'); o.file ? b.removeAttribute('target') : b.setAttribute('target', '_blank'); }
+      box.showModal(); start(); box.scrollTop = 0; return true; };
+    // solved once is enough: after that the button simply downloads. Returns false when there is nothing to solve
+    window.askFirst = opts => !open.has(opts.id) && show(opts);
     document.addEventListener('click', e => {
-      const a = e.target.closest('a[data-lock]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; id = a.dataset.lock; if (!GAMES[id]) return;
-      e.preventDefault(); $('h2').textContent = a.dataset.title; for (const b of [take, skip]) b.href = a.href; take.lastElementChild.textContent = a.querySelector('small').textContent; box.showModal(); start(); box.scrollTop = 0;
-      if (open.has(id)) { skip.textContent = 'You’ve solved this one: just download it'; } else skip.textContent = 'Skip this and download';
+      const a = e.target.closest('a[data-lock]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; const small = a.querySelector('small'), pic = a.closest('dialog')?.querySelector('img');
+      if (window.askFirst({ id: a.dataset.lock, title: a.dataset.title, get: a.dataset.get || 'zip', size: small ? small.textContent : '', href: a.href, file: a.hasAttribute('download'), img: pic?.src })) e.preventDefault();
     });
+    for (const b of [take, skip]) b.addEventListener('click', e => { if (o?.run) { e.preventDefault(); o.run(); } });
     again.addEventListener('click', start); $('[data-close]').addEventListener('click', () => box.close()); box.addEventListener('click', e => { if (e.target === box) box.close(); }); box.addEventListener('close', () => { box.stop?.(); stage.replaceChildren(); id = null; });
     for (const b of [take, skip]) b.addEventListener('click', () => setTimeout(() => box.close(), 400));
   }

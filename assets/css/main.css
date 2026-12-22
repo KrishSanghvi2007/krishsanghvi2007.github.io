@@ -736,3 +736,13 @@ dialog.zoom-box::backdrop{background:rgb(15 12 8/.75)}
 .lockbox h2{margin-bottom:12px}.lk-ask:not(.sr){margin-top:-4px}.lk-say{min-height:1.4em}
 .paperbar{width:auto;display:flex;flex-direction:row-reverse;align-items:center;gap:10px;padding:10px 12px}.paperbar .desk-x{float:none;margin:0}
 @media(max-width:760px){.paperbar{left:auto;right:12px;width:auto;padding:9px 10px}}
+/* puzzles for the papers and pictures (locks-papers.js) */
+.lockbox h2.lk-q{font-size:23px;line-height:1.22;text-wrap:balance}
+.lk-pane{position:relative;margin:0 auto}.lk-pane>div{height:100%}.lk-pane svg{display:block;width:100%;height:100%;border-radius:10px;background:#f4ecdb}.lk-pane text{font-family:var(--text)}
+.lk-pane.ink{touch-action:none;cursor:crosshair}
+.lk-hot{position:absolute;padding:0;border:0;background:none;border-radius:10px;-webkit-tap-highlight-color:transparent}@media(hover:hover){.lk-hot:hover{background:rgb(217 148 43/.14)}}
+.lk-dial{width:100%;max-width:400px;font-size:15px;line-height:1.2;color:var(--ink-2)}.lk-dial .lk-slide input{height:28px}.lk-stage>div:not([class]){width:100%;display:grid;justify-items:center}
+.lk-cards.two{grid-template-columns:1fr 1fr;max-width:420px}
+.lk-scope{width:min(100%,300px,44dvh);aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid var(--ink);background:#111}.lk-scope img{width:100%;height:100%;object-fit:cover;display:block}
+.lk-fold{display:grid;width:min(58%,230px,20dvh);background:#fff;border:1.5px solid var(--ink)}.lk-fold button{padding:0;border:0;border-bottom:1px dashed #b9ab8f;background:#fff;line-height:0}.lk-fold img{width:100%;display:block}.lk-fold [aria-pressed=true]{outline:3px solid #cf4a2c;outline-offset:-3px}.lk-fold.done button{border-color:transparent}
+@media(max-width:520px){.lockbox h2.lk-q{font-size:21px}}

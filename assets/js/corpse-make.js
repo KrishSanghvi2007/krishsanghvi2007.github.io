@@ -377,14 +377,14 @@
   });
   grid.addEventListener('keydown', e => { const st = e.target.closest('.make-stack'); if (st && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(st.closest('li')); } });
   view.addEventListener('click', e => { if (e.target === view || e.target.closest('[data-close]')) view.close(); });
-  $('mk-dl').addEventListener('click', async () => {
-    const imgs = [...view.querySelectorAll('.make-stack img')];
+  const saveFigure = async imgs => {
     const c = document.createElement('canvas'); c.width = W; c.height = H * imgs.length;
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
     await Promise.all(imgs.map(im => im.decode().catch(() => {})));
     imgs.forEach((im, i) => { if (im.naturalWidth) g.drawImage(im, 0, i * H, W, H); });
     const a = document.createElement('a'); a.download = `exquisite-corpse-${view.dataset.id}.png`; a.href = c.toDataURL('image/png'); a.click();
-  });
+  };
+  $('mk-dl').addEventListener('click', () => { const imgs = [...view.querySelectorAll('.make-stack img')]; if (imgs.length !== 4 || !window.askFirst?.({ id: 'corpse', title: 'Exquisite corpse', get: 'drawing', imgs: imgs.map(i => i.src), run: () => saveFigure(imgs) })) saveFigure(imgs); });
 
   $('mk-flag').addEventListener('click', async () => {
     if (!id || !confirm('Report the drawing above the fold? It will be hidden until I’ve looked at it.')) return;

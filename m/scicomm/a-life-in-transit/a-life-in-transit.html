@@ -141,7 +141,7 @@ button:disabled { cursor: default; opacity: .4; }
     <div class="temperatures" id="temperatures" role="group" aria-label="Choose a temperature" hidden>
       <button type="button" data-temperature="18" aria-pressed="false" aria-controls="plates">18 °C</button>
       <button type="button" data-temperature="25" aria-pressed="true" aria-controls="plates">25 °C</button>
-      <button type="button" data-temperature="30" aria-pressed="false" aria-controls="plates">30 °C</button>
+      <button type="button" data-temperature="30" aria-pressed="false" aria-controls="plates">≈30 °C</button>
     </div>
   </div>
   <section class="player" aria-label="Synchronized temperature comparison">
@@ -82497,7 +82497,7 @@ const allPlates=get('plates');
 const temperatureViews=new Map(temperatureOrder.map(temp=>{
   const plate=document.createElement('figure');plate.className='plate';
   plate.dataset.temperature=temp;plate.classList.toggle('is-selected',temp===25);
-  const head=document.createElement('figcaption');head.className='temperature';head.textContent=temp+' °C';
+  const head=document.createElement('figcaption');head.className='temperature';head.textContent=temp===30?'≈30 °C':temp+' °C';
   const viewport=document.createElement('div');viewport.className='viewport';
   const refs=document.createElement('div');refs.className='citations';refs.setAttribute('aria-label',temp+' °C references');
   plate.append(head,viewport,refs);allPlates.append(plate);
@@ -82635,15 +82635,15 @@ get('play').addEventListener('click',toggle);
 get('previous').addEventListener('click',()=>jumpTo(currentIndex-1));
 get('next').addEventListener('click',()=>jumpTo(currentIndex+1));
 timeline.addEventListener('pointerdown',()=>{resumeAfterScrub=playing;setPlaying(false);});
-timeline.addEventListener('pointerup',()=>{if(resumeAfterScrub&&currentTime<duration)setPlaying(true);resumeAfterScrub=false;});
-timeline.addEventListener('pointercancel',()=>{resumeAfterScrub=false;});
+window.addEventListener('pointerup',()=>{if(resumeAfterScrub&&currentTime<duration)setPlaying(true);resumeAfterScrub=false;});
+window.addEventListener('pointercancel',()=>{resumeAfterScrub=false;});
 timeline.addEventListener('input',()=>{
   currentTime=Number(timeline.value);previousFrame=0;paintFrame();
   if(!playing||currentTime>=duration)setPlaying(false);
 });
 document.addEventListener('keydown',event=>{
-  if(event.defaultPrevented||event.target instanceof HTMLButtonElement||event.target instanceof HTMLInputElement||event.target instanceof HTMLAnchorElement)return;
-  if(event.code==='Space'){event.preventDefault();toggle();}
+  if(event.altKey||event.ctrlKey||event.metaKey||event.defaultPrevented||event.target instanceof HTMLButtonElement||event.target instanceof HTMLInputElement||event.target instanceof HTMLAnchorElement)return;
+  if(event.code==='Space'){event.preventDefault();if(!event.repeat)toggle();}
   else if(event.key==='ArrowRight'){event.preventDefault();jumpTo(currentIndex+1);}
   else if(event.key==='ArrowLeft'){event.preventDefault();jumpTo(currentIndex-1);}
 });

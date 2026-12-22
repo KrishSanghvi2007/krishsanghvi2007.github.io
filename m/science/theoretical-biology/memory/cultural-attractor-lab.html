@@ -1792,7 +1792,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     background-color: var(--surface-bright);
     border-radius: var(--r-m, 16px);
     padding: 6px 10px;
-    white-space: nowrap;
+    white-space: normal; overflow-wrap: anywhere;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -2665,7 +2665,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     sigma: 0.015,
     seed: 1337,
     tFloat: 0,
-    playing: true,
+    playing: !matchMedia('(prefers-reduced-motion: reduce)').matches,
     traj: null,
     phaseGrid: new Uint8Array(PHASE_NX * PHASE_NY),
     phaseHover: null
@@ -2987,6 +2987,8 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
   }
 
   function updateViz() {
+    const result = runEndpoint(D0[state.drawingIdx], state.T, state.R, state.beta);
+    document.getElementById('phase-hover').textContent = 'Without noise, R=' + state.R.toFixed(2) + ', β=' + state.beta.toFixed(1) + ' → ' + result.full;
     try { renderStaticThumbs(); } catch (err) { console.error(err); }
     try { renderContour(); } catch (err) { showErrorFallback('contour-zone', err); }
     try { renderSpectrum(); } catch (err) { showErrorFallback('spectrum-zone', err); }
@@ -2999,7 +3001,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
   // --- Playback Loop ---
   let lastTime = performance.now();
   function tick(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
     lastTime = now;
     if (state.playing && state.traj) {
       const speed = Math.max(4, state.T / 4.5);
@@ -3034,7 +3036,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
   function replayFromStart() {
     state.tFloat = 0;
-    state.playing = true;
+    state.playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     updatePlayButton();
     updateViz();
   }
@@ -3135,10 +3137,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     const fy = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top - padT) / plotH));
     const R = Math.round((R_MIN + fx * (R_MAX - R_MIN)) * 20) / 20;
     const beta = Math.round((B_MIN + fy * (B_MAX - B_MIN)) * 10) / 10;
-    const ix = Math.min(PHASE_NX - 1, Math.floor(fx * PHASE_NX));
-    const iy = Math.min(PHASE_NY - 1, Math.floor(fy * PHASE_NY));
-    const code = state.phaseGrid[iy * PHASE_NX + ix];
-    const outcome = code < 6 ? ARCHETYPES[code].name : (code === 6 ? 'Syncretic Hybrid' : 'Oblivion');
+    const outcome = runEndpoint(D0[state.drawingIdx], state.T, R, beta).full;
     return { R, beta, outcome };
   }
 
@@ -3154,7 +3153,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     sB.style.setProperty('--progress', ((beta - B_MIN) / (B_MAX - B_MIN)) * 100 + '%');
     document.getElementById('val-R').textContent = R.toFixed(2);
     document.getElementById('val-beta').textContent = beta.toFixed(1);
-    document.getElementById('phase-hover').textContent = 'R=' + R.toFixed(2) + ', \u03B2=' + beta.toFixed(1) + ' \u2192 ' + outcome;
+    document.getElementById('phase-hover').textContent = 'Without noise, R=' + R.toFixed(2) + ', \u03B2=' + beta.toFixed(1) + ' \u2192 ' + outcome;
     recomputeTrajectory();
     replayFromStart();
   }
@@ -3166,7 +3165,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
   });
   phaseCanvas.addEventListener('pointermove', e => {
     const { R, beta, outcome } = phaseEventToRB(e);
-    document.getElementById('phase-hover').textContent = 'R=' + R.toFixed(2) + ', \u03B2=' + beta.toFixed(1) + ' \u2192 ' + outcome;
+    document.getElementById('phase-hover').textContent = 'Without noise, R=' + R.toFixed(2) + ', \u03B2=' + beta.toFixed(1) + ' \u2192 ' + outcome;
     if (draggingPhase) applyPhasePoint(e);
   });
   phaseCanvas.addEventListener('pointerup', e => {
@@ -3174,7 +3173,11 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     if (phaseCanvas.hasPointerCapture(e.pointerId)) phaseCanvas.releasePointerCapture(e.pointerId);
   });
 
+  phaseCanvas.addEventListener('lostpointercapture', () => { draggingPhase = false; });
+  phaseCanvas.addEventListener('pointercancel', () => { draggingPhase = false; });
+
   // Initial computation & render
+  updatePlayButton();
   recomputeTrajectory();
   recomputePhaseDiagram();
   updateViz();

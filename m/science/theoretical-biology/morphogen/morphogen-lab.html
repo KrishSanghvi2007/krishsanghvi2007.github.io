@@ -2073,7 +2073,7 @@ E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
 
         // 1. Isoperimetric Quotient Q = 4 * pi * A / P^2
         const iso = (4 * Math.PI * tel.area) / (tel.perimeter * tel.perimeter);
-        tel.isoperimetric = Math.max(0.01, Math.min(1.0, iso));
+        tel.isoperimetric = Number.isFinite(iso) ? Math.max(0, Math.min(1, iso)) : null;
 
         // 2. Pearson Correlation r(u, kappa) & OLS Regression Line
         let count = 0;
@@ -2084,7 +2084,8 @@ E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
           sumU += cells[i].u;
           count++;
         }
-        if (count > 2) {
+        tel.corr = null; tel.regSlope = tel.regIntercept = 0;
+        if (count >= 2) {
           const meanK = sumK / count;
           const meanU = sumU / count;
           let cov = 0, varK = 0, varU = 0;
@@ -2101,7 +2102,7 @@ E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
             tel.regSlope = cov / varK;
             tel.regIntercept = meanU - tel.regSlope * meanK;
           } else {
-            tel.corr = 0;
+            tel.corr = null;
             tel.regSlope = 0;
             tel.regIntercept = meanU;
           }
@@ -2158,7 +2159,7 @@ E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
             bestM = m;
           }
         }
-        tel.dominantMode = bestM;
+        tel.dominantMode = bestAmp > 0.015 ? bestM : null;
       }
 
       /* =======================================================================
@@ -2662,8 +2663,8 @@ E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
         pCtx.lineWidth = Math.abs(tel.corr) >= 0.28 ? 1.35 : 0.9;
         if (Math.abs(tel.corr) < 0.28) pCtx.setLineDash([3, 3]);
         pCtx.beginPath();
-        pCtx.moveTo(mapX(kMin), mapY(yAtMin));
-        pCtx.lineTo(mapX(kMax), mapY(yAtMax));
+        if (tel.corr != null) pCtx.moveTo(mapX(kMin), mapY(yAtMin));
+        if (tel.corr != null) pCtx.lineTo(mapX(kMax), mapY(yAtMax));
         pCtx.stroke();
         pCtx.restore();
 
@@ -2814,13 +2815,13 @@ E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
         const tel = state.telemetry;
         els.kpiCells.textContent = String(state.cells.length);
         els.kpiAge.textContent = `${state.simTime.toFixed(1)} h`;
-        els.kpiIso.textContent = tel.isoperimetric.toFixed(2);
+        els.kpiIso.textContent = tel.isoperimetric == null ? 'Undefined' : tel.isoperimetric.toFixed(2);
 
-        const rStr = (tel.corr >= 0 ? '+' : '') + tel.corr.toFixed(2);
+        const rStr = tel.corr == null ? 'Undefined' : (tel.corr >= 0 ? '+' : '') + tel.corr.toFixed(2);
         els.kpiCorr.textContent = rStr;
         els.kpiCorr.className = 'kpi-value' + (tel.corr > 0.42 ? ' strong-pos' : tel.corr < -0.42 ? ' strong-neg' : '');
         els.phaseSlopeLabel.textContent = `r = ${rStr}`;
-        els.dominantModeLabel.textContent = `m* = ${tel.dominantMode}`;
+        els.dominantModeLabel.textContent = tel.dominantMode == null ? 'No clear mode' : `m* = ${tel.dominantMode}`;
       }
 
       function setTool(toolName) {
@@ -2940,7 +2941,7 @@ E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
       document.querySelectorAll('.preset-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           initSpecimen(btn.dataset.preset);
-          setPlaying(true);
+          setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches);
         });
       });
 
@@ -3007,6 +3008,7 @@ E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
         if (els.notesModal.classList.contains('open')) return;
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
 
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button,select,a')) return;
         if (e.code === 'Space') {
           e.preventDefault();
           setPlaying(!state.playing);
@@ -3062,7 +3064,9 @@ E_bend  = &frac12; k_bend &Sigma; (&theta;_i &minus; &theta;_0(i))&sup2;</div>
       // Initialize immediately on load into live Gastrulation
       window.onload = function () {
         initSpecimen('gastrulation');
+        setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);
         resizeCanvases();
+        computeTelemetry(); updateTelemetryDOM();
         renderPlate();
         renderPhasePlot();
         renderFourierPlot();

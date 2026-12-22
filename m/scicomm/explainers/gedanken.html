@@ -428,6 +428,14 @@ const UI = {
       if (s.sl) {
         const el = $('u-' + s.sl); this.v[s.sl] = s.v;
         el.value = this.toPos(s, s.v); this.out(s);
+        if (s.step) el.addEventListener('keydown', e => {
+          const delta = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1}[e.key];
+          if (!delta || e.altKey || e.ctrlKey || e.metaKey) return;
+          e.preventDefault();
+          const next = clamp(+(this.v[s.sl] + delta * s.step).toFixed(10), s.min, s.max);
+          this.set(s.sl, next);
+          if (s.on) s.on(next);
+        });
         el.addEventListener('input', () => { this.v[s.sl] = this.fromPos(s, +el.value); this.out(s); if (s.on) s.on(this.v[s.sl]); });
       } else if (s.seg) {
         this.v[s.seg] = s.v; const box = $('u-' + s.seg);
@@ -438,10 +446,18 @@ const UI = {
   },
   toPos(s, v) { if (s.log) return Math.round(1000 * Math.log(v / s.min) / Math.log(s.max / s.min)); return Math.round(1000 * (v - s.min) / (s.max - s.min)); },
   fromPos(s, p) { let v = s.log ? s.min * Math.pow(s.max / s.min, p / 1000) : s.min + (s.max - s.min) * p / 1000; if (s.step) v = Math.round(v / s.step) * s.step; return +clamp(v, s.min, s.max).toFixed(10); },
-  out(s) { const o = $('u-o-' + s.sl); if (o) o.textContent = s.f ? s.f(this.v[s.sl]) : this.v[s.sl] + (s.u || ''); },
+  out(s) { const o = $('u-o-' + s.sl); if (o) o.textContent = s.f ? s.f(this.v[s.sl]) : this.v[s.sl] + (s.u || '');
+    const el = $('u-' + s.sl);
+    if (el && o) {
+      el.setAttribute('aria-valuetext', o.textContent);
+      el.parentElement.querySelectorAll('.nudge').forEach(b => {
+        b.disabled = el.disabled;
+        b.setAttribute('aria-label', (+b.dataset.n < 0 ? 'Decrease ' : 'Increase ') + el.labels[0].textContent);
+      });
+    } },
   set(id, v) { const s = this.S[id]; if (!s) return; if (s.sl) { this.v[id] = v; const el = $('u-' + id); if (el) el.value = this.toPos(s, v); this.out(s); } else if (s.seg) { this.v[id] = v; const box = $('u-' + id); if (box) box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v == String(v))); } },
   get(id) { return this.v[id]; },
-  en(id, on) { const s = this.S[id]; if (!s) return; if (s.sl) { const el = $('u-' + id); if (el) el.disabled = !on; } else if (s.seg) { const box = $('u-' + id); if (box) box.querySelectorAll('button').forEach(b => b.disabled = !on); } else { const el = $(id); if (el) el.disabled = !on; } },
+  en(id, on) { const s = this.S[id]; if (!s) return; if (s.sl) { const el = $('u-' + id); if (el) { el.disabled = !on; this.out(s); } } else if (s.seg) { const box = $('u-' + id); if (box) box.querySelectorAll('button').forEach(b => b.disabled = !on); } else { const el = $(id); if (el) el.disabled = !on; } },
   label(id, t) { const el = $(id); if (el) el.textContent = t; },
   st(html) { const e = $('u-st'); if (e) e.innerHTML = html; },
   goal(t, v) { const a = $('u-goal'), b = $('u-gv'); if (a && t != null) a.innerHTML = t; if (b && v != null) b.innerHTML = v; },
@@ -670,7 +686,7 @@ function cannonFly(o) {
     const gy = o.ground(nx);
     if (ny <= gy) { const fr = (y - o.ground(x)) / Math.max(1e-9, (y - o.ground(x)) - (ny - gy)); const lx = lerp(x, nx, fr), ly = lerp(y, ny, fr), lt = t - h + h * fr; pts.push([lt, lx, ly, lerp(vx, nvx, fr), lerp(vy, nvy, fr)]); return { pts, land: { t: lt, x: lx, y: ly }, hit, mhit, ymax, vx: lerp(vx, nvx, fr), vy: lerp(vy, nvy, fr) }; }
     x = nx; y = ny; vx = nvx; vy = nvy; if (y > ymax) ymax = y;
-    if (n % 2 === 0) pts.push([t, x, y, vx, vy]);
+    if (hit < 0 && n % 2 === 0) pts.push([t, x, y, vx, vy]);
     if (hit >= 0) { pts.push([t, x, y, vx, vy]); return { pts, land: { t, x, y }, hit, mhit, ymax, vx, vy, target: true }; }
   }
   return { pts, land: { t, x, y }, hit, mhit, ymax, vx, vy };

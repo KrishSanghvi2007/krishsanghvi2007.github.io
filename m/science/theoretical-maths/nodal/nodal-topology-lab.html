@@ -645,7 +645,7 @@
           <span>Threshold δ / max|f|</span>
           <strong id="deltaVal">0.08</strong>
         </div>
-        <input type="range" id="deltaSlider" min="0" max="0.50" step="0.01" value="0.08">
+        <input type="range" id="deltaSlider" aria-label="Amplitude threshold" min="0" max="0.50" step="0.01" value="0.08">
       </div>
     </div>
   </aside>
@@ -665,7 +665,7 @@
         When sand is scattered on a vibrating plate, the grains bounce away from moving antinodes and settle along the silent curves where the wave amplitude <em>w(x,y) = 0</em> (the <strong>nodal set</strong>). Those silent lines carve the plate into vibrating patches of opposite phase called <strong>nodal domains</strong>. Simply counting the raw number of patches (<em>ν</em>) is surprisingly fragile: a whisper-quiet ripple can punch dozens of tiny sign-changing pockets into a calm corridor, or a tiny nudge across a symmetry boundary can fracture four-way crossings, causing <em>ν</em> to jump wildly without meaningfully changing the wave's energy.
       </p>
       <p style="margin-top:6px;">
-        Weighting each patch by its share of the wave's vibrational energy <em>E<sub>i</sub></em> via <strong>Rényi diversity</strong> (<em>D<sub>1/2</sub></em> or <em>D<sub>1/3</sub></em>) and tracking peak-to-saddle lifetimes via <strong>0D persistence barcodes</strong> restores mathematical stability and ignores ghost ripples.
+        A tiny patch counts as much as a large one in the raw total. Rényi diversity gives more weight to patches where the squared displacement adds up to more. The bars show how far the amplitude threshold falls before peaks merge or reach zero. Counts and edge contacts are estimates from a grid.
       </p>
     </div>
 
@@ -766,7 +766,7 @@
   const state = {
     mode: 1,
     delta: 0.08,
-    ov: { sand: true, phase: true, contours: true, logAmp: false },
+    ov: { sand: !matchMedia("(prefers-reduced-motion: reduce)").matches, phase: true, contours: true, logAmp: false },
     m1: { bc: 'dirichlet', lam: 50, u: 0.34, v: 0.24 },
     m2: {
       preset: 'ripple',
@@ -891,7 +891,7 @@
     vis.fill(0);
     let cnt = 0;
     for (let i = 0; i < sz; i++) {
-      if (vis[i] || Math.abs(arr[i]) < 1e-6) continue;
+      if (vis[i] || Math.abs(arr[i]) <= 1e-6) continue;
       const pos = arr[i] > 0;
       cnt++;
       let h = 0, t = 0;
@@ -1476,6 +1476,8 @@
     domId.fill(0);
     const energies = [], isInt = [];
     let totE = 0, cnt = 0, intCnt = 0, intE = 0;
+    const rim = (state.mode === 1 && state.m1.bc === 'neumann') ||
+      (state.mode === 3 && state.m3.bc === 'free') ? 0 : 1;
     const thr = maxAbsW * 1e-7;
 
     for (let idx = 0; idx < GRID2; idx++) {
@@ -1492,7 +1494,7 @@
         const v = W[cur];
         e += v * v;
         const x = cur % GRID, y = (cur - x) / GRID;
-        if (x === 0 || x === GRID - 1 || y === 0 || y === GRID - 1) touches = true;
+        if (x <= rim || x >= GRID - 1 - rim || y <= rim || y >= GRID - 1 - rim) touches = true;
 
         if (x > 0 && domId[cur - 1] === 0 && (pos ? W[cur - 1] > thr : W[cur - 1] < -thr)) { domId[cur - 1] = cnt; bfsQ[t++] = cur - 1; }
         if (x < GRID - 1 && domId[cur + 1] === 0 && (pos ? W[cur + 1] > thr : W[cur + 1] < -thr)) { domId[cur + 1] = cnt; bfsQ[t++] = cur + 1; }
@@ -2059,6 +2061,8 @@
     const eq = document.getElementById('eqLabel');
     const mt = document.getElementById('miniTitle');
     const mh = document.getElementById('miniHint');
+    miniCanvas.tabIndex = state.mode === 1 ? 0 : -1;
+    miniCanvas.setAttribute('aria-label', state.mode === 1 ? 'Mode mixture, arrow keys' : 'Mode plot');
 
     if (state.mode === 1) {
       const mStr = state.m1.lam === 50 ? '(1,7),(7,1),(5,5)' : '(1,8),(8,1),(4,7)';
@@ -2097,24 +2101,24 @@
         ${p === 'ripple' ? `
           <div class="ctrl-row">
             <div class="ctrl-label mono"><span>Even Ripple Freq K</span><strong id="m2Kv">${state.m2.K}</strong></div>
-            <input type="range" id="m2Ks" min="8" max="20" step="2" value="${state.m2.K}">
+            <input type="range" id="m2Ks" aria-label="Ripple frequency" min="8" max="20" step="2" value="${state.m2.K}">
           </div>
           <div class="ctrl-row">
             <div class="ctrl-label mono"><span>Ripple Amp ε</span><strong id="m2ev">${state.m2.eps.toFixed(3)}</strong></div>
-            <input type="range" id="m2es" min="0" max="0.200" step="0.005" value="${state.m2.eps}">
+            <input type="range" id="m2es" aria-label="Ripple amplitude" min="0" max="0.200" step="0.005" value="${state.m2.eps}">
           </div>
         ` : ''}
         ${p === 'random' ? `
           <div class="ctrl-row">
             <div class="ctrl-label mono"><span>Bandwidth η</span><strong id="m2rv">${state.m2.eta.toFixed(2)}</strong></div>
-            <input type="range" id="m2rs" min="0.05" max="1.00" step="0.05" value="${state.m2.eta}">
+            <input type="range" id="m2rs" aria-label="Bandwidth" min="0.05" max="1.00" step="0.05" value="${state.m2.eta}">
           </div>
           <button class="btn-accent" id="m2ResBtn">Resample Random Wave</button>
         ` : ''}
         ${p === 'stern' ? `
           <div class="ctrl-row">
             <div class="ctrl-label mono"><span>Mixing s</span><strong id="m2sv">${state.m2.sternS.toFixed(2)}</strong></div>
-            <input type="range" id="m2ss" min="-1" max="1" step="0.02" value="${state.m2.sternS}">
+            <input type="range" id="m2ss" aria-label="Mixing" min="-1" max="1" step="0.02" value="${state.m2.sternS}">
           </div>
         ` : ''}
         ${p === 'packing' ? `
@@ -2163,12 +2167,12 @@
           </div>
           <div class="ctrl-row">
             <div class="ctrl-label mono"><span>Poisson Ratio σ</span><strong id="m3sv">${state.m3.sigma.toFixed(2)}</strong></div>
-            <input type="range" id="m3ss" min="0" max="0.49" step="0.01" value="${state.m3.sigma}">
+            <input type="range" id="m3ss" aria-label="Poisson ratio" min="0" max="0.49" step="0.01" value="${state.m3.sigma}">
           </div>
         `}
         <div class="ctrl-row">
           <div class="ctrl-label mono"><span>Elastic Mode k</span><strong id="m3kv">${state.m3.k}</strong></div>
-          <input type="range" id="m3ks" min="1" max="12" step="1" value="${state.m3.k}">
+          <input type="range" id="m3ks" aria-label="Plate mode" min="1" max="12" step="1" value="${state.m3.k}">
         </div>
       `;
       box.querySelectorAll('[data-bc]').forEach(b => b.addEventListener('click', () => { state.m3.bc = b.dataset.bc; buildControls(); recompute(); }));
@@ -2178,6 +2182,7 @@
         state.m3.k = 1;
         state.ov.logAmp = true;
         document.getElementById('ovLogAmp').classList.add('active');
+        document.getElementById('ovLogAmp').setAttribute('aria-pressed', 'true');
         buildControls(); recompute();
       });
       const ss = document.getElementById('m3ss');
@@ -2191,11 +2196,11 @@
       box.innerHTML = `
         <div class="ctrl-row">
           <div class="ctrl-label mono"><span>Perturbation ε</span><strong id="m4ev">${state.m4.eps.toFixed(0)}</strong></div>
-          <input type="range" id="m4es" min="0" max="120" step="1" value="${state.m4.eps}">
+          <input type="range" id="m4es" aria-label="Potential strength" min="0" max="120" step="1" value="${state.m4.eps}">
         </div>
         <div class="ctrl-row">
           <div class="ctrl-label mono"><span>Quantum State k</span><strong id="m4kv">${state.m4.k}</strong></div>
-          <input type="range" id="m4ks" min="1" max="18" step="1" value="${state.m4.k}">
+          <input type="range" id="m4ks" aria-label="Quantum mode" min="1" max="18" step="1" value="${state.m4.k}">
         </div>
       `;
       document.getElementById('m4es').addEventListener('input', e => { state.m4.eps = Number(e.target.value); document.getElementById('m4ev').textContent = state.m4.eps.toFixed(0); recompute(); });
@@ -2228,8 +2233,10 @@
 
     [['ovSand', 'sand'], ['ovPhase', 'phase'], ['ovContours', 'contours'], ['ovLogAmp', 'logAmp']].forEach(([id, key]) => {
       const el = document.getElementById(id);
+      el.classList.toggle('active', state.ov[key]);
+      el.setAttribute('aria-pressed', String(state.ov[key]));
       el.addEventListener('click', () => {
-        state.ov[key] = !state.ov[key];
+        state.ov[key] = !state.ov[key]; el.setAttribute('aria-pressed', String(state.ov[key]));
         el.classList.toggle('active', state.ov[key]);
         if (key === 'logAmp' || key === 'phase') updatePhaseBuffer();
       });
@@ -2275,7 +2282,7 @@
         let u = (lx - r.width * 0.5) / (sz * 0.5);
         let v = -(ly - r.height * 0.5) / (sz * 0.5);
         const rad = Math.hypot(u, v);
-        if (rad > 0.995) { u = u / rad * 0.995; v = v / rad * 0.995; }
+        if (rad > 1) { u /= rad; v /= rad; }
         state.m1.u = u; state.m1.v = v;
         recompute();
       } else if (state.mode === 4) {
@@ -2294,6 +2301,16 @@
         recompute();
       }
     };
+    window.addEventListener('pointercancel', () => { pDown = mDown = bDown = false; });
+    miniCanvas.addEventListener('keydown', e => {
+      if (state.mode !== 1 || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      let u = state.m1.u + .05 * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft'));
+      let v = state.m1.v + .05 * ((e.key === 'ArrowUp') - (e.key === 'ArrowDown'));
+      const scale = Math.max(1, Math.hypot(u, v));
+      state.m1.u = u / scale; state.m1.v = v / scale;
+      recompute();
+    });
     miniCanvas.addEventListener('pointerdown', e => { mDown = true; onMini(e); });
     miniCanvas.addEventListener('pointermove', e => { if (mDown && state.mode === 1) onMini(e); });
 

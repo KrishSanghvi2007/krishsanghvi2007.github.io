@@ -72,7 +72,7 @@
     --paper: #f7f2e8; 
     --paper-dark: #ece6d6;
     --grid: rgba(28,26,23,.06);
-    --sperm: #2e8b57; /* Pathway Hit / Green */
+    --sperm: #166b40; /* Pathway Hit / Green */
     --female: #b23b4e; /* DE / Upregulated / Red */
     --male: #2f6690; /* Downregulated / Blue */
     --border: rgba(28,26,23,.2);
@@ -160,10 +160,12 @@
     background: linear-gradient(0deg, var(--grid) 1px, transparent 1px) 0 0/100% 30px,
                 linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/30px 100%, 
                 var(--paper);
-    height: 400px;
+    height: 400px;display:flex;flex-direction:column
   }
 
-  canvas { display: block; width: 100%; height: 100%; }
+  canvas { display: block; width: 100%; height: 0; flex:1; min-height:0 }
+  .sub-tab-wrapper{flex-wrap:wrap;gap:8px}.visual-column,.sidebar,.seg button{min-width:0}.seg button{overflow-wrap:anywhere;padding:8px}.seg button:focus-visible{outline:3px solid #d48d16;outline-offset:-4px}
+  @media(prefers-reduced-motion:reduce){button{transition:none!important}}
 
   /* Stats Panel Row below the Canvas */
   .stats-panel-row {
@@ -216,7 +218,7 @@
     padding: 12px 14px;
     cursor: pointer;
     color: var(--ink);
-    opacity: 0.6;
+    opacity: 0.8;
     transition: all 0.2s;
   }
   .step-btn:first-child { border-radius: 3px 3px 0 0; }
@@ -270,9 +272,7 @@
   <header>
     <span class="eyebrow">Transcriptomics · Pathway Enrichment · Statistical Biology</span>
     <h1>Interpreting Biological Pathways: ORA vs GSEA</h1>
-    <p class="sub">How do we know if a specific biological process is changed in our experiment? 
-    Explore <b>Over-Representation Analysis (ORA)</b> and <b>Gene Set Enrichment Analysis (GSEA)</b>. 
-    Compare a statistically significant pathway signature with a non-significant (N.S.) baseline scenario.</p>
+    <p class="sub">Which genes stand out together? <b>Over-representation analysis (ORA)</b> counts selected genes. <b>Gene set enrichment analysis (GSEA)</b> uses the ranks. Each example uses simulated data. A pattern in gene expression alone can’t establish pathway activity.</p>
   </header>
 
   <div class="controls">
@@ -288,25 +288,25 @@
       <div class="sub-tab-wrapper">
         <div class="sub-tab-title">Pathway Target Option</div>
         <div class="seg">
-          <button aria-pressed="true" onclick="switchOraSubTab('sig', this)">Significant GO Term</button>
-          <button aria-pressed="false" onclick="switchOraSubTab('ns', this)">N.S. GO Term</button>
+          <button aria-pressed="true" onclick="switchOraSubTab('sig', this)">Clustered set</button>
+          <button aria-pressed="false" onclick="switchOraSubTab('ns', this)">Scattered set</button>
         </div>
       </div>
       
       <div class="stagewrap">
         <div class="legend">
           <span><i class="dot" style="background:rgba(28,26,23,.3)"></i> Background Genes</span>
-          <span><i class="dot" style="background:var(--female)"></i> Differentially Expressed (DE)</span>
+          <span><i class="dot" style="background:var(--female)"></i> Selected increases</span>
           <span><i class="dot" style="border:1.5px solid var(--sperm); background:transparent"></i> Pathway Gene</span>
         </div>
-        <canvas id="ora-canvas"></canvas>
+        <canvas role="img" aria-label="Volcano plot of simulated gene changes" id="ora-canvas"></canvas>
       </div>
 
       <!-- Hypergeometric Table Results Box (Placed below figure) -->
       <div id="ora-results-panel" class="stats-panel-row">
         <div class="stats-info">
           <strong>Fisher's Exact / Hypergeometric Test</strong>
-          <p style="margin: 0; opacity: 0.8;">The statistical test evaluates if the overlap between our selected DE genes and the pathway set is larger than would be expected by random chance. If so, we reject the null hypothesis.</p>
+          <p style="margin: 0; opacity: 0.8;">If every selection of this size from the 1,000 tested genes were equally likely, how often would we see at least this much overlap? We use 0.05 for one planned test. Testing many pathways calls for a multiple testing correction.</p>
         </div>
         <div class="stats-data-box">
           <table class="hyper">
@@ -319,25 +319,25 @@
             </thead>
             <tbody>
               <tr>
-                <th class="hl-de">Sig DE</th>
+                <th class="hl-de">Selected</th>
                 <td id="t-k" class="hl-hit">0</td>
                 <td id="t-de-not">0</td>
               </tr>
               <tr>
-                <th>Not DE</th>
+                <th>Other</th>
                 <td id="t-path-not">0</td>
                 <td id="t-not-not">0</td>
               </tr>
             </tbody>
           </table>
-          <p style="text-align:center; margin:10px 0 0 0; font-family: 'IBM Plex Mono', monospace; font-size:12px; font-weight:bold;" id="ora-p-val">p-value = 0.00014 **</p>
+          <p style="text-align:center; margin:10px 0 0 0; font-family: 'IBM Plex Mono', monospace; font-size:12px; font-weight:bold;" id="ora-p-val"></p>
         </div>
       </div>
     </div>
 
     <div class="sidebar">
       <div class="step-controls" id="ora-steps">
-        <button class="step-btn" aria-pressed="true" onclick="oraSim.setStep(0)">1. Volcano Plot (Raw Data)</button>
+        <button class="step-btn" aria-pressed="true" onclick="oraSim.setStep(0)">1. Volcano Plot (Simulated data)</button>
         <button class="step-btn" aria-pressed="false" onclick="oraSim.setStep(1)">2. Apply Arbitrary Cutoffs (Log2FC & FDR)</button>
         <button class="step-btn" aria-pressed="false" onclick="oraSim.setStep(2)">3. Highlight Specific Pathway</button>
         <button class="step-btn" aria-pressed="false" onclick="oraSim.setStep(3)">4. Over-Representation Analysis</button>
@@ -352,8 +352,8 @@
       <div class="sub-tab-wrapper">
         <div class="sub-tab-title">Pathway Target Option</div>
         <div class="seg">
-          <button aria-pressed="true" onclick="switchGseaSubTab('sig', this)">Significant GO Term</button>
-          <button aria-pressed="false" onclick="switchGseaSubTab('ns', this)">N.S. GO Term</button>
+          <button aria-pressed="true" onclick="switchGseaSubTab('sig', this)">Clustered set</button>
+          <button aria-pressed="false" onclick="switchGseaSubTab('ns', this)">Scattered set</button>
         </div>
       </div>
 
@@ -364,22 +364,22 @@
           <span><i class="dot" style="border-radius:0; width:2px; height:10px; background:var(--sperm)"></i> Pathway Hit</span>
           <span><svg width="20" height="10"><path d="M2 8 Q10 2 18 8" stroke="#2e8b57" fill="none" stroke-width="1.5"/></svg> Running Score</span>
         </div>
-        <canvas id="gsea-canvas"></canvas>
+        <canvas role="img" aria-label="Ranked genes and running enrichment score" id="gsea-canvas"></canvas>
       </div>
 
       <!-- GSEA Score Panel Box (Placed below figure) -->
       <div id="gsea-results-panel" class="stats-panel-row">
         <div class="stats-info">
           <strong>Enrichment Metrics</strong>
-          <p style="margin: 0; opacity: 0.8;">The Running Enrichment Score rises when matching target genes (hits) and falls for non-target genes. Normalisation accounts for differences in pathway size by comparing the score with a null distribution built by permutation (shuffling the sample labels, or drawing random gene sets of the same size).</p>
+          <p style="margin: 0; opacity: 0.8;">In this unweighted version every hit adds the same amount. Every miss takes a smaller step down for these sets. The largest departure from zero gives the signed score. A negative score points to the right.</p>
         </div>
         <div class="stats-data-box" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center;">
           <div>
             <div class="metric-label">Enrichment Score (ES)</div>
-            <div class="metric-val" style="color: var(--sperm);" id="gsea-es-val">0.000</div>
+            <div class="metric-val" style="color: var(--sperm);" id="gsea-es-val">--</div>
           </div>
           <div>
-            <div class="metric-label">Normalized Score (NES)</div>
+            <div class="metric-label">Normalised Score (NES)</div>
             <div class="metric-val" style="color: var(--ink);" id="gsea-nes-val">--</div>
           </div>
         </div>
@@ -391,7 +391,7 @@
         <button class="step-btn" aria-pressed="true" onclick="gseaSim.setStep(0)">1. Rank All Genes</button>
         <button class="step-btn" aria-pressed="false" onclick="gseaSim.setStep(1)">2. Locate Pathway Genes (Hits)</button>
         <button class="step-btn" aria-pressed="false" onclick="gseaSim.setStep(2)">3. Calculate Running Score</button>
-        <button class="step-btn" aria-pressed="false" onclick="gseaSim.setStep(3)">4. Size Normalization (NES)</button>
+        <button class="step-btn" aria-pressed="false" onclick="gseaSim.setStep(3)">4. Size Normalisation (NES)</button>
       </div>
       <div class="info-box" id="gsea-desc"></div>
     </div>
@@ -416,8 +416,8 @@ const DPR = window.devicePixelRatio || 1;
 function setupCanvas(id) {
   const canvas = document.getElementById(id);
   const ctx = canvas.getContext('2d');
-  const rect = canvas.parentElement.getBoundingClientRect();
-  const legendHeight = 40; 
+  const rect = canvas.getBoundingClientRect();
+  const legendHeight = rect.height-canvas.clientHeight; 
   canvas.width = rect.width * DPR;
   canvas.height = (rect.height - legendHeight) * DPR;
   ctx.scale(DPR, DPR);
@@ -432,40 +432,48 @@ function txt(ctx, text, x, y, size=11, align='left') {
 
 // Texts for ORA
 const ORA_TEXTS_SIG = [
-  "<h3>1. Volcano Plot</h3>Every point is a gene. The x-axis shows the magnitude of change (Log2 Fold Change). The y-axis shows statistical significance (-Log10 FDR). Most genes don't change much and cluster at the bottom center.",
-  "<h3>2. Apply Cutoffs</h3>We apply strict cutoffs (e.g., Log2FC > 1.0 and FDR < 0.05) to isolate a list of <b>Differentially Expressed (DE)</b> genes (shaded red).",
-  "<h3>3. Highlight Significant Pathway</h3>We highlight the target Pathway genes in green. Notice how they are densely packed in the top-right DE region, indicating strong coordination with our treatment.",
-  "<h3>4. Hypergeometric Test (Enriched)</h3>The contingency table below calculates the probability of this distribution. Because the overlap of pathway genes within the DE set is significantly higher than expected by chance, we get a very small p-value (shown under the table)."
+ "<h3>1. Volcano plot</h3>Each dot is a gene. Increases lie on the right, decreases on the left. Higher dots have smaller adjusted p-values.",
+ "<h3>2. Select increases</h3>Red dots more than doubled in expression and have an FDR-adjusted p-value below 0.05. Which large changes did we leave out?",
+ "<h3>3. Find the set</h3>Many green rings lie in the shaded corner. How many of the 50 would land there by chance?",
+ "<h3>4. Count the overlap</h3>Compare the observed count with the expected count below. The p-value includes even larger overlaps."
 ];
-
-const ORA_TEXTS_NS = [
-  "<h3>1. Volcano Plot</h3>Every point is a gene. The background gene topology of expression remains identical to the significant scenario.",
-  "<h3>2. Apply Cutoffs</h3>We select the exact same set of DE genes using standard Log2FC > 1.0 and FDR < 0.05 criteria.",
-  "<h3>3. Highlight Non-Significant Pathway</h3>We highlight a non-significant pathway set. Notice how the green pathway circles are scattered randomly across the entire plot, showing no bias toward the treatment-affected regions.",
-  "<h3>4. Hypergeometric Test (No Enrichment)</h3>The contingency table shows that the pathway genes are found in the DE set in a ratio completely consistent with background noise. The hypergeometric calculation yields a large, non-significant p-value (shown under the table)."
-];
-
-// Texts for GSEA
+const ORA_TEXTS_NS = [...ORA_TEXTS_SIG];
+ORA_TEXTS_NS[2]="<h3>3. Find the set</h3>The dots stay put. Only the 50 green rings change. How many now surround a red dot?";
 const GSEA_TEXTS_SIG = [
-  "<h3>1. Rank All Genes</h3>Instead of applying hard thresholds, we sort all genes from upregulated (left, red) to downregulated (right, blue) using their expression statistics.",
-  "<h3>2. Locate Pathway Genes (Upregulated Pathway)</h3>The green barcode ticks represent our pathway genes. They are heavily clustered near the top of the list on the left.",
-  "<h3>3. Running Enrichment Score (Significant Walk)</h3>We trace down the ranked list. The frequent hits on the left trigger rapid steps <b>UP</b>, causing the score to climb to a high peak (Enrichment Score = 0.528) before dropping.",
-  "<h3>4. Size Normalization (NES)</h3>Even random gene sets of this size can drift. We calculate the Normalized Enrichment Score (NES) by scaling against the random envelope. This pathway achieves a high, significant NES of 2.15."
+ "<h3>1. Rank all genes</h3>Imagine 1,000 genes ordered by a signed statistic from strongest increase to strongest decrease.",
+ "<h3>2. Find the hits</h3>Where do the 40 green marks bunch together?",
+ "<h3>3. Follow the score</h3>Early hits lift the line. By the end the gains and losses must cancel. Where is the line furthest from zero?",
+ "<h3>4. Compare like with like</h3>We divide the score by the mean magnitude of scores with the same sign among 1,000 random sets of this size. The grey band spans two standard deviations either side of zero at each rank. NES measures relative size. It isn’t a p-value."
 ];
-
-const GSEA_TEXTS_NS = [
-  "<h3>1. Rank All Genes</h3>The entire transcriptome is ranked from upregulated to downregulated, exactly as before.",
-  "<h3>2. Locate Pathway Genes (Large, Scattered Pathway)</h3>This pathway contains <b>many more genes (250)</b>. Crucially, they are distributed uniformly across the entire rank spectrum rather than clustering on one side.",
-  "<h3>3. Running Enrichment Score (Flat Walk)</h3>Because the hits are distributed evenly, the upward steps (hits) and downward steps (misses) balance out. The random walk oscillates tightly around zero, producing a very low Enrichment Score (ES = 0.076).",
-  "<h3>4. Size Normalization (N.S. Result)</h3>Even with 250 genes, the walk remains entirely within the random background permutation envelope (gray area). Scaling against this yields a non-significant NES (0.88)."
-];
+const GSEA_TEXTS_NS = [...GSEA_TEXTS_SIG];
+GSEA_TEXTS_NS[1]="<h3>2. Find the hits</h3>These 250 hits are scattered along the same ranks.";
+GSEA_TEXTS_NS[2]="<h3>3. Follow the score</h3>More hits mean smaller upward steps. Does the largest excursion go above or below zero?";
+function generator(seed){
+ return ()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+}
+function walk(n,hits,path){
+ const k=hits.size;
+ if(!k||k>=n)throw RangeError('Need both hits and misses');
+ let count=0,es=0;
+ for(let i=0;i<n;i++){
+   if(hits.has(i)) count++;
+   const value=(count*n-(i+1)*k)/(k*(n-k));
+   if(path)path.push(value);
+   if(Math.abs(value)>Math.abs(es))es=value;
+ }
+ return es;
+}
+function band(i,n,k){
+ const t=i/n;
+ return 2*n*Math.sqrt(t*(1-t)/(k*(n-k)*(n-1)));
+}
 
 // --- ORA SIMULATION ---
 class ORASimulation {
   constructor() {
     const { canvas, ctx, w, h } = setupCanvas('ora-canvas');
     this.canvas = canvas; this.ctx = ctx; this.w = w; this.h = h;
-    this.step = 0; this.progress = 0; this.animReq = null;
+    this.step = 0; this.progress = 1; this.animReq = null;
     this.type = 'sig'; // 'sig' or 'ns'
     this.generateData();
     this.render();
@@ -473,7 +481,7 @@ class ORASimulation {
   }
 
   generateData() {
-    this.genes = [];
+    this.genes = []; const random=generator(22);
     const TOTAL = 1000, PATHWAY_SIZE = 50;
     this.maxX = 4; this.maxY = 6;
     
@@ -483,22 +491,23 @@ class ORASimulation {
     for (let i = 0; i < TOTAL; i++) {
       let isPathway = i < PATHWAY_SIZE;
       
-      let u = 1 - Math.random(), v = Math.random();
+      let u = 1 - random(), v = random();
       let z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
       
       let log2fc = z * 1.0;
-      let pval_base = Math.abs(log2fc) * Math.random() * 2 + Math.random();
+      let pval_base = Math.abs(log2fc) * random() * 2 + random();
       
-      if (isPathway && this.type === 'sig') {
+      if (isPathway) {
         log2fc = Math.abs(z * 1.2) + 0.5; // shift right
-        pval_base = log2fc * 1.5 + Math.random(); // shift up
+        pval_base = log2fc * 1.5 + random(); // shift up
       }
 
+      this.maxX=Math.max(this.maxX,Math.abs(log2fc));this.maxY=Math.max(this.maxY,pval_base);
       let y = pval_base;
-      if (y < 0) y = Math.random() * 0.5;
+      if (y < 0) y = random() * 0.5;
       if (y > this.maxY) y = this.maxY - 0.1;
       
-      let isDE = (log2fc > 1.0 && y > 1.3);
+      let isDE = (log2fc > 1.0 && y > -Math.log10(.05));
       
       if (isDE) this.n++;
 
@@ -516,7 +525,7 @@ class ORASimulation {
       // Non-significant: select 50 random genes from the background
       let indices = [];
       while(indices.length < PATHWAY_SIZE) {
-        let randIdx = Math.floor(Math.random() * TOTAL);
+        let randIdx = Math.floor(random() * TOTAL);
         if(!indices.includes(randIdx)) {
           indices.push(randIdx);
           this.genes[randIdx].isPathway = true;
@@ -526,10 +535,10 @@ class ORASimulation {
     }
 
     // Populate contingency table values
-    document.getElementById('t-k').innerText = this.k;
-    document.getElementById('t-de-not').innerText = this.n - this.k;
-    document.getElementById('t-path-not').innerText = this.K - this.k;
-    document.getElementById('t-not-not').innerText = (this.N - this.n) - (this.K - this.k);
+    document.getElementById('t-k').textContent = this.k;
+    document.getElementById('t-de-not').textContent = this.n - this.k;
+    document.getElementById('t-path-not').textContent = this.K - this.k;
+    document.getElementById('t-not-not').textContent = (this.N - this.n) - (this.K - this.k);
     
     // Set p-value display
     // one-sided hypergeometric (Fisher's exact) p-value, P(X >= k), computed from this table
@@ -537,18 +546,18 @@ class ORASimulation {
     const lc = (n, r) => lf[n] - lf[r] - lf[n - r];
     let p = 0;
     for (let x = this.k; x <= Math.min(this.K, this.n); x++) p += Math.exp(lc(this.K, x) + lc(this.N - this.K, this.n - x) - lc(this.N, this.n));
-    p = Math.min(1, p);
+    this.p = p = Math.min(1, p);
     const shown = p < 1e-4 ? p.toExponential(1).replace(/e([+-]?\d+)/, (_, e) => ` × 10<sup>${+e}</sup>`) : p.toFixed(p < 0.01 ? 4 : 3);
-    document.getElementById('ora-p-val').innerHTML = p < 0.05
+    document.getElementById('ora-p-val').innerHTML = 'Expected overlap '+(this.n*this.K/this.N).toFixed(2)+'<br>'+ (p < 0.05
       ? `p-value = ${shown} <span style='color:var(--sperm)'>${p < 0.001 ? '***' : p < 0.01 ? '**' : '*'} (Sig)</span>`
-      : `p-value = ${shown} <span style='color:var(--female)'> (N.S.)</span>`;
+      : `p-value = ${shown} <span style='color:var(--female)'> (N.S.)</span>`);
   }
 
-  mapX(val) { return (this.w / 2) + (val / this.maxX) * (this.w / 2 * 0.85); }
+  mapX(val) { return (this.w / 2) + (val / this.maxX) * (this.w / 2 - 34); }
   mapY(val) { return this.h - 40 - (val / this.maxY) * (this.h - 70); }
 
   setStep(s) {
-    this.step = s; this.progress = 0;
+    cancelAnimationFrame(this.animReq);this.step = s; this.progress = matchMedia('(prefers-reduced-motion:reduce)').matches ? .999 : 0;
     const btns = document.querySelectorAll('#ora-steps .step-btn');
     btns.forEach((b, i) => b.setAttribute('aria-pressed', i === s));
     
@@ -596,9 +605,8 @@ class ORASimulation {
       ctx.strokeStyle = C.de;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      let cutX = this.mapX(1), cutX2 = this.mapX(-1), cutY = this.mapY(1.3);
+      let cutX = this.mapX(1), cutY = this.mapY(-Math.log10(.05));
       ctx.moveTo(cutX, this.h - 40); ctx.lineTo(cutX, 20); 
-      ctx.moveTo(cutX2, this.h - 40); ctx.lineTo(cutX2, 20); 
       ctx.moveTo(30, cutY); ctx.lineTo(this.w - 30, cutY); 
       ctx.stroke();
       ctx.restore();
@@ -606,7 +614,6 @@ class ORASimulation {
       // Shade DE region
       ctx.fillStyle = "rgba(178, 59, 78, 0.05)"; 
       ctx.fillRect(cutX, 20, this.w - 30 - cutX, cutY - 20);
-      ctx.fillRect(30, 20, cutX2 - 30, cutY - 20);
     }
 
     // Points
@@ -651,7 +658,7 @@ class GSEASimulation {
   constructor() {
     const { canvas, ctx, w, h } = setupCanvas('gsea-canvas');
     this.canvas = canvas; this.ctx = ctx; this.w = w; this.h = h;
-    this.step = 0; this.progress = 0; this.animReq = null;
+    this.step = 0; this.progress = 1; this.animReq = null;
     this.type = 'sig'; 
     this.generateData();
     this.render();
@@ -659,52 +666,50 @@ class GSEASimulation {
   }
 
   generateData() {
-    this.TOTAL = 1000;
+    const random=generator(127);this.TOTAL = 1000;
     this.PATHWAY_SIZE = (this.type === 'sig') ? 40 : 250; // NS has many many genes
     this.hits = new Set();
     
     if (this.type === 'sig') {
       while(this.hits.size < this.PATHWAY_SIZE) {
-        let idx = Math.floor(Math.pow(Math.random(), 2.5) * this.TOTAL);
+        let idx = Math.floor(Math.pow(random(), 2.5) * this.TOTAL);
         this.hits.add(idx);
       }
     } else {
       // NS: randomly scatter hits uniformly across the whole rank
       while(this.hits.size < this.PATHWAY_SIZE) {
-        let idx = Math.floor(Math.random() * this.TOTAL);
+        let idx = Math.floor(random() * this.TOTAL);
         this.hits.add(idx);
       }
     }
     
     this.esArray = [];
-    let runningES = 0, maxES = 0;
-    let pHit = Math.sqrt((this.TOTAL - this.PATHWAY_SIZE) / this.PATHWAY_SIZE) / this.TOTAL * 5; 
-    let pMiss = Math.sqrt(this.PATHWAY_SIZE / (this.TOTAL - this.PATHWAY_SIZE)) / this.TOTAL * 5;
-
-    for(let i=0; i<this.TOTAL; i++) {
-      if(this.hits.has(i)) runningES += pHit;
-      else runningES -= pMiss;
-      if(runningES > maxES) maxES = runningES;
-      this.esArray.push(runningES);
+    this.maxES=walk(this.TOTAL,this.hits,this.esArray);
+    const draw=generator(409),k=this.PATHWAY_SIZE,n=this.TOTAL;
+    let sum=0,count=0;
+    for(let j=0;j<1000;j++){
+      const set=new Set();
+      while(set.size<k)set.add(Math.floor(draw()*n));
+      const score=walk(n,set);
+      if(score*this.maxES>0){sum+=Math.abs(score);count++}
     }
-    
-    this.maxES = maxES;
-    this.nes = (this.type === 'sig') ? 2.15 : 0.88; 
+    this.nes=this.maxES*count/sum;
   }
 
   setStep(s) {
-    this.step = s; this.progress = 0;
+    cancelAnimationFrame(this.animReq);this.step = s; this.progress = matchMedia('(prefers-reduced-motion:reduce)').matches ? .999 : 0;
     const btns = document.querySelectorAll('#gsea-steps .step-btn');
     btns.forEach((b, i) => b.setAttribute('aria-pressed', i === s));
     
     const textArray = (this.type === 'sig') ? GSEA_TEXTS_SIG : GSEA_TEXTS_NS;
     document.getElementById('gsea-desc').innerHTML = textArray[s];
     
+    document.getElementById('gsea-es-val').textContent=s===3?this.maxES.toFixed(3):'--';
     if (s === 3) {
-      document.getElementById('gsea-nes-val').innerText = this.nes.toFixed(2) + (this.type === 'sig' ? " (Sig)" : " (N.S.)");
-      document.getElementById('gsea-nes-val').style.color = (this.type === 'sig') ? "var(--sperm)" : "var(--female)";
+      document.getElementById('gsea-nes-val').textContent = this.nes.toFixed(2);
+      document.getElementById('gsea-nes-val').style.color='var(--ink)';
     } else {
-      document.getElementById('gsea-nes-val').innerText = "--";
+      document.getElementById('gsea-nes-val').textContent = "--";
       document.getElementById('gsea-nes-val').style.color = "var(--ink)";
     }
 
@@ -716,12 +721,12 @@ class GSEASimulation {
       this.progress += 0.02; 
       if (this.progress > 1) this.progress = 1;
       
-      if (this.step >= 2) {
-        let drawIdx = Math.floor(this.progress * this.TOTAL);
+      if (this.step === 2) {
+        let drawIdx = Math.floor(this.progress * this.TOTAL)-1;
         if (drawIdx >= this.TOTAL) drawIdx = this.TOTAL - 1;
         let maxSoFar = 0;
-        for(let i=0; i<=drawIdx; i++) if (this.esArray[i] > maxSoFar) maxSoFar = this.esArray[i];
-        document.getElementById('gsea-es-val').innerText = maxSoFar.toFixed(3);
+        for(let i=0; i<=drawIdx; i++) if (Math.abs(this.esArray[i]) > Math.abs(maxSoFar)) maxSoFar = this.esArray[i];
+        document.getElementById('gsea-es-val').textContent = maxSoFar.toFixed(3);
       }
 
       this.render();
@@ -735,7 +740,7 @@ class GSEASimulation {
 
     const padX = 50, padY = 40;
     const plotW = this.w - padX * 2, plotH = this.h - padY * 2;
-    const zeroY = padY + plotH * 0.6; 
+    const zeroY = padY + (plotH-45)/2, scale=(plotH-45)/1.2; 
 
     // Ranked List Gradient
     let p0 = (this.step === 0) ? easeInOut(this.progress) : 1;
@@ -760,7 +765,7 @@ class GSEASimulation {
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (let idx of this.hits) {
-        let x = padX + (idx / this.TOTAL) * plotW;
+        let x = padX + ((idx+1) / this.TOTAL) * plotW;
         ctx.moveTo(x, this.h - padY - 45);
         ctx.lineTo(x, this.h - padY - 30);
       }
@@ -789,22 +794,20 @@ class GSEASimulation {
         ctx.fillStyle = `rgba(28, 26, 23, ${p3 * 0.08})`; 
         ctx.beginPath();
         ctx.moveTo(padX, zeroY);
-        // Envelope scaled slightly based on dataset size logic
-        let envMultiplier = (this.type === 'sig') ? 0.15 : 0.08;
         for(let i=0; i<this.TOTAL; i++) {
-          let x = padX + (i / this.TOTAL) * plotW;
-          let envY = Math.sin((i/this.TOTAL) * Math.PI) * envMultiplier;
-          ctx.lineTo(x, zeroY - envY * plotH);
+          let x = padX + ((i+1) / this.TOTAL) * plotW;
+          let envY = band(i+1,this.TOTAL,this.PATHWAY_SIZE);
+          ctx.lineTo(x, zeroY - envY * scale);
         }
         for(let i=this.TOTAL-1; i>=0; i--) {
-          let x = padX + (i / this.TOTAL) * plotW;
-          let envY = Math.sin((i/this.TOTAL) * Math.PI) * envMultiplier;
-          ctx.lineTo(x, zeroY + envY * plotH);
+          let x = padX + ((i+1) / this.TOTAL) * plotW;
+          let envY = band(i+1,this.TOTAL,this.PATHWAY_SIZE);
+          ctx.lineTo(x, zeroY + envY * scale);
         }
         ctx.fill();
 
         ctx.fillStyle = `rgba(28, 26, 23, ${p3 * 0.6})`;
-        txt(ctx, "Random Shuffling Envelope (Permutation Boundary)", padX + plotW/2, zeroY + 35, 11, "center");
+        txt(ctx, "Random sets (±2 SD)", padX + plotW/2, 18, 11, "center");
       }
 
       // Actual Score Path
@@ -813,8 +816,8 @@ class GSEASimulation {
       ctx.beginPath();
       ctx.moveTo(padX, zeroY);
       for(let i=0; i<drawLimit; i++) {
-        let x = padX + (i / this.TOTAL) * plotW;
-        let y = zeroY - (this.esArray[i] * plotH); 
+        let x = padX + ((i+1) / this.TOTAL) * plotW;
+        let y = zeroY - (this.esArray[i] * scale); 
         ctx.lineTo(x, y);
       }
       ctx.stroke();
@@ -863,8 +866,8 @@ function switchGseaSubTab(mode, btn) {
 }
 
 function resizeSim(sim) {
-  const rect = sim.canvas.parentElement.getBoundingClientRect();
-  const legendHeight = 40;
+  const rect = sim.canvas.getBoundingClientRect();
+  const legendHeight = rect.height-sim.canvas.clientHeight;
   sim.canvas.width = rect.width * DPR;
   sim.canvas.height = (rect.height - legendHeight) * DPR;
   sim.w = rect.width; sim.h = rect.height - legendHeight;

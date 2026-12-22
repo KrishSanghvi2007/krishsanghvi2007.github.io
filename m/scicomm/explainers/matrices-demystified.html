@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Matrices Demystified — An Interactive Visual Guide</title>
+  <title>Matrices Demystified, An Interactive Visual Guide</title>
   <style>
     /* ==========================================================================
        DESIGN TOKENS & EDITORIAL THEME
@@ -670,6 +670,16 @@
         grid-template-columns: 1fr;
       }
     }
+    .panel{--c-v:#914200;--c-i:#b82020;--c-j:#066848;--c-av:#2059b0}
+    .tag-j,.mat-input-grid input.col-j{color:#066848}
+    .tag-i{color:#b82020}.tag-v{color:#914200}
+    .hud-btn{background:#2059b0}.sidebar-label{color:#57534e}
+    .canvas-hud-bottom,.top-bar{flex-wrap:wrap}
+    .canvas-hud-bottom{width:max-content;justify-content:center;border-radius:16px}
+    input[type=range]{min-width:65px}
+    :focus-visible,.mat-input-grid input:focus-visible{outline:3px solid #377bdb;outline-offset:2px}
+    canvas:focus-visible{outline-offset:-4px}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
 </head>
 <body>
@@ -680,7 +690,7 @@
         <div class="brand-icon">[A]</div>
         <div>
           <div class="brand-title">Matrices Demystified</div>
-          <div class="brand-sub">From basic algebra to eigenvectors — visually</div>
+          <div class="brand-sub">From basic algebra to eigenvectors, visually</div>
         </div>
       </div>
       <div class="progress-wrap">
@@ -698,7 +708,7 @@
 
       <!-- Center Interactive Canvas -->
       <main class="canvas-stage">
-        <canvas id="mathCanvas"></canvas>
+        <canvas id="mathCanvas" tabindex="0" aria-label="Vector diagram"></canvas>
 
         <!-- Top HUD -->
         <div class="canvas-hud-top">
@@ -719,6 +729,7 @@
     /* ==========================================================================
        1. APPLICATION STATE & MODULE DEFINITIONS
        ========================================================================== */
+    const reduced=matchMedia('(prefers-reduced-motion:reduce)');
     const MODULES = [
       { id: 1, title: "Vectors & Basis", short: "Coordinates as arrows" },
       { id: 2, title: "Space-Warping Machines", short: "What a 2×2 matrix does" },
@@ -771,7 +782,7 @@
     const fmt = (n, dec = 2) => {
       if (Math.abs(n) < 1e-9) return "0";
       const r = Number(n.toFixed(dec));
-      return Object.is(r, -0) ? "0" : String(r);
+      return r===0?n.toExponential(2):String(r);
     };
 
     const det2 = (M) => M[0] * M[3] - M[1] * M[2];
@@ -881,7 +892,7 @@
       canvas.width = Math.floor(cw * dpr);
       canvas.height = Math.floor(ch * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      scale = Math.min(cw, ch) / 10.5;
+      scale = Math.max(1,Math.min(cw,ch)/12);
     }
 
     const toScreen = (wx, wy) => ({
@@ -994,7 +1005,7 @@
       const p3 = toScreen(M[1], M[3]);
 
       ctx.save();
-      if (Math.abs(detVal) < 0.02) {
+      if (Math.abs(detVal) < 1e-10) {
         ctx.fillStyle = "rgba(248, 113, 113, 0.25)";
         ctx.strokeStyle = "#f87171";
       } else if (detVal > 0) {
@@ -1080,7 +1091,7 @@
     function drawLineEq(a, b, rhs, color, label) {
       // Draw ax + by = rhs across canvas
       const pts = [];
-      const B = 12;
+      const B = Math.max(cw,ch)/scale;
       if (Math.abs(b) > 1e-6) {
         pts.push({ x: -B, y: (rhs - a * (-B)) / b });
         pts.push({ x: B, y: (rhs - a * B) / b });
@@ -1117,7 +1128,7 @@
     function renderFrame() {
       // Advance active animations
       if (state.morphPlaying && (state.module === 2 || state.module === 5)) {
-        state.morphT += 0.015;
+        state.morphT += reduced.matches?1:0.015;
         if (state.morphT >= 1) {
           state.morphT = 1;
           state.morphPlaying = false;
@@ -1127,13 +1138,13 @@
       }
 
       if (state.m3Animating && state.module === 3) {
-        state.m3InvT += 0.018 * state.m3Dir;
+        state.m3InvT += (reduced.matches?1:0.018) * state.m3Dir;
         if (state.m3InvT >= 1) { state.m3InvT = 1; state.m3Animating = false; }
         if (state.m3InvT <= 0) { state.m3InvT = 0; state.m3Animating = false; }
       }
 
       if (state.chainPlaying && state.module === 4) {
-        state.chainT += 0.014;
+        state.chainT += reduced.matches?2:0.014;
         if (state.chainT >= 2) {
           state.chainT = 2;
           state.chainPlaying = false;
@@ -1178,13 +1189,13 @@
       drawUnitHouse(M);
 
       // Transformed basis vectors
-      drawArrow(0, 0, M[0], M[2], "#ef4444", 3.4, "î'", false, state.morphT > 0.8);
-      drawArrow(0, 0, M[1], M[3], "#10b981", 3.4, "ĵ'", false, state.morphT > 0.8);
+      drawArrow(0, 0, M[0], M[2], "#ef4444", 3.4, "î'", false, state.morphT === 1);
+      drawArrow(0, 0, M[1], M[3], "#10b981", 3.4, "ĵ'", false, state.morphT === 1);
 
       // Original v (ghosted) & transformed Av
       const av = matVec(M, state.v);
       drawArrow(0, 0, state.v.x, state.v.y, "rgba(245, 158, 11, 0.5)", 2.2, "v", true, true);
-      drawArrow(0, 0, av.x, av.y, "#3b82f6", 3.8, "Av");
+      drawArrow(0, 0, av.x, av.y, "#3b82f6", 3.8, state.morphT===1?"Av":"intermediate");
     }
 
     function drawModule3() {
@@ -1225,7 +1236,7 @@
         // Solution vector x moving into b as space warps
         if (sol) {
           const cur = matVec(M, sol);
-          drawArrow(0, 0, cur.x, cur.y, "#f59e0b", 3.6, state.m3InvT < 0.2 ? "x (solution)" : "Ax");
+          drawArrow(0, 0, cur.x, cur.y, "#f59e0b", 3.6, state.m3InvT===0?"x":state.m3InvT===1?"Ax":"intermediate");
         }
       }
     }
@@ -1250,7 +1261,7 @@
 
       const out = matVec(M, state.v);
       drawArrow(0, 0, state.v.x, state.v.y, "rgba(245, 158, 11, 0.45)", 2, "v", true, true);
-      drawArrow(0, 0, out.x, out.y, "#3b82f6", 3.8, state.swapOrder ? "BAv" : "ABv");
+      drawArrow(0, 0, out.x, out.y, "#3b82f6", 3.8, state.chainT<2?"intermediate":state.swapOrder ? "BAv" : "ABv");
     }
 
     function drawModule5() {
@@ -1260,8 +1271,8 @@
       drawParallelogram(M, d);
       drawUnitHouse(M);
 
-      drawArrow(0, 0, M[0], M[2], "#ef4444", 3.5, "î'", false, state.morphT > 0.8);
-      drawArrow(0, 0, M[1], M[3], "#10b981", 3.5, "ĵ'", false, state.morphT > 0.8);
+      drawArrow(0, 0, M[0], M[2], "#ef4444", 3.5, "î'", false, state.morphT === 1);
+      drawArrow(0, 0, M[1], M[3], "#10b981", 3.5, "ĵ'", false, state.morphT === 1);
     }
 
     function drawModule6() {
@@ -1300,7 +1311,7 @@
       if (state.powerHistory.length > 0) {
         state.powerHistory.forEach((pt, idx) => {
           const alpha = 0.25 + 0.75 * ((idx + 1) / state.powerHistory.length);
-          drawArrow(0, 0, pt.x, pt.y, `rgba(168, 85, 247, ${alpha})`, 2.2, idx === state.powerHistory.length - 1 ? `A^${idx + 1}v` : "");
+          drawArrow(0, 0, pt.x, pt.y, `rgba(168, 85, 247, ${alpha})`, 2.2, idx === state.powerHistory.length - 1 ? `${pt.x||pt.y?'Direction at step':'Zero at step'} ${state.powerCount}` : "");
         });
       }
 
@@ -1312,7 +1323,7 @@
       // Check collinearity: cross product |v x Av|
       const cross = Math.abs(vx * av.y - vy * av.x);
       const dot = vx * av.x + vy * av.y;
-      const isEigen = cross < 0.045;
+      const isEigen = cross < 1e-10 && eig.type!=="complex";
 
       // Span line of v
       const lp1 = toScreen(vx * 9, vy * 9);
@@ -1332,7 +1343,7 @@
       // Update Eigen Badge in HUD
       const badgeWrap = document.getElementById("eigenBadgeWrap");
       if (isEigen) {
-        badgeWrap.innerHTML = `<div class="eigen-badge">EIGENVECTOR FOUND! &lambda; &approx; ${fmt(dot, 2)}</div>`;
+        badgeWrap.innerHTML = `<div class="eigen-badge">Eigenvector &lambda; &approx; ${fmt(dot, 2)}</div>`;
       } else {
         badgeWrap.innerHTML = "";
       }
@@ -1347,7 +1358,7 @@
     }
 
     canvas.addEventListener("pointerdown", (e) => {
-      canvas.setPointerCapture(e.pointerId);
+      if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);
       const p = getPointerWorld(e);
 
       if (state.module === 6) {
@@ -1364,7 +1375,7 @@
       }
 
       // Check basis handles in Module 2 & 5
-      if ((state.module === 2 || state.module === 5) && state.morphT > 0.8) {
+      if ((state.module === 2 || state.module === 5) && state.morphT === 1) {
         if (Math.hypot(p.x - state.A[0], p.y - state.A[2]) < 0.55) {
           state.dragging = "i";
           return;
@@ -1377,14 +1388,14 @@
 
       if (state.module === 1 || state.module === 2 || state.module === 4) {
         state.dragging = "v";
-        state.v.x = Math.round(p.x * 4) / 4;
-        state.v.y = Math.round(p.y * 4) / 4;
+        state.v.x = Math.max(-4.5,Math.min(4.5,Math.round(p.x * 4) / 4));
+        state.v.y = Math.max(-4.5,Math.min(4.5,Math.round(p.y * 4) / 4));
         updateLiveMath();
       }
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!state.dragging) return;
+      if (!e.isPrimary||!state.dragging) return;
       const p = getPointerWorld(e);
 
       if (state.dragging === "v") {
@@ -1407,7 +1418,28 @@
       updateLiveMath();
     });
 
-    canvas.addEventListener("pointerup", () => {
+    canvas.onlostpointercapture=canvas.onpointercancel=()=>state.dragging=null;
+    canvas.onkeydown=e=>{
+      if(!e.key.startsWith("Arrow"))return;
+      e.preventDefault();
+      const x=(e.key==='ArrowRight')-(e.key==='ArrowLeft'),y=(e.key==='ArrowUp')-(e.key==='ArrowDown');
+      if(state.module===6){
+        state.eigenAngle+=(x+y)*Math.PI/180;
+        if(e.shiftKey)updateEigenAngle({x:Math.cos(state.eigenAngle),y:Math.sin(state.eigenAngle)});
+        state.powerHistory=[];state.powerCount=0;
+      }else if(state.module===5||state.module===2&&(e.shiftKey||e.altKey)){
+        const j=e.altKey?1:0;
+        state.morphPlaying=false;state.morphT=1;
+        document.getElementById('hudMorphSlider').value=1;
+        state.A[j]+=x/4;state.A[j+2]+=y/4;syncMatrixInputs();
+      }else{
+        const b=state.module===3,v=b?state.b:state.v,m=b?5:4.5;
+        v.x=Math.max(-m,Math.min(m,v.x+x*(b?.5:.25)));
+        v.y=Math.max(-m,Math.min(m,v.y+y*(b?.5:.25)));
+      }
+      updateLiveMath()
+    };
+    canvas.addEventListener("pointerup" , () => {
       state.dragging = null;
     });
 
@@ -1427,7 +1459,7 @@
         }
       }
       state.eigenAngle = ang;
-      state.powerHistory = [];
+      state.powerHistory = [];state.powerCount=0;
     }
 
     /* ==========================================================================
@@ -1448,7 +1480,7 @@
           </button>
         `).join("")}
         <div class="legend-card">
-          <div class="legend-title">Color Key</div>
+          <div class="legend-title">Colour key</div>
           <div class="legend-row"><span class="legend-dot" style="background:var(--c-i)"></span> î basis (1, 0)</div>
           <div class="legend-row"><span class="legend-dot" style="background:var(--c-j)"></span> ĵ basis (0, 1)</div>
           <div class="legend-row"><span class="legend-dot" style="background:var(--c-v)"></span> Input vector v</div>
@@ -1464,11 +1496,14 @@
 
     function setModule(id) {
       state.module = id;
+      state.dragging=null;
+      if(id===4){state.A=[1,1,0,1];state.swapOrder=false;state.chainT=2}
+      if(id===3)state.m3View='lines';
       state.visited.add(id);
       state.morphPlaying = false;
       state.chainPlaying = false;
       state.m3Animating = false;
-      state.powerHistory = [];
+      state.powerHistory = [];state.powerCount=0;
       document.getElementById("eigenBadgeWrap").innerHTML = "";
 
       // Sensible defaults when entering specific modules
@@ -1487,7 +1522,9 @@
         state.eigenAngle = 0.35;
       }
 
+      const nav=document.activeElement.closest('button');
       renderSidebar();
+      if(nav)document.querySelector('.nav-item.active').focus();
       renderCanvasHud();
       renderPanel();
       updateLiveMath();
@@ -1505,7 +1542,7 @@
         hud.style.display = "flex";
         hud.innerHTML = `
           <button class="hud-btn" onclick="playMorph()">▶ Morph Space</button>
-          <input type="range" id="hudMorphSlider" min="0" max="1" step="0.01" value="${state.morphT}"
+          <input type="range" aria-label="Transformation progress" id="hudMorphSlider" min="0" max="1" step="0.01" value="${state.morphT}"
                  oninput="state.morphT=parseFloat(this.value); state.morphPlaying=false;">
           <span style="font-family:var(--font-mono); font-size:0.75rem;">t: 0→1</span>
         `;
@@ -1516,22 +1553,22 @@
         hud.style.display = state.m3View === "warp" ? "flex" : "none";
         hud.innerHTML = `
           <button class="hud-btn" onclick="playM3(1)">▶ Warp (A)</button>
-          <button class="hud-btn secondary" onclick="playM3(-1)">◀ Reverse (A⁻¹)</button>
+          <button class="hud-btn secondary" onclick="playM3(-1)">◀ Rewind</button>
         `;
       } else if (state.module === 4) {
         hint.textContent = "Watch how applying two machines in sequence warps space";
         hud.style.display = "flex";
         hud.innerHTML = `
           <button class="hud-btn" onclick="playChain()">▶ Play ${state.swapOrder ? "A then B" : "B then A"}</button>
-          <input type="range" id="hudChainSlider" min="0" max="2" step="0.01" value="${state.chainT}"
+          <input type="range" aria-label="Chain progress" id="hudChainSlider" min="0" max="2" step="0.01" value="${state.chainT}"
                  oninput="state.chainT=parseFloat(this.value); state.chainPlaying=false;">
         `;
       } else if (state.module === 6) {
-        hint.textContent = "Drag anywhere to spin v 360° — watch when v and Av align!";
+        hint.textContent = "Drag anywhere to spin v 360°, watch when v and Av align!";
         hud.style.display = "flex";
         hud.innerHTML = `
           <button class="hud-btn" onclick="applyPowerStep()">Apply A (Aⁿ)</button>
-          <button class="hud-btn secondary" onclick="state.powerHistory=[];">Reset Trail</button>
+          <button class="hud-btn secondary" onclick="state.powerHistory=[];state.powerCount=0;">Reset Trail</button>
         `;
       }
     }
@@ -1558,23 +1595,24 @@
       let next = matVec(state.A, last);
       // Normalize gently if it flies off-screen so direction stays visible
       const len = Math.hypot(next.x, next.y);
-      if (len > 4.2) {
-        next = { x: (next.x / len) * 4.2, y: (next.y / len) * 4.2 };
+      state.powerCount++;
+      if (len > 1e-12) {
+        next = { x: (next.x / len) * 3, y: (next.y / len) * 3 };
       }
-      state.powerHistory.push(next);
+      state.powerHistory.push(len>1e-12?next:{x:0,y:0});
       if (state.powerHistory.length > 10) state.powerHistory.shift();
     }
 
     function syncMatrixInputs() {
       ["a", "b", "c", "d"].forEach((k, idx) => {
         const el = document.getElementById("matA_" + k);
-        if (el) el.value = state.A[idx];
+        if (el){el.value = state.A[idx];el.setCustomValidity("");}
       });
     }
 
     function setMatrixA(arr) {
       state.A = [...arr];
-      state.powerHistory = [];
+      state.powerHistory = [];state.powerCount=0;
       syncMatrixInputs();
       if (state.module === 2 || state.module === 5) playMorph();
       updateLiveMath();
@@ -1591,7 +1629,7 @@
             <h1 class="module-heading">Vectors & Basis Building Blocks</h1>
           </div>
           <div class="prose">
-            <p>In algebra, a point like <strong>(2, 1.5)</strong> is just a location on a graph. In linear algebra, we picture it as an arrow—a <strong>vector</strong> <span class="tag tag-v">v</span>—starting at the origin.</p>
+            <p>In algebra, a point like <strong>(2, 1.5)</strong> is just a location on a graph. In linear algebra, we picture it as an arrow, a <strong>vector</strong> <span class="tag tag-v">v</span>, starting at the origin.</p>
             <p>Every arrow in 2D space is built by stretching and adding just two fundamental steps: one step right <span class="tag tag-i">î = (1, 0)</span> and one step up <span class="tag tag-j">ĵ = (0, 1)</span>.</p>
           </div>
           <div class="card">
@@ -1619,7 +1657,7 @@
             <h1 class="module-heading">Matrices as Space-Warping Machines</h1>
           </div>
           <div class="prose">
-            <p>A 2×2 matrix isn't a mysterious box of numbers—it is a <strong>space-warping machine</strong>. To describe any linear warp of the entire 2D plane, you only need to know two things:</p>
+            <p>A 2×2 matrix isn't a mysterious box of numbers, it is a <strong>space-warping machine</strong>. To describe any linear warp of the entire 2D plane, you only need to know two things:</p>
             <p><strong>Column 1</strong> is where <span class="tag tag-i">î</span> lands. <strong>Column 2</strong> is where <span class="tag tag-j">ĵ</span> lands. Every other point (like the little house and <span class="tag tag-v">v</span>) rides along with the grid!</p>
           </div>
           <div class="card">
@@ -1627,10 +1665,10 @@
             <div class="mat-editor-wrap">
               <strong>A =</strong>
               <div class="mat-input-grid">
-                <input id="matA_a" class="col-i" type="number" step="0.5" value="${state.A[0]}" oninput="state.A[0]=parseFloat(this.value)||0; updateLiveMath();">
-                <input id="matA_b" class="col-j" type="number" step="0.5" value="${state.A[1]}" oninput="state.A[1]=parseFloat(this.value)||0; updateLiveMath();">
-                <input id="matA_c" class="col-i" type="number" step="0.5" value="${state.A[2]}" oninput="state.A[2]=parseFloat(this.value)||0; updateLiveMath();">
-                <input id="matA_d" class="col-j" type="number" step="0.5" value="${state.A[3]}" oninput="state.A[3]=parseFloat(this.value)||0; updateLiveMath();">
+                <input id="matA_a" aria-label="Row 1 column 1" class="col-i" type="number" step="any" value="${state.A[0]}" oninput="if(Math.abs(this.valueAsNumber)>1e12){this.setCustomValidity('Use a magnitude up to 1e12');this.reportValidity();return}this.setCustomValidity('');state.A[0]=this.valueAsNumber||0; updateLiveMath();">
+                <input id="matA_b" aria-label="Row 1 column 2" class="col-j" type="number" step="any" value="${state.A[1]}" oninput="if(Math.abs(this.valueAsNumber)>1e12){this.setCustomValidity('Use a magnitude up to 1e12');this.reportValidity();return}this.setCustomValidity('');state.A[1]=this.valueAsNumber||0; updateLiveMath();">
+                <input id="matA_c" aria-label="Row 2 column 1" class="col-i" type="number" step="any" value="${state.A[2]}" oninput="if(Math.abs(this.valueAsNumber)>1e12){this.setCustomValidity('Use a magnitude up to 1e12');this.reportValidity();return}this.setCustomValidity('');state.A[2]=this.valueAsNumber||0; updateLiveMath();">
+                <input id="matA_d" aria-label="Row 2 column 2" class="col-j" type="number" step="any" value="${state.A[3]}" oninput="if(Math.abs(this.valueAsNumber)>1e12){this.setCustomValidity('Use a magnitude up to 1e12');this.reportValidity();return}this.setCustomValidity('');state.A[3]=this.valueAsNumber||0; updateLiveMath();">
               </div>
             </div>
             <div class="btn-row" style="margin-top:0.8rem;">
@@ -1642,7 +1680,7 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-title">Live Algebra: Av = x(col 1) + y(col 2)</div>
+            <div class="card-title">Final result · Av = x(col 1) + y(col 2)</div>
             <div class="eq-box" id="liveEq2"></div>
           </div>
         `;
@@ -1654,7 +1692,7 @@
           </div>
           <div class="prose">
             <p>High school algebra asks you to solve systems like <strong>2x + y = 5</strong> and <strong>x + 3y = 5</strong>. Written as a matrix, this is simply <strong>Ax = b</strong>.</p>
-            <p>Geometrically, it asks: <em>"After machine A warps space, which input arrow <span class="tag tag-v">x</span> lands on the target <span class="tag tag-av">b</span>?"</em> Running the machine backwards (<strong>A⁻¹</strong>) gives the answer!</p>
+            <p>Geometrically, it asks: <em>"After machine A warps space, which input arrow <span class="tag tag-v">x</span> lands on the target <span class="tag tag-av">b</span>?"</em> If A has an inverse, applying it to b gives the unique answer.</p>
           </div>
           <div class="card">
             <div class="card-title">Switch Perspective</div>
@@ -1702,8 +1740,8 @@
             <h1 class="module-heading">The Determinant: Area & Collapse</h1>
           </div>
           <div class="prose">
-            <p>The <strong>determinant</strong>, <code>det(A) = ad − bc</code>, measures how much a matrix scales <strong>area</strong>. Watch the shaded parallelogram—it started as the 1×1 unit square.</p>
-            <p>If <code>det(A) &lt; 0</code>, space has been <strong>flipped inside-out</strong> (like a mirror). If <code>det(A) = 0</code>, 2D space is crushed flat onto a 1D line—information is lost and no inverse exists!</p>
+            <p>The absolute value of the <strong>determinant</strong>, <code>det(A) = ad − bc</code>, measures how much a matrix scales <strong>area</strong>. Watch the shaded parallelogram, it started as the 1×1 unit square.</p>
+            <p>If <code>det(A) &lt; 0</code>, space has been <strong>flipped inside-out</strong> (like a mirror). If <code>det(A) = 0</code>, 2D space is crushed flat onto a line or a point. Information is lost and no inverse exists!</p>
           </div>
           <div class="card">
             <div class="card-title">Test Determinant Cases</div>
@@ -1714,7 +1752,7 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-title">Live Determinant</div>
+            <div class="card-title">Final determinant</div>
             <div class="eq-box" id="liveEq5"></div>
             <div id="m5Status" style="margin-top:0.65rem;"></div>
           </div>
@@ -1726,8 +1764,8 @@
             <h1 class="module-heading">Eigenvectors: The Hidden Axes</h1>
           </div>
           <div class="prose">
-            <p>Most vectors get knocked off their line when a matrix warps space. An <span class="tag tag-eig">eigenvector</span> is a special direction that stays on its <strong>exact same line</strong>—it only stretches or shrinks by a factor called its <strong>eigenvalue (&lambda;)</strong>: <code>Av = &lambda;v</code>.</p>
-            <p><strong>Try the Angle Scanner:</strong> drag on the canvas to spin <span class="tag tag-v">v</span> 360° until <span class="tag tag-av">Av</span> snaps onto the same line!</p>
+            <p>Most vectors get knocked off their line when a matrix warps space. An <span class="tag tag-eig">eigenvector</span> is a nonzero vector that stays on its <strong>exact same line</strong> and can reverse or vanish. Its scale factor is the <strong>eigenvalue (&lambda;)</strong>: <code>Av = &lambda;v</code>.</p>
+            <p>Does a quarter turn leave any line through the origin unchanged?</p>
           </div>
           <div class="card">
             <div class="card-title">Matrix Presets</div>
@@ -1743,8 +1781,8 @@
             <div id="m6Status" style="margin-top:0.65rem;"></div>
           </div>
           <div class="callout violet">
-            <strong>Why Eigenvectors Matter Everywhere:</strong> Click <em>Apply A (Aⁿ)</em> on the canvas to watch any vector gravitate toward the dominant eigenvector. This exact idea powers <strong>Google PageRank</strong> (web traffic steady-state), <strong>physics resonance</strong> (natural vibration modes), <strong>population dynamics</strong>, and <strong>image compression (PCA)</strong>.
-          </div>
+            <strong>Repeated action</strong> The trail shows directions at a fixed length. With two distinct positive eigenvalues, the line tends towards the larger one unless you start on the other eigenline. Compare the shear and the rotation. Eigenvectors also describe vibration modes and the axes of PCA.
+            </div>
         `;
       }
 
@@ -1805,7 +1843,9 @@
           const sol = matVec(invA, state.b);
           st.innerHTML = `<div class="callout">Unique solution: <strong>x = ${fmt(sol.x)}, y = ${fmt(sol.y)}</strong> (det = ${fmt(det2(state.A))})</div>`;
         } else {
-          st.innerHTML = `<div class="callout warn"><strong>No unique solution!</strong> The lines are parallel (det = 0), meaning matrix A squishes 2D space onto a 1D line and cannot be inverted.</div>`;
+          const {x,y}=state.b;
+          const ok=state.A.every(z=>z===0)?!x&&!y:Math.abs(a*y-c*x)+Math.abs(b*y-d*x)<1e-10;
+          st.innerHTML = `<div class="callout warn">${ok?'Infinitely many solutions. The target lies in the image of A.':'No solution. The target is outside the image of A.'} The determinant is zero.</div>`;
         }
       } else if (state.module === 4) {
         const el = document.getElementById("liveEq4");
@@ -1826,12 +1866,12 @@
         if (!el || !st) return;
         const detVal = det2(state.A);
         el.innerHTML = `det(A) = (${fmt(a)})(${fmt(d)}) − (${fmt(b)})(${fmt(c)}) = <strong>${fmt(detVal)}</strong>`;
-        if (Math.abs(detVal) < 0.01) {
-          st.innerHTML = `<div class="callout warn"><strong>Space Collapsed!</strong> Area = 0. All 2D shapes are flattened into a line.</div>`;
+        if (Math.abs(detVal) < 1e-10) {
+          st.innerHTML = `<div class="callout warn"><strong>Space Collapsed!</strong> Area = 0. All 2D shapes are flattened into a line or point.</div>`;
         } else if (detVal < 0) {
           st.innerHTML = `<div class="callout warn"><strong>Orientation Flipped!</strong> Area scaled by ${fmt(Math.abs(detVal))}× and mirrored inside-out.</div>`;
         } else {
-          st.innerHTML = `<div class="callout"><strong>Positive Scaling:</strong> Every area in the plane grows by a factor of <strong>${fmt(detVal)}×</strong>.</div>`;
+          st.innerHTML = `<div class="callout"><strong>Positive Scaling:</strong> Every area in the plane changes by a factor of <strong>${fmt(detVal)}×</strong>.</div>`;
         }
       } else if (state.module === 6) {
         const el = document.getElementById("liveEq6");
@@ -1844,7 +1884,7 @@
         } else if (eig.type === "repeated") {
           st.innerHTML = `<div class="callout violet"><strong>1 Repeated Eigenvalue (Shear):</strong> &lambda; = ${fmt(eig.pairs[0].lambda)} (only one invariant axis!)</div>`;
         } else if (eig.type === "complex") {
-          st.innerHTML = `<div class="callout warn"><strong>0 Real Eigenvectors:</strong> Pure rotation knocks every single vector off its line!</div>`;
+          st.innerHTML = `<div class="callout warn"><strong>0 Real Eigenvectors:</strong> Every nonzero vector leaves its line.</div>`;
         } else {
           st.innerHTML = `<div class="callout violet"><strong>Every direction is an eigenvector</strong> with &lambda; = ${fmt(eig.pairs[0].lambda)}.</div>`;
         }

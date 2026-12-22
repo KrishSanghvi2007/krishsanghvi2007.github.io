@@ -1,9 +1,7 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>One Sperm per Egg</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html><html lang="en"><head><title>One sperm per egg</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 /* Layout: one reading column (~66ch) on a cool "microscope slide" ground; figures break out to a wider plate with a stage-micrometer rule above each. */
 :root {
@@ -13,9 +11,9 @@
   --muted: #586079;        /* secondary text */
   --rule: #d5d9e6;         /* hairlines, grid */
   --haem: #3a3f9a;         /* haematoxylin: primary accent (sperm, model) */
-  --eosin: #c93a6d;        /* eosin: second series (eggs, floor) */
-  --amber: #a86a00;        /* third series (storage organ) */
-  --ok: #2e7d4f; --warn: #a86a00; --bad: #b3261e;
+  --eosin: #ae295b;        /* eosin: second series (eggs, floor) */
+  --amber: #895500;        /* third series (storage organ) */
+  --ok: #22623b; --warn: #895500; --bad: #b3261e;
   --chip: #e6e8f4;
   --f-display: "Fraunces", "Iowan Old Style", Georgia, serif;
   --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
@@ -99,8 +97,11 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--eosin); out
 .presets { display: flex; flex-wrap: wrap; gap: 8px; }
 button.preset { font: inherit; font-size: 0.82rem; padding: 5px 10px; border: 1px solid var(--rule); background: var(--glass); color: var(--ink); cursor: pointer; }
 button.preset:hover { border-color: var(--haem); color: var(--haem); }
-.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--glass); font-family: var(--f-mono); font-size: 0.78rem; padding: 4px 8px; white-space: nowrap; transform: translate(-50%, -130%); }
-.rel { position: relative; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--glass); font-family: var(--f-mono); font-size: 0.78rem; padding: 4px 8px; width: 210px; white-space: normal; transform: translate(-50%, -105%); }
+.rel { position: relative; min-width: 780px; }
+.plate { overflow-x:auto; } #hero { min-width:840px; }
+#d-chart circle:focus { stroke:var(--ink);stroke-width:3;opacity:1 }
+@media(max-width:500px){.sim,.two>.flow{overflow-x:auto} #b-chart,#t-bars,#s-A,#s-B{min-width:480px}}
 ul.plain { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
 .callout { border: 1px solid var(--rule); border-left: 3px solid var(--eosin); background: var(--plate); padding: 14px 16px; }
 footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: var(--step--1); color: var(--muted); }
@@ -112,7 +113,7 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
 <header class="flow" style="gap:18px;padding-block:8px 32px">
   <p class="eyebrow">An explainer for biologists · sperm competition theory</p>
   <h1>One sperm per egg</h1>
-  <p class="lede col">Longer sperm win in many female reproductive tracts, but every millimetre a male adds to a sperm costs him sperm. This page shows, step by step and with simulations you can drive, why sperm length has two limits: the length of the female's storage organ, and her need for at least one sperm per egg.</p>
+  <p class="lede col">Longer sperm can have an advantage in competition. With a fixed budget, a male has to make fewer of them. This model explores two possible limits on sperm length, the length of the female's storage organ, and her need for at least one sperm per egg.</p>
   <figure class="plate" style="margin:0">
     <div class="micrometer" aria-hidden="true"></div>
     <svg id="hero" viewBox="0 0 1000 190" role="img" aria-label="Sperm lengths of several species on a logarithmic scale, from human sperm at 0.055 mm to Drosophila bifurca at 58 mm"></svg>
@@ -128,16 +129,16 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
     <p>A male has a fixed amount to spend on each ejaculate. Call it <span class="mono">R</span>. If each sperm costs its flagellum length <span class="mono">l</span> plus a small fixed cost <span class="mono">c</span> for the head, he can make</p>
     <div class="eq"><span class="v">s</span> = R / (<span class="v">l</span> + c)</div>
     <p>sperm. Double the length and you roughly halve the number.</p>
-    <p>When two males' sperm compete, paternity works like a raffle. Each sperm is a ticket, but long sperm are heavier tickets because they hold their place in the female's storage organ better. We describe a sperm's <em class="term">competitive weight</em> by a curve that depends on its length relative to the length <span class="mono">L</span> of the storage organ:</p>
+    <p>When two males' sperm compete, paternity works like a raffle. Each sperm is a ticket, but long sperm are heavier tickets in this model. They might hold their place in the female’s storage organ better. We describe a sperm's <em class="term">competitive weight</em> by a curve that depends on its length relative to the length <span class="mono">L</span> of the storage organ:</p>
     <div class="eq">r(l) = x<sup>g</sup> / (1 + x<sup>g</sup>),&nbsp;&nbsp; where x = l / L</div>
-    <p>For sperm much shorter than the organ, weight rises steeply with length; for sperm much longer than the organ it levels off. The number <span class="mono">g</span> sets how steep: with <span class="mono">g</span> above 1, doubling a short sperm's length more than doubles its weight. Nobody has measured <span class="mono">g</span>; it is an assumption of the model.</p>
+    <p>For sperm much shorter than the organ, weight rises steeply with length; for sperm much longer than the organ it levels off. The number <span class="mono">g</span> sets how steep: with <span class="mono">g</span> above 1, doubling a short sperm's length more than doubles its weight. The paper has no estimate for <span class="mono">g</span>; it is an assumption of the model.</p>
     <p>What matters to the male is his total weight in the raffle, number times weight per sperm. Drag the slider and watch the three numbers.</p>
   </div>
   <figure class="plate" style="margin:0">
     <div class="micrometer" aria-hidden="true"></div>
     <div class="sim">
       <div class="controls">
-        <div class="ctl"><label for="b-l">Sperm length l <output id="b-l-o"></output></label><input id="b-l" type="range" min="-2" max="2" step="0.01" value="-0.5"><small>Storage organ L = 1, budget R = 100, steepness g = 1.5</small></div>
+        <div class="ctl"><label for="b-l">Sperm length l <output id="b-l-o"></output></label><input id="b-l" type="range" min="-2" max="2" step="0.01" value="-0.5"><small>Storage organ L = 1, budget R = 100, steepness g = 1.5, head cost c = 0.001</small></div>
         <div class="readout">
           <div><span>Sperm made, s</span><b id="b-s"></b></div>
           <div><span>Weight per sperm, r</span><b id="b-r"></b></div>
@@ -147,13 +148,13 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
       </div>
       <svg id="b-chart" viewBox="0 0 560 300" role="img" aria-label="Total raffle weight against sperm length, with a peak"></svg>
     </div>
-    <figcaption>Total raffle weight peaks at one length. Left of the peak, a 1% longer sperm adds more than 1% to each sperm's weight and costs about 1% in number, so lengthening pays; right of the peak it no longer does.</figcaption>
+    <figcaption>Total raffle weight peaks at one length. To the left, the gain in weight per sperm outweighs the loss in numbers. To the right, it falls short.</figcaption>
   </figure>
   <div class="flow col">
     <h3>The marginal rule, in words</h3>
-    <p>Make sperm 1% longer and you lose about 1% of your sperm. You gain if each sperm's weight rises by more than 1%. The percentage gain in weight for a 1% increase in length is called the <em class="term">elasticity</em>, written ε. So sperm should lengthen until ε falls to 1. With our weight curve that happens at</p>
+    <p>Make sperm 1% longer and you lose about 1% of your sperm. You gain if each sperm's weight rises by more than 1%. The percentage gain in weight for a 1% increase in length is called the <em class="term">elasticity</em>, written ε. If we ignore the small head cost, the two balance when ε falls to 1. With our weight curve that happens at</p>
     <div class="eq"><span class="v">l*</span> = L × (g − 1)<sup>1/g</sup></div>
-    <p>For <span class="mono">g</span> = 1.5 this is 0.63 of the organ's length. Two features matter. The best length is <b>proportional to the storage organ</b>: a twice-as-long organ gives twice-as-long sperm. And it <b>does not depend on how often females mate twice</b>, because extra risk scales up the stakes of the raffle without changing which ticket design wins it. This is a classic result in sperm competition theory, with storage-organ geometry added.</p>
+    <p>For <span class="mono">g</span> = 1.5 this is about 0.63 of the organ's length. Two features matter. With negligible head cost, the best length is <b>proportional to the storage organ</b>: a twice-as-long organ gives twice-as-long sperm. While sperm are plentiful, this optimum stays the same as competition risk changes above zero, because extra risk scales up the stakes of the raffle without changing which ticket design wins it. This is a classic result in sperm competition theory, with storage-organ geometry added.</p>
   </div>
 </section>
 
@@ -162,13 +163,13 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
   <div class="flow col">
     <p class="eyebrow">Step 2 · the female's side</p>
     <h2>Each egg needs a sperm</h2>
-    <p>The ingredient that standard sperm competition models leave out is the female's need for sperm. Suppose she lays <span class="mono">E</span> eggs between matings, and each stored sperm fertilises an egg with probability <span class="mono">e</span> (the <em class="term">efficiency</em>). The number of eggs fertilised is the smaller of the two:</p>
+    <p>What if a female runs short of sperm? Suppose she lays <span class="mono">E</span> eggs between matings, and each sperm contributes to fertilisation with average efficiency <span class="mono">e</span>. The model takes whichever is smaller, the clutch or the effective sperm supply.</p>
     <div class="eq">eggs fertilised = min( E , e × <span class="v">s</span> )</div>
     <p>The key quantity is the number of fertilising sperm per egg that one male supplies:</p>
     <div class="eq"><span class="e">σ</span> = e × s / E</div>
     <p>If σ is below 1, a female who mates only with him cannot fertilise all her eggs. The length at which σ is exactly 1 is the <em class="term">floor length</em>:</p>
     <div class="eq"><span class="e">l<sub>f</sub></span> = e × R / E − c</div>
-    <p>In words, sperm length at the floor equals the male's budget per egg, scaled by efficiency. Make sperm longer than this and he loses eggs every time the female mates with him alone.</p>
+    <p>In words, sperm length at the floor equals the male's budget per egg, scaled by efficiency, less the fixed cost of the head. Make sperm longer than this and he loses eggs every time the female mates with him alone.</p>
   </div>
   <figure class="plate" style="margin:0">
     <div class="micrometer" aria-hidden="true"></div>
@@ -178,7 +179,7 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
         <div class="ctl"><label for="f-E">Eggs between matings E <output id="f-E-o"></output></label><input id="f-E" type="range" min="5" max="80" step="1" value="40"><small>Budget R = 100, efficiency e = 0.5</small></div>
         <div class="readout">
           <div><span>Sperm made</span><b id="f-s"></b></div>
-          <div><span>Sperm per egg, σ</span><b id="f-sig"></b></div>
+          <div><span>Fertilising sperm per egg, σ</span><b id="f-sig"></b></div>
           <div><span>Floor length l<sub>f</sub></span><b id="f-lf"></b></div>
         </div>
         <p class="verdict" id="f-v"></p>
@@ -194,21 +195,21 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
   <div class="flow col">
     <p class="eyebrow">Step 3 · the whole game</p>
     <h2>Which length wins? A simulator</h2>
-    <p>Now put both sides together. With probability <span class="mono">q</span> the female mates with a second male before laying (the <em class="term">risk</em> of sperm competition). A male's expected number of offspring is</p>
+    <p>Now put both sides together. For a randomly chosen mating, <span class="mono">q</span> is the chance that another male also competes for the clutch (the <em class="term">risk</em> of sperm competition). A male's expected number of offspring is</p>
     <div class="eq">W = (1 − q) × min(E, e s)<br>&nbsp;&nbsp;+ q × min(E, e(s + ŝ)) × <span class="v">s r(l)</span> / (<span class="v">s r(l)</span> + ŝ r(l̂))</div>
     <dl class="legend">
       <dt>(1 − q) × …</dt><dd>she mated only with him: he fathers every egg his sperm can fertilise</dd>
       <dt>q × …</dt><dd>she also mated with a rival (hats mark the rival): the fertilised eggs are shared by raffle weight</dd>
     </dl>
-    <p>We look for an <em class="term">evolutionarily stable strategy</em>: a sperm length such that, when every male uses it, no rare male with a different length does better. The simulator finds it by brute force: for each possible resident length it searches all mutant lengths for the best reply, and reports a length that is its own best reply. Units are arbitrary; budget R = 100, efficiency e = 0.5 and head cost c = 0.001 are fixed.</p>
+    <p>We look for an <em class="term">evolutionarily stable strategy</em>: a sperm length such that, when every male uses it, no rare male with a different length does better. The simulator checks possible peaks and the two points where the sperm supply just meets demand. It then looks for rivals that would do better. Units are arbitrary; budget R = 100, efficiency e = 0.5 and head cost c = 0.001 are fixed.</p>
   </div>
   <figure class="plate" style="margin:0">
     <div class="micrometer" aria-hidden="true"></div>
     <div class="sim">
       <div class="controls">
-        <div class="ctl"><label for="s-L">Storage organ length L <output id="s-L-o"></output></label><input id="s-L" type="range" min="-1" max="3" step="0.02" value="1.3"></div>
+        <div class="ctl"><label for="s-L">Storage organ length L <output id="s-L-o"></output></label><input id="s-L" type="range" min="-1" max="3" step="0.01" value="1.3"></div>
         <div class="ctl"><label for="s-E">Eggs between matings E <output id="s-E-o"></output></label><input id="s-E" type="range" min="5" max="160" step="1" value="40"></div>
-        <div class="ctl"><label for="s-q">Risk of a second mating q <output id="s-q-o"></output></label><input id="s-q" type="range" min="0.05" max="0.95" step="0.01" value="0.3"><small id="s-m"></small></div>
+        <div class="ctl"><label for="s-q">Competition risk per mating q <output id="s-q-o"></output></label><input id="s-q" type="range" min="0.05" max="0.95" step="0.01" value="0.3"><small id="s-m"></small></div>
         <div class="ctl"><label for="s-g">Steepness of the length advantage g <output id="s-g-o"></output></label><input id="s-g" type="range" min="1.1" max="3" step="0.05" value="1.5"></div>
         <div class="presets" role="group" aria-label="Example settings">
           <button class="preset" type="button" data-p="0,40,0.3,1.5">Surplus</button>
@@ -221,7 +222,7 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span id="s-chip" class="chip"></span></div>
         <div class="readout">
           <div><span>Stable sperm length</span><b id="s-l"></b></div>
-          <div><span>Sperm per egg, σ</span><b id="s-sig"></b></div>
+          <div><span>Fertilising sperm per egg, σ</span><b id="s-sig"></b></div>
           <div><span>Storage optimum</span><b id="s-geo"></b></div>
           <div><span>Floor length</span><b id="s-lf"></b></div>
         </div>
@@ -232,15 +233,15 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
       <div class="flow" style="gap:6px;min-width:0"><h3 style="font-size:1rem">A · Stable length as the storage organ lengthens</h3><svg id="s-A" viewBox="0 0 520 330" role="img" aria-label="Stable sperm length against storage organ length"></svg></div>
       <div class="flow" style="gap:6px;min-width:0"><h3 style="font-size:1rem">B · How a rare mutant does against the residents</h3><svg id="s-B" viewBox="0 0 520 330" role="img" aria-label="Relative fitness of mutant sperm lengths against the resident"></svg></div>
     </div>
-    <figcaption>A: the stable length (solid) follows the storage optimum (dashed) until it meets the floor length (dotted), then stops; crosses mark organ lengths with no stable length. B: the fitness of a rare male with sperm length on the horizontal axis, relative to the residents. At a stable length the curve peaks exactly at the resident (vertical line). Note the sharp corner at the floor.</figcaption>
+    <figcaption>Panel A compares the estimated stable length (solid) with the storage optimum (dashed) and floor length (dotted). Crosses mark samples where the search found no stable length. Panel B compares a rare male with the residents. If the curve rises above one, he can invade. The vertical line marks the resident length.</figcaption>
   </figure>
   <div class="flow col">
     <h3>What the simulator shows</h3>
     <ul class="plain">
-      <li><b>Surplus.</b> With a short organ the storage optimum is shorter than the floor length, sperm are plentiful (σ above 1), and stable length is a fixed fraction of the organ, whatever the risk <span class="mono">q</span>.</li>
-      <li><b>The floor.</b> With a long organ and <span class="mono">g</span> above 1, sperm lengthen until each male supplies one fertilising sperm per egg, and stop. Lengthening the organ further changes nothing (the flat part of panel A). The stable length is now set by the male's budget per egg.</li>
+      <li><b>Surplus.</b> With a short organ the storage optimum is shorter than the floor length, sperm are plentiful (σ above 1), and stable length is roughly proportional to organ length, whatever the risk <span class="mono">q</span>.</li>
+      <li><b>The floor.</b> With a long organ and modest competition, sperm may lengthen until each male supplies one fertilising sperm per egg, and stop. Lengthening the organ further changes nothing (the flat part of panel A). This plateau lasts while no rival can do better.</li>
       <li><b>Below the floor.</b> At high risk or with a steep advantage, males supply fewer sperm than a singly mated female needs: between half and one per egg (shared floor), exactly half (two males' sperm together just suffice), or fewer.</li>
-      <li><b>No stable length.</b> With a long organ and frequent remating, the best reply to the floor is a sperm many times longer, and the best reply to that is the floor again. Try the "No stable length" example.</li>
+      <li><b>No stable length.</b> In the example with a long organ and frequent remating, the best reply to the floor is a sperm many times longer, and the best reply to that is the floor again. Try the "No stable length" example.</li>
     </ul>
   </div>
 </section>
@@ -253,7 +254,7 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
     <p>Imagine all males sit at the floor, and a rare "gambler" makes just a handful of extremely long sperm. Count eggs per female, as a share of her clutch.</p>
     <ul class="plain">
       <li>A <b>floor male</b> fathers the whole clutch when the female mates only with him (probability 1 − q), and half of it when she also mates with another floor male (probability q). Total: <span class="mono">(1 − q) + q/2</span>.</li>
-      <li>The <b>gambler</b> fathers almost nothing when the female mates only with him, because he has too few sperm. But when she also mates with a floor male, the resident's sperm fertilise the eggs and the gambler's heavy tickets win nearly all of them. Total: about <span class="mono">q</span>.</li>
+      <li>The <b>gambler</b> fathers almost nothing when the female mates only with him, because he has too few sperm. But when she also mates with a floor male, their combined supply covers the clutch. The raffle can give him nearly every egg, even more than his own sperm could fertilise. That’s a simplification of the model. Total: about <span class="mono">q</span>.</li>
     </ul>
     <p>The gambler wins when <span class="mono">q &gt; (1 − q) + q/2</span>, which rearranges to <b>q &gt; 2/3</b>. Because a female who mates twice creates two competitive matings, a risk of two-thirds per mating corresponds to half of females remating.</p>
   </div>
@@ -261,14 +262,14 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
     <div class="micrometer" aria-hidden="true"></div>
     <div class="sim">
       <div class="controls">
-        <div class="ctl"><label for="t-q">Risk of a second mating q <output id="t-q-o"></output></label><input id="t-q" type="range" min="0" max="1" step="0.01" value="0.5"><small id="t-m"></small></div>
+        <div class="ctl"><label for="t-q">Competition risk per mating q <output id="t-q-o"></output></label><input id="t-q" type="range" min="0" max="1" step="0.001" value="0.5"><small id="t-m"></small></div>
         <p class="verdict" id="t-v"></p>
       </div>
       <svg id="t-bars" viewBox="0 0 560 210" role="img" aria-label="Share of a clutch fathered by a floor male and by a long-sperm gambler"></svg>
     </div>
     <figcaption>Bars show the share of a clutch each strategy fathers on average. The gambler's numbers are the limit for very long sperm in a very long storage organ.</figcaption>
   </figure>
-  <p class="col muted" style="font-size:var(--step--1)">This limit holds when the length advantage is moderate (g up to 2). When the advantage is steeper, a gambler with sperm only 2.5 to 6.5 times the floor length already does better, and the threshold is lower: 0.66 at g = 2.5, 0.62 at g = 3, 0.55 at g = 4. For shorter organs the threshold is higher.</p>
+  <p class="col muted" style="font-size:var(--step--1)">For a moderate length advantage (1 &lt; g ≤ 2), this is the limiting threshold. When the advantage is steeper, a gambler with sperm only 2.5 to 6.5 times the floor length already does better, and the threshold is lower: 0.66 at g = 2.5, 0.62 at g = 3, 0.55 at g = 4. For shorter organs the threshold is higher.</p>
 </section>
 
 <!-- 5 -->
@@ -276,10 +277,10 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
   <div class="flow col">
     <p class="eyebrow">Step 5 · two ratios</p>
     <h2>Sperm against eggs, sperm against bodies</h2>
-    <p><b>Sperm to egg.</b> A piece of bookkeeping links gamete sizes to investment. Sperm volume divided by egg volume equals the male's investment per mating divided by the female's egg investment per mating interval, times efficiency, divided by sperm per egg:</p>
+    <p><b>Sperm to egg.</b> Suppose investment is proportional to the volume of gametes produced. Sperm volume divided by egg volume equals the male's investment per mating divided by the female's egg investment per mating interval, times efficiency, divided by fertilising sperm per egg:</p>
     <div class="eq">sperm volume / egg volume = (male investment / female investment) × e / <span class="e">σ</span></div>
     <p>When sperm are in surplus, σ is large and sperm are tiny relative to eggs. At the floor σ = 1, so sperm can only approach eggs in size if males invest about as much per mating as females do per clutch. Among 168 insect species in the data we used, the median sperm is half the length of the egg, but sperm are longer than the egg in 56 species, 31 of them flies. Length is a weak stand-in for volume, though: a thread-thin sperm longer than the egg is still tiny in volume.</p>
-    <p><b>Sperm to body.</b> In the model, body size enters only through the storage organ (in surplus) or the budget per egg (at the floor). In drosophilids, sperm length relative to the male's thorax tracks receptacle length relative to the female's thorax, and 64 of 145 species have sperm more than three times the thorax length. Across 1,157 tetrapods, sperm length barely changes with body size at all.</p>
+    <p><b>Sperm to body.</b> In the model, body size enters only through the storage organ (in surplus) or the budget per egg (at the floor). In drosophilids, sperm length relative to the male's thorax tracks receptacle length relative to the female's thorax, and 64 of 145 species have sperm more than three times the thorax length. Across 1,157 internally fertilising tetrapods, sperm length barely changes with body size at all.</p>
   </div>
 </section>
 
@@ -292,18 +293,18 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
   </div>
   <figure class="plate" style="margin:0">
     <div class="micrometer" aria-hidden="true"></div>
-    <div class="rel" id="d-wrap"><svg id="d-chart" viewBox="0 0 900 480" role="img" aria-label="Sperm length against seminal receptacle length for 149 drosophilid species, both on logarithmic axes"></svg><div class="tip" id="d-tip" hidden></div></div>
+    <div class="rel" id="d-wrap"><svg id="d-chart" viewBox="0 0 900 480" role="group" aria-label="Sperm length against seminal receptacle length for 149 drosophilid species, both on logarithmic axes"></svg><div class="tip" id="d-tip" hidden></div></div>
     <figcaption>Each point is a species (data from Syed et al. 2025). Dotted line: sperm as long as the receptacle. Dashed line: the median ratio, sperm 0.61 of the receptacle's length.</figcaption>
   </figure>
   <div class="flow col">
     <ul class="plain">
-      <li><b>Nearly proportional.</b> Allowing for shared ancestry, the slope is 0.93 (95% interval 0.87 to 0.99); treating the two lengths symmetrically, it is 1.00.</li>
-      <li><b>Body size adds nothing</b> once receptacle length is known, although larger species do have longer receptacles.</li>
+      <li><b>Nearly proportional.</b> For the 145 species on the family tree, after allowing for shared ancestry, the slope is 0.93 (95% interval 0.87 to 0.99); treating the two lengths symmetrically, it is 1.00.</li>
+      <li><b>There’s little evidence for an extra effect of body size</b> once receptacle length is known, although larger species do have longer receptacles.</li>
       <li><b>Sperm are shorter than the receptacle</b> in all but two species, with a median ratio of 0.61. In the model, that ratio would imply a steepness g of about 1.5, but this is an illustration, not a measurement.</li>
     </ul>
     <div class="callout flow">
       <h3>What these data do not show</h3>
-      <p>They test the first limit only. Any model in which a sperm's success depends on its length relative to the organ predicts the same pattern, and so does runaway coevolution between sperm and receptacle. The floor itself has not been tested, because that needs the number of sperm transferred and eggs laid per mating, measured in the same species.</p>
+      <p>They test the first limit only. Other models in which a sperm's success depends on its length relative to the organ could give the same pattern, and so does runaway coevolution between sperm and receptacle. The floor itself has not been tested, because that needs the number of sperm transferred and eggs laid per mating, measured in the same species.</p>
       <p>There are hints. Females of <i>D. hydei</i> and <i>D. littoralis</i> receive giant sperm "tending to a one-to-one gamete ratio after a single mating". In <i>D. pachea</i> males transfer about 44 sperm per copulation, and females are rarely seen to lay eggs after a single mating. In <i>D. bifurca</i> up to 60% of females that remated after mating a virgin male had no stored sperm. These fit the floor and its breakdown, but they also fit a simpler story in which females remate whenever their sperm run out.</p>
     </div>
   </div>
@@ -316,9 +317,9 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
       <p class="eyebrow">Predictions</p>
       <h3>How to test the floor</h3>
       <ul class="plain">
-        <li>In giant-sperm species where few females remate between clutches, one mating should supply at least one fertilising sperm per egg; where most females remate, fewer than one.</li>
+        <li>In giant-sperm species where few females remate between clutches, one mating should supply at least one fertilising sperm per egg; where most females remate, a single mating may supply less.</li>
         <li>Among species at the floor, sperm length should track the male's budget per egg (testis investment relative to female fecundity), not body size.</li>
-        <li>At the floor, sperm length and ejaculate investment should both rise with the risk of sperm competition.</li>
+        <li>In an extension where the budget can evolve, higher risk can raise both investment and sperm length at the floor.</li>
       </ul>
     </div>
     <div class="flow" style="min-width:0">
@@ -326,7 +327,7 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
       <h3>Where the model could be wrong</h3>
       <ul class="plain">
         <li>The steepness g and the shape of the weight curve are assumptions.</li>
-        <li>If longer sperm are also much better fertilisers, the floor moves to a longer length where efficiency reaches its maximum. It persists only because efficiency cannot exceed one.</li>
+        <li>If longer sperm are also much better fertilisers, the floor can shift to a longer length. Even at perfect efficiency, sperm supply still limits how many eggs a lone male can fertilise.</li>
         <li>Remating and clutch size are held fixed, although in <i>Drosophila</i> females remate sooner when sperm run short.</li>
         <li>Sperm use is treated as exact; with random use the floor would be "a few sperm per egg".</li>
       </ul>
@@ -335,7 +336,7 @@ footer { padding-block: 40px 0; border-top: 1px solid var(--rule); font-size: va
 </section>
 
 <footer class="flow col">
-  <p>Explainer for the manuscript "One sperm per egg: a fertility floor on the evolution of giant sperm". The simulator re-implements the paper's model in the browser with a coarser search grid, so its numbers can differ slightly from the paper's.</p>
+  <p>Explainer for the manuscript "One sperm per egg: a fertility floor on the evolution of giant sperm". The simulator re-implements the paper's model in the browser using a numerical search for rival lengths from 0.001 to 10,000. Estimates can differ near transitions.</p>
   <p>Data: sperm and seminal-receptacle lengths, Syed et al. (2025) <i>Nature Ecology &amp; Evolution</i> 9:336–348.</p>
 </footer>
 </div>
@@ -357,58 +358,67 @@ const R = 100, C = 0.001, EFF = 0.5;
 const rOf = (l, L, g) => { const x = Math.pow(l / L, g); return x / (1 + x); };
 const LO = 1e-3, HI = 1e4;
 function grid(n, extra) { const a = []; for (let i = 0; i < n; i++) a.push(LO * Math.pow(HI / LO, i / (n - 1))); for (const v of extra) if (v > LO && v < HI) a.push(v); return a.sort((x, y) => x - y); }
-function bestReply(lr, P, mg, ms, mrw) {
-  const sr = R / (lr + C), rr = rOf(lr, P.L, P.g), wr = sr * rr;
-  let best = -1, bi = 0;
-  for (let j = 0; j < mg.length; j++) {
-    const sm = ms[j], wm = mrw[j];
-    const single = Math.min(P.E, EFF * sm);
-    const tot = wm + wr;
-    const dbl = Math.min(P.E, EFF * (sm + sr)) * (tot > 0 ? wm / tot : 0.5);
-    const W = (1 - P.q) * single + P.q * dbl;
-    if (W > best) { best = W; bi = j; }
-  }
-  return mg[bi];
-}
 function payoff(lm, lr, P) {
   const sm = R / (lm + C), sr = R / (lr + C), wm = sm * rOf(lm, P.L, P.g), wr = sr * rOf(lr, P.L, P.g);
   return (1 - P.q) * Math.min(P.E, EFF * sm) + P.q * Math.min(P.E, EFF * (sm + sr)) * (wm + wr > 0 ? wm / (wm + wr) : 0.5);
 }
-function prepMutants(P, n) {
-  const lf = EFF * R / P.E - C, lh = 2 * EFF * R / P.E - C;
-  const mg = grid(n, [lf, lh]);
-  const ms = mg.map((l) => R / (l + C));
-  const mrw = mg.map((l, j) => ms[j] * rOf(l, P.L, P.g));
-  return { mg, ms, mrw, lf, lh };
+// Table 1 gives local candidates. Check each against distant mutants too.
+function root(f, a=LO, b=HI) {
+  const side = f(a) > 0;
+  for(let i=0;i<54;i++){
+    const x=(a+b)/2;
+    if ((f(x)>0)===side) a=x; else b=x;
+  }
+  return (a+b)/2;
 }
-function ess(P, nRes = 260, nMut = 700) {
-  const M = prepMutants(P, nMut);
-  const rg = grid(nRes, [M.lf, M.lh]);
-  const br = rg.map((l) => bestReply(l, P, M.mg, M.ms, M.mrw));
-  const d = rg.map((l, i) => Math.log(br[i] / l));
-  const cands = [];
-  for (let i = 0; i < rg.length; i++) {
-    if (Math.abs(d[i]) < 0.02) cands.push(rg[i]);
-    else if (i + 1 < rg.length && d[i] > 0 && d[i + 1] < 0 && Math.abs(Math.log(br[i + 1] / br[i])) < 0.25) {
-      const t = d[i] / (d[i] - d[i + 1]); cands.push(Math.exp(Math.log(rg[i]) + t * (Math.log(rg[i + 1]) - Math.log(rg[i]))));
+const ratio = (l,L,g) => g*(1+C/l)/(1+Math.pow(l/L,g));
+const optimum = (L,g) => root(l=>ratio(l,L,g)-1);
+function bestReply(lr,P){
+  const D=EFF*R/P.E, lf=D-C, gap=1/D-1/(lr+C);
+  const xs=grid(501,[lr,lf,optimum(P.L,P.g),gap>0?1/gap-C:0]);
+  const f=x=>payoff(x,lr,P), vals=xs.map(f);
+  let l=lr, w=f(l);
+  for(let i=0;i<xs.length;i++){
+    if(vals[i]>w){w=vals[i];l=xs[i];}
+    if(i===0 || i===xs.length-1 || vals[i]<=vals[i-1] || vals[i]<vals[i+1]) continue;
+    let a=xs[i-1], b=xs[i+1];
+    for(let j=0;j<42;j++){
+      const u=(2*a+b)/3, v=(a+2*b)/3;
+      if(f(u)<f(v)) a=u; else b=v;
     }
+    const x=(a+b)/2, y=f(x);
+    if(y>w){w=y;l=x;}
   }
-  for (const c of cands) {
-    const b = bestReply(c, P, M.mg, M.ms, M.mrw);
-    if (Math.abs(Math.log(b / c)) < 0.06) return { l: c, sigma: EFF * R / (c + C) / P.E, ok: true, lf: M.lf };
+  return {l,w};
+}
+function ess(P){
+  const {L,g,E,q}=P, D=EFF*R/E, lf=D-C, lh=2*D-C;
+  const opt=optimum(L,g);
+  if(opt<=lf) return {ok:true,l:opt,sigma:D/(opt+C),lf};
+  const candidates=[lf,lh];
+  const shared=x=>q*(ratio(x,L,g)-1)-4*(1-q)*D/(x+C);
+  for(let i=0;i<128;i++){
+    const a=lf+i*D/128, b=a+D/128;
+    if(shared(a)*shared(b)<0) candidates.push(root(shared,a,b));
   }
-  return { l: NaN, sigma: NaN, ok: false, lf: M.lf };
+  const limited=x=>q*ratio(x,L,g)-2;
+  if(limited(lh)>0) candidates.push(root(limited,lh,HI));
+  for(const l of candidates){
+    const self=payoff(l,l,P);
+    if(bestReply(l,P).w<=self+1e-10*E) return {ok:true,l,sigma:D/(l+C),lf};
+  }
+  return {ok:false,l:null,sigma:null,lf};
 }
 function regime(r) {
   if (!r.ok) return { name: "No stable length", cls: "bad" };
   const s = r.sigma;
-  if (s > 1.03) return { name: "Surplus", cls: "info" };
-  if (s >= 0.97) return { name: "Fertility floor", cls: "ok" };
-  if (s > 0.53) return { name: "Shared floor", cls: "warn" };
-  if (s >= 0.47) return { name: "Half floor", cls: "warn" };
+  if (s > 1.000001) return { name: "Surplus", cls: "info" };
+  if (s >= 0.999999) return { name: "Fertility floor", cls: "ok" };
+  if (s > 0.500001) return { name: "Shared floor", cls: "warn" };
+  if (s >= 0.499999) return { name: "Half floor", cls: "warn" };
   return { name: "Sperm-limited", cls: "bad" };
 }
-window.__model = { ess, payoff, rOf };
+window.__model = { ess, payoff, rOf, bestReply, optimum, regime };
 
 /* ---------- axes helper ---------- */
 function axes(svg, box, xs, ys, xt, yt, xlab, ylab) {
@@ -451,7 +461,7 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
   const ls = []; for (let i = 0; i <= 200; i++) ls.push(0.01 * Math.pow(1e4, i / 200));
   const wmax = Math.max(...ls.map(Wt));
   const ys = linScale(0, wmax * 1.08, box[3], box[1]);
-  const lstar = L * Math.pow(g - 1, 1 / g);
+  const lstar = optimum(L,g);
   function draw() {
     clear(svg);
     const l = Math.pow(10, +sl.value);
@@ -463,10 +473,10 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
     el("text", { x: xs(lstar), y: ys(Wt(lstar)) - 10, "text-anchor": "middle", class: "lbl-haem" }, svg, "peak: l* = " + lstar.toFixed(2));
     el("circle", { cx: xs(l), cy: ys(Wt(l)), r: 7, class: "feosin" }, svg);
     const s = R / (l + C), r = rOf(l, L, g), eps = g / (1 + Math.pow(l / L, g));
-    $("b-l-o").value = fmt(l); $("b-s").textContent = fmt(s); $("b-r").textContent = r.toFixed(3); $("b-w").textContent = fmt(s * r);
+    $("b-l-o").value = fmt(l); sl.setAttribute("aria-valuetext",$("b-l-o").value); $("b-s").textContent = fmt(s); $("b-r").textContent = r.toFixed(3); $("b-w").textContent = fmt(s * r);
     const k = l / (l + C);
-    $("b-v").innerHTML = `A 1% longer sperm here adds <b>${eps.toFixed(2)}%</b> to each sperm's weight and costs <b>${k.toFixed(2)}%</b> of the sperm. ` +
-      (eps > k * 1.01 ? "Lengthening pays." : eps < k * 0.99 ? "Lengthening no longer pays." : "This is the peak: the two balance.");
+    $("b-v").innerHTML = `Around here, a 1% increase in length adds roughly <b>${eps.toFixed(2)}%</b> to each sperm's weight and costs <b>${k.toFixed(2)}%</b> of the sperm. ` +
+      (eps > k * 1.01 ? "Lengthening pays." : eps < k * 0.99 ? "Lengthening no longer pays." : "Near the peak the two nearly balance.");
   }
   sl.addEventListener("input", draw); draw();
 })();
@@ -487,7 +497,7 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
       el("circle", { cx, cy, r: rad, class: "fplate", "stroke-width": 1.5 }, svg);
       if (f > 0) el("circle", { cx, cy, r: rad * Math.sqrt(f), class: "feosin" }, svg);
     }
-    $("f-l-o").value = fmt(l); $("f-E-o").value = E;
+    $("f-l-o").value = fmt(l); sl.setAttribute("aria-valuetext",$("f-l-o").value); $("f-E-o").value = E;
     $("f-s").textContent = fmt(s); $("f-sig").textContent = sig.toFixed(2); $("f-lf").textContent = fmt(lf);
     $("f-v").innerHTML = sig >= 1 ? `Enough sperm: all ${E} eggs fertilised, with ${fmt(EFF * s - E)} fertilising sperm to spare.` :
       `Too few sperm: only ${fmt(fert)} of ${E} eggs fertilised. Shorten sperm below ${fmt(lf)} to reach the floor.`;
@@ -503,8 +513,8 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
   const P = () => ({ L: Math.pow(10, +sL.value), E: +sE.value, q: +sq.value, g: +sg.value });
   function labels() {
     const p = P();
-    $("s-L-o").value = fmt(p.L); $("s-E-o").value = p.E; $("s-q-o").value = p.q.toFixed(2); $("s-g-o").value = p.g.toFixed(2);
-    $("s-m").textContent = `About ${(100 * p.q / (2 - p.q)).toFixed(0)}% of females remate between clutches.`;
+    $("s-L-o").value = fmt(p.L); sL.setAttribute("aria-valuetext",$("s-L-o").value); $("s-E-o").value = p.E; $("s-q-o").value = p.q.toFixed(2); $("s-g-o").value = p.g.toFixed(2);
+    $("s-m").textContent = `About ${(100 * p.q / (2 - p.q)).toFixed(0)}% of females mate twice for this clutch.`;
   }
   function drawA(p, cur) {
     clear(A);
@@ -512,8 +522,9 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
     const xs = logScale(0.1, 1000, box[0], box[2]);
     const lf = EFF * R / p.E - C;
     const Ls = []; for (let i = 0; i <= 32; i++) Ls.push(0.1 * Math.pow(1e4, i / 32));
-    const res = Ls.map((L) => [L, ess({ ...p, L }, 150, 420)]);
-    const geo = (L) => L * Math.pow(p.g - 1, 1 / p.g);
+    Ls.push(p.L); Ls.sort((a,b)=>a-b);
+    const res = Ls.map((L) => [L, ess({ ...p, L })]);
+    const geo = (L) => optimum(L,p.g);
     const vals = res.filter((r) => r[1].ok).map((r) => r[1].l).concat([lf, geo(0.1), geo(1000)]);
     let ymin = Math.min(...vals), ymax = Math.max(...vals);
     ymin = Math.pow(10, Math.floor(Math.log10(ymin))); ymax = Math.pow(10, Math.ceil(Math.log10(ymax)));
@@ -539,12 +550,13 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
     const box = [58, 14, 505, 270];
     const lf = EFF * R / p.E - C;
     const res = cur.ok ? cur.l : lf;
-    const lo = res / 30, hi = res * 300;
+    const reply=bestReply(res,p).l;
+    const lo = Math.min(res / 30,reply/2), hi = Math.max(res * 300,reply*2);
     const xs = logScale(lo, hi, box[0], box[2]);
     const W0 = payoff(res, res, p);
     const pts = []; const ms = [];
     for (let i = 0; i <= 260; i++) ms.push(lo * Math.pow(hi / lo, i / 260));
-    ms.push(lf); ms.sort((a, b) => a - b);
+    ms.push(res,reply); if(lf>lo && lf<hi) ms.push(lf); ms.sort((a, b) => a - b);
     const rel = ms.map((m) => payoff(m, res, p) / W0);
     const ymax = Math.max(1.05, Math.max(...rel) * 1.02), ymin = Math.max(0, Math.min(...rel) - 0.05);
     const ys = linScale(ymin, ymax, box[3], box[1]);
@@ -558,7 +570,7 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
     el("text", { x: xs(res) + 6, y: box[1] + 28, class: "lbl-eosin" }, B, cur.ok ? "resident (stable)" : "resident at floor");
     if (lf > lo && lf < hi && Math.abs(Math.log(lf / res)) > 0.05) { el("line", { x1: xs(lf), x2: xs(lf), y1: box[1] + 20, y2: box[3], class: "eosin dot", "stroke-width": 1 }, B); el("text", { x: xs(lf) - 4, y: box[1] + 30, "text-anchor": "end", class: "lbl-eosin" }, B, "floor"); }
     let bi = 0; rel.forEach((v, i) => { if (v > rel[bi]) bi = i; });
-    if (!cur.ok) { el("circle", { cx: xs(ms[bi]), cy: ys(rel[bi]), r: 5, class: "fhaem" }, B); el("text", { x: xs(ms[bi]), y: ys(rel[bi]) - 10, "text-anchor": "middle", class: "lbl-haem" }, B, "best reply: " + (ms[bi] / res).toFixed(1) + "× longer"); }
+    if (!cur.ok) { el("circle", { cx: xs(ms[bi]), cy: ys(rel[bi]), r: 5, class: "fhaem" }, B); el("text", { x: Math.min(box[2]-76,Math.max(140,xs(ms[bi]))), y: ys(rel[bi]) - 10, "text-anchor": "middle", class: "lbl-haem" }, B, "best reply: " + (ms[bi] / res).toFixed(1) + "× resident"); }
   }
   function run() {
     pending = 0;
@@ -566,16 +578,16 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
     const cur = ess(p);
     const rg = regime(cur);
     const chip = $("s-chip"); chip.textContent = rg.name; chip.className = "chip " + rg.cls;
-    const geo = p.L * Math.pow(p.g - 1, 1 / p.g), lf = EFF * R / p.E - C;
+    const geo = optimum(p.L,p.g), lf = EFF * R / p.E - C;
     $("s-l").textContent = cur.ok ? fmt(cur.l) : "none"; $("s-sig").textContent = cur.ok ? cur.sigma.toFixed(2) : "–";
     $("s-geo").textContent = fmt(geo); $("s-lf").textContent = fmt(lf);
     const msg = {
-      "Surplus": "Sperm are plentiful. Stable length sits at the storage optimum, a fixed fraction of the organ. Try raising q: the length does not move.",
-      "Fertility floor": "Each male supplies one fertilising sperm per egg. Stable length equals the budget per egg; making the organ longer no longer lengthens sperm.",
+      "Surplus": "Sperm are plentiful. Stable length sits at the storage optimum, roughly proportional to organ length. Changing the risk alone leaves this optimum in place.",
+      "Fertility floor": "Each male supplies one fertilising sperm per egg. The budget, efficiency and egg count set the length here.",
       "Shared floor": "Each male supplies fewer sperm than a singly mated female needs, but two males together supply more than enough.",
-      "Half floor": "Each male supplies half a sperm per egg: a female needs two matings to fertilise all her eggs.",
+      "Half floor": "Each male supplies half the fertilising capacity needed per egg: a female needs two matings to fertilise all her eggs.",
       "Sperm-limited": "Even females that mate twice are short of sperm.",
-      "No stable length": "No length is its own best reply. Against males at the floor, a male with far longer, fewer sperm does better (panel B), and against him the floor wins again."
+      "No stable length": "The search found no single stable length. Panel B shows which rival does best against males at the floor."
     }[rg.name];
     $("s-v").textContent = msg;
     drawA(p, cur); drawB(p, cur);
@@ -594,10 +606,11 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
   const svg = $("t-bars"), sq = $("t-q");
   function draw() {
     clear(svg);
-    const q = +sq.value;
-    $("t-q-o").value = q.toFixed(2);
-    $("t-m").textContent = `About ${(100 * q / (2 - q)).toFixed(0)}% of females remate between clutches.`;
-    const x0 = 150, x1 = 540, xs = linScale(0, 1, x0, x1);
+    const q = +sq.value===0.667 ? 2/3 : +sq.value;
+    $("t-q-o").value = q===2/3 ? "2/3" : q.toFixed(3);
+    sq.setAttribute("aria-valuetext",$("t-q-o").value);
+    $("t-m").textContent = `About ${(100 * q / (2 - q)).toFixed(0)}% of females mate twice for this clutch.`;
+    const x0 = 150, x1 = 510, xs = linScale(0, 1, x0, x1);
     const rows = [["Floor male", 1 - q, q / 2], ["Gambler", 0, q]];
     for (const v of [0, 0.25, 0.5, 0.75, 1]) { el("line", { x1: xs(v), x2: xs(v), y1: 10, y2: 170, class: "grid" }, svg); el("text", { x: xs(v), y: 186, "text-anchor": "middle" }, svg, v.toFixed(2)); }
     el("text", { x: (x0 + x1) / 2, y: 204, "text-anchor": "middle", class: "lbl-ink" }, svg, "share of a clutch fathered");
@@ -606,14 +619,14 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
       el("text", { x: x0 - 10, y: y + 22, "text-anchor": "end", class: "lbl-ink", "font-size": 13 }, svg, n);
       if (a > 0) el("rect", { x: xs(0), y, width: xs(a) - xs(0), height: 34, class: "fhaem", opacity: 0.85 }, svg);
       el("rect", { x: xs(a), y, width: xs(a + b) - xs(a), height: 34, class: "feosin", opacity: 0.85 }, svg);
-      el("text", { x: xs(a + b) + 6, y: y + 22, class: "lbl-ink" }, svg, (a + b).toFixed(2));
+      el("text", { x: xs(a + b) + 6, y: y + 22, class: "lbl-ink" }, svg, (a + b).toFixed(3));
     });
     el("rect", { x: x0, y: 2, width: 10, height: 10, class: "fhaem" }, svg); el("text", { x: x0 + 14, y: 11 }, svg, "female mated once");
     el("rect", { x: x0 + 150, y: 2, width: 10, height: 10, class: "feosin" }, svg); el("text", { x: x0 + 164, y: 11 }, svg, "female mated twice");
     const res = 1 - q / 2, gam = q;
-    $("t-v").innerHTML = gam > res + 1e-9 ? `<span class="chip bad">Floor fails</span> The gambler fathers ${gam.toFixed(2)} of a clutch against ${res.toFixed(2)}: long-sperm males invade.` :
-      Math.abs(gam - res) < 0.005 ? `<span class="chip warn">Tipping point</span> At q = 2/3 the two strategies tie.` :
-      `<span class="chip ok">Floor holds</span> The floor male fathers ${res.toFixed(2)} of a clutch against the gambler's ${gam.toFixed(2)}.`;
+    $("t-v").innerHTML = gam > res + 1e-9 ? `<span class="chip bad">Floor fails</span> The gambler fathers ${gam.toFixed(3)} of a clutch against ${res.toFixed(3)}: long-sperm males invade.` :
+      Math.abs(gam - res) < 1e-9 ? `<span class="chip warn">Tipping point</span> At q = 2/3 the two strategies tie.` :
+      `<span class="chip ok">Floor holds</span> The floor male fathers ${res.toFixed(3)} of a clutch against the gambler's ${gam.toFixed(3)}.`;
   }
   sq.addEventListener("input", draw); draw();
 })();
@@ -630,13 +643,27 @@ const pathOf = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + ",
   el("text", { x: xs(100), y: ys(100) - 6, "text-anchor": "end" }, svg, "sperm = receptacle");
   el("text", { x: xs(150), y: ys(150 * 0.61) + 16, "text-anchor": "end", class: "lbl-amber" }, svg, "median ratio 0.61");
   const hl = { "D. bifurca": 1, "D. hydei": 1, "D. melanogaster": 1, "D. littoralis": 1 };
+  const points=[];
   for (const [n, sp, sr] of D) {
-    const c = el("circle", { cx: xs(sr), cy: ys(sp), r: hl[n] ? 6 : 4.2, class: hl[n] ? "feosin" : "fhaem", opacity: hl[n] ? 1 : 0.6, tabindex: 0 }, svg);
+    const c = el("circle", { cx: xs(sr), cy: ys(sp), r: hl[n] ? 6 : 4.2, class: hl[n] ? "feosin" : "fhaem", opacity: hl[n] ? 1 : 0.6, tabindex: points.length?-1:0, role:"img" }, svg);
+    const index=points.push(c)-1;
+    c.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){tip.hidden=true;return;}
+      const dir={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];
+      if(!dir) return;
+      e.preventDefault();
+      points[(index+dir+points.length)%points.length].focus();
+    });
+    c.addEventListener("focus",()=>points.forEach(p=>p.setAttribute("tabindex",p===c?0:-1)));
     c.setAttribute("aria-label", `${n}: sperm ${sp} mm, receptacle ${sr} mm`);
     const show = () => {
       const rect = svg.getBoundingClientRect(), k = rect.width / 900;
       tip.hidden = false; tip.textContent = `${n} · sperm ${sp} mm · receptacle ${sr} mm`;
-      let left = xs(sr) * k; left = Math.max(110, Math.min(rect.width - 110, left));
+      const frame=wrap.parentElement.getBoundingClientRect();
+      if(document.activeElement===c && c.scrollIntoView) c.scrollIntoView({block:"nearest",inline:"center"});
+      const rectNow=svg.getBoundingClientRect();
+      let left=Math.max(frame.left-rectNow.left+120,Math.min(frame.right-rectNow.left-120,xs(sr)*k));
+      tip.style.transform=ys(sp)*k<85?"translate(-50%,10%)":"translate(-50%,-105%)";
       tip.style.left = left + "px"; tip.style.top = ys(sp) * k + "px";
     };
     c.addEventListener("mouseenter", show); c.addEventListener("focus", show); c.addEventListener("click", show);

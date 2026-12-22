@@ -1,6 +1,6 @@
-<title>Old Parents or Old Sperm</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Old Parents or Old Sperm</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 /* Layout: a bench notebook. One reading column of ~66ch; figures are numbered "plates" with a slide-label strip, set slightly wider than the text. Palette from haematoxylin and eosin staining on slide glass. */
 :root{
@@ -9,7 +9,7 @@
   --surface-2:#e9ebf1;   /* recessed */
   --ink:#1c1f3b;         /* haematoxylin ink */
   --ink-2:#464a68;
-  --muted:#6a6e88;
+  --muted:#545a74;
   --rule:#cfd2de;
   --grid:#e1e3ea;
   --accent:#3c49a8;      /* haematoxylin */
@@ -165,6 +165,8 @@ ul.plain{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:0.5
 .btnrow{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center}
 .ctl select{width:100%}
 footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-size:0.9rem;color:var(--ink-2)}
+.tip{white-space:normal;left:0!important;top:0!important;transform:none;max-width:100%}
+.ctl label{flex-wrap:wrap}.readout dd{overflow-wrap:anywhere}.legend span{max-width:100%}
 </style>
 
 <div class="wrap">
@@ -174,7 +176,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
     <div class="eyebrow">Reproductive ageing · sperm storage · queueing theory</div>
     <h1>Old parents or old sperm?</h1>
     <p class="thesis">Comparing old and young parents can secretly be comparing <b>stale</b> and fresh sperm.</p>
-    <p class="lede">The sperm that fertilises an egg has waited twice: first in the male's store, then in the female's. This page walks through a paper that treats both stores as populations, follows one damage clock from the testis to the egg, and asks what that does to comparisons of young and old males, and of young and old females. Every simulation below runs the paper's model in your browser, and you can drag every parameter.</p>
+    <p class="lede">The sperm that fertilises an egg has waited twice: first in the male's store, then in the female's. This page walks through a paper that treats both stores as populations, follows one damage clock from the testis to the egg, and asks what that does to comparisons of young and old males, and of young and old females. The simulations explore predictions of the model.</p>
   </div>
   <nav class="toc" aria-label="Contents">
     <a href="#queue"><span>1</span> A sperm store is a queue</a>
@@ -241,7 +243,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
   </div>
 
   <figure class="plate" style="margin:0">
-    <div class="plate-label"><span>Plate 2 · from testis to egg</span><span>one cluster per mating · each dot ≈ 6 sperm · each egg ≈ 5 eggs</span></div>
+    <div class="plate-label"><span>Plate 2 · from testis to egg</span><span>male store sketched · each female-store dot ≈ 6 sperm · each egg ≈ 5 eggs</span></div>
     <div class="plate-body">
       <div class="controls" style="gap:0.6rem 1.25rem">
         <div class="seg" role="radiogroup" aria-label="Female queue discipline">
@@ -260,7 +262,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <div class="ctl"><label for="c-tm"><span>male mates every τ<sub>m</sub></span> <output id="c-tm-o"></output></label><input type="range" id="c-tm" min="1" max="21" step="1" value="7"></div>
         <div class="ctl"><label for="c-mode">female remates</label><select id="c-mode"><option value="fixed" selected>every τf days</option><option value="trigger">below 150 sperm</option></select></div>
         <div class="ctl"><label for="c-tf"><span>female remates every τ<sub>f</sub></span> <output id="c-tf-o"></output></label><input type="range" id="c-tf" min="1" max="21" step="0.5" value="7"></div>
-        <div class="ctl"><label for="c-cap">store capacity C <output id="c-cap-o"></output></label><input type="range" id="c-cap" min="200" max="3000" step="50" value="800"></div>
+        <div class="ctl"><label for="c-cap">displacement scale C <output id="c-cap-o"></output></label><input type="range" id="c-cap" min="200" max="3000" step="50" value="800"></div>
         <div class="ctl"><label for="c-lam">eggs laid per day λ <output id="c-lam-o"></output></label><input type="range" id="c-lam" min="5" max="100" step="5" value="50"></div>
         <div class="ctl"><label for="c-mu"><span>loss in the female μ<sub>f</sub></span> <output id="c-mu-o"></output></label><input type="range" id="c-mu" min="0" max="0.1" step="0.005" value="0.02"></div>
         <div class="ctl"><label for="c-speed">speed <output id="c-speed-o"></output></label><input type="range" id="c-speed" min="0.5" max="5" step="0.5" value="1.5"></div>
@@ -271,11 +273,11 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
       <div class="plate-sub">AVERAGED OVER A FULL CYCLE, ONCE THE STORE HAS SETTLED</div>
       <dl class="readout" id="c-cyc"></dl>
       <div><div class="cv-title">SPERM IN THE FEMALE, LAST 30 DAYS · ticks = matings · dashed = N<sub>c</sub></div><canvas id="cv-chist" role="img" aria-label="Number of sperm in the female store over the last 30 days of the scene"></canvas></div>
-      <p class="plate-cap">Defaults are the paper's illustrative female-side values, loosely based on <i>Drosophila melanogaster</i>: 3,000 sperm transferred, of which 20% (600) are stored; capacity <i>C</i> = 800, so a remating displaces 1 − <i>e</i><sup>−600/800</sup> = 53% of the residents; each egg is fertilised with probability 1 − <i>e</i><sup>−<i>N</i>/100</sup>; 1.2 sperm per fertilised egg; 50 eggs a day; loss 0.02 per day; damage accruing in the female as fast as in the male. Ejaculates come from a mixed male store with the defaults of Part 1 (μ = 0.03, φ = 0.3), so their size and mean storage age follow the male's mating interval: 12.6 days at weekly mating. The cycle averages come from the paper's cohort solver, ported here; at the defaults, fertilising sperm have a damage age of 17.3 days (12.6 in the male, 4.7 in the female) and 98% of eggs are fertilised (paper, "Mating rates in both sexes"). With remating triggered below 150 sperm, the paper's code gives an interval of 8.0 days, 95% of eggs fertilised and 4.8 days in the female. The scene and the "now" values run the same equations in real time. When θ ≠ 0 the clusters are drawn in the order in which they are used; the model itself has no geometry.</p>
+      <p class="plate-cap">Defaults are the paper's illustrative female-side values, loosely based on <i>Drosophila melanogaster</i>: 3,000 sperm transferred, of which 20% (600) are stored; displacement scale <i>C</i> = 800, so a remating displaces 1 − <i>e</i><sup>−600/800</sup> = 53% of the residents; each egg is fertilised with probability 1 − <i>e</i><sup>−<i>N</i>/100</sup>; 1.2 sperm per fertilised egg; 50 eggs a day; loss 0.02 per day; damage accruing in the female as fast as in the male. Ejaculates come from a mixed male store with the defaults of Part 1 (μ = 0.03, φ = 0.3), so their size and mean storage age follow the male's mating interval: 12.6 days at weekly mating. The cycle averages come from the paper's cohort solver, ported here; at the defaults, fertilising sperm have a damage age of 17.3 days (12.6 in the male, 4.7 in the female) and 98% of eggs are fertilised (paper, "Mating rates in both sexes"). With remating triggered below 150 sperm, the paper's code gives an interval of 8.0 days, 95% of eggs fertilised and 4.8 days in the female. The scene and the "now" values run the same equations in real time. When θ ≠ 0 the clusters are drawn in the order in which they are used; the model itself has no geometry.</p>
     </div>
   </figure>
   <div class="col stack">
-    <p>Switch between the three disciplines and watch the counts. The number of dots in the female, the sawtooth under the scene and the share of eggs fertilised do not change at all; the colours of the eggs do. Then change the male. One that mates every two days hands over young sperm, but so few of them that a female who remates weekly runs out between matings and leaves about half her eggs unfertilised. One that mates every fortnight hands over plenty, but they are old. Part 10 follows this trade-off.</p>
+    <p>Switch between the three disciplines and watch the counts. The model count in the female, the sawtooth under the scene and the share of eggs fertilised do not change at all; the colours of the eggs do. Then change the male. One that mates every two days hands over young sperm, but so few of them that a female who remates weekly runs out between matings and leaves about half her eggs unfertilised. One that mates every fortnight hands over plenty, but they are old. Part 10 follows this trade-off.</p>
   </div>
 </section>
 
@@ -316,14 +318,14 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <div><dt>φ</dt><dd>share of the store in one ejaculate</dd></div>
         <div><dt>r(a) = φ</dt><dd>well mixed: every age equally likely</dd></div>
         <div><dt>r(a) = 1 above a cut-off age</dt><dd>oldest first (stratified duct)</dd></div>
-        <div><dt>r(a) ∝ e<sup>θa</sup></dt><dd>anything in between; θ = 0 is mixed, large θ is oldest first</dd></div>
+        <div><dt>weight ∝ e<sup>θa</sup></dt><dd>scale the removal probabilities to take the required share, capping each at one. Positive θ favours older sperm</dd></div>
       </dl>
     </div></li>
     <li><div>
       <h3>Count the store: the rule drops out</h3>
       <p class="words">Suppose a male ejaculates every τ days. A sperm aged <i>a</i> has survived losses with probability <i>e</i><sup>−μa</sup> and has dodged every earlier ejaculation. In a mixed store it dodges each with probability 1 − φ, and it has met ⌊<i>a</i>/τ⌋ of them. Add everything up and you get the store just before an ejaculation.</p>
       <div class="eq"><span class="t"><span class="v">n</span>(<span class="v">a</span>) = <span class="v">P</span><span class="v">e</span><sup>−<span class="v">μ</span><span class="v">a</span></sup>(1 − <span class="v">φ</span>)<sup>⌊<span class="v">a</span>/<span class="v">τ</span>⌋</sup>&ensp;⟹</span> <span class="t"><span class="v">N</span><sup>−</sup> = <span class="frac"><span><span class="v">P</span>(1 − <span class="v">e</span><sup>−<span class="v">μτ</span></sup>)</span><span><span class="v">μ</span>(1 − <span class="v">x</span>)</span></span>,</span> <span class="t"><span class="v">x</span> = (1 − <span class="v">φ</span>)<span class="v">e</span><sup>−<span class="v">μτ</span></sup></span></div>
-      <p class="note">The same total comes out under every discipline. With a loss rate that does not depend on age, each sperm in the store has the same chance of being lost tomorrow, so it does not matter for the count which sperm the last ejaculation took. Counts are blind to the discipline. Here <i>x</i> is the share of the store that survives one full cycle (one ejaculation plus τ days of losses).</p>
+      <p class="note">With constant production and a common loss rate, the same total comes out under every order of use. Distal overflow adds another loss. With a loss rate that does not depend on age, each sperm in the store has the same chance of being lost tomorrow, so it does not matter for the count which sperm the last ejaculation took. Counts are blind to the discipline. Here <i>x</i> is the share of the store that survives one full cycle (one ejaculation plus τ days of losses).</p>
     </div></li>
     <li><div>
       <h3>Age the ejaculate: the rule decides</h3>
@@ -333,7 +335,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <div><dt>ā(τ)</dt><dd>mean age of sperm made within one interval and still present at its end, 1/μ − τe<sup>−μτ</sup>/(1 − e<sup>−μτ</sup>)</dd></div>
         <div><dt>c</dt><dd>youngest age that leaves in an oldest-first ejaculate</dd></div>
       </dl>
-      <p class="note">The oldest-first ejaculate is always at least as old on average (equal only if μ = 0 or φ = 1), and its ages span only τ days, so their standard deviation is below τ/√12. A mixed ejaculate has a spread about as large as its mean.</p>
+      <p class="note">The oldest-first ejaculate is always at least as old on average (equal only if μ = 0 or φ = 1), and its ages span only τ days, so with positive loss their standard deviation is below τ/√12. A mixed ejaculate has a spread about as large as its mean.</p>
     </div></li>
   </ol>
 
@@ -356,10 +358,10 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
   </figure>
 
   <div class="col stack">
-    <h3>Why a mixed store has an exponential age distribution</h3>
-    <p>If matings happen at random times, at an average rate λ per day, a sperm in a mixed store faces two constant risks: loss at rate μ and ejaculation at rate λφ. Constant risks give exponential waiting times, so the ages of ejaculated sperm are exponential with</p>
+    <h3>Random mating and exponential ages</h3>
+    <p>If matings follow a Poisson process, at an average rate λ per day, a sperm in a mixed store faces two constant risks: loss at rate μ and ejaculation at rate λφ. Constant risks give exponential waiting times, so the pooled ages of ejaculated sperm are exponential at steady state with</p>
     <div class="eq">mean age = <span class="frac"><span>1</span><span><span class="v">μ</span> + <span class="v">λ</span><span class="v">φ</span></span></span></div>
-    <p>With one mating a week on average (λ = 1/7), μ = 0.03 and φ = 0.3, that is 13.7 days (the paper's simulation gives 13.6). At the settings of Plate 3 the formula gives <strong id="m-expo" class="num mono">13.7 days</strong>. An exponential has a standard deviation equal to its mean, which is why mixed ejaculates carry a long tail of very old sperm. In a virgin with production falling at rate δ, the same logic gives a store whose density falls as <i>e</i><sup>−(μ−δ)<i>a</i></sup>, which we use in Part 6.</p>
+    <p>With one mating a week on average (λ = 1/7), μ = 0.03 and φ = 0.3, that is 13.7 days (the paper's simulation gives 13.6). At the settings of Plate 3 the formula gives <strong id="m-expo" class="num mono">13.7 days</strong>. An exponential has a standard deviation equal to its mean, which is why mixed ejaculates carry a long tail of very old sperm. In a virgin with production falling at rate δ, the same logic gives a store with density proportional to <i>e</i><sup>−(μ−δ)<i>a</i></sup>, which we use in Part 6.</p>
     <p>Which ejaculate is "older" in a sense that matters depends on how damage scales with age. If damage is linear in age, only the mean matters. If it rises steeply or acts past a threshold, the long tail of a mixed ejaculate can do more harm than a narrower oldest-first ejaculate with a higher mean.</p>
     <h3>When loss depends on age, counts are no longer blind</h3>
     <p>If old sperm are more likely to be lost, the discipline changes how many sperm are wasted. In every case the paper computed, removing the sperm most likely to be lost soon wastes the fewest. This is a numerical finding, not a proof.</p>
@@ -371,7 +373,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <tr><td>falling, 0.06 <i>e</i><sup>−0.05<i>a</i></sup> + 0.005</td><td class="n">0.50</td><td class="n">0.54</td><td class="n">0.70</td></tr>
       </tbody>
     </table></div>
-    <p class="note">Share of produced sperm that is ever ejaculated, τ = 7 days, φ = 0.3 (paper, Result 3 and Fig. 3A). The same pattern is known from the management of perishable stock: issue the oldest first when items have a fixed shelf life.</p>
+    <p class="note">Share of produced sperm that is ever ejaculated, τ = 7 days, φ = 0.3 (paper, Result 3 and Fig. 2A). The same pattern is known from the management of perishable stock: issue the oldest first when items have a fixed shelf life.</p>
   </div>
 </section>
 
@@ -398,7 +400,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
     </div></li>
     <li><div>
       <h3>One mating: a store that only drains</h3>
-      <p class="words">After a single mating no sperm are added. Each day a share μ<sub>f</sub> is lost and every fertilised egg uses ω sperm. If every egg is fertilised while any sperm remain, the store follows a curve that bends down to zero.</p>
+      <p class="words">After a single mating no sperm are added. Sperm disappear at a daily rate μ<sub>f</sub> and every fertilised egg uses ω sperm. If every egg is fertilised while any sperm remain, the store declines until it empties.</p>
       <div class="eq"><span class="t"><span class="v">N</span>(<span class="v">b</span>) = (<span class="v">E</span> + <span class="v">K</span>)&thinsp;<span class="v">e</span><sup>−<span class="v">μ</span><sub>f</sub><span class="v">b</span></sup> − <span class="v">K</span>,</span> <span class="t"><span class="v">K</span> = <span class="frac"><span><span class="v">ω</span><span class="v">λ</span></span><span><span class="v">μ</span><sub>f</sub></span></span>,</span> <span class="t"><span class="v">b</span>* = <span class="frac"><span>1</span><span><span class="v">μ</span><sub>f</sub></span></span>&thinsp;ln(1 + <span class="frac"><span><span class="v">μ</span><sub>f</sub><span class="v">E</span></span><span><span class="v">ω</span><span class="v">λ</span></span></span>)</span></div>
       <dl class="sym">
         <div><dt>E</dt><dd>sperm stored at the mating</dd></div>
@@ -407,7 +409,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <div><dt>μ<sub>f</sub></dt><dd>loss rate in the female (death, ejection, leakage)</dd></div>
         <div><dt>b*</dt><dd>the day the store runs out</dd></div>
       </dl>
-      <p class="note">She runs out after <i>b</i>* days, having produced λ<i>b</i>* offspring. Eggs are laid at a steady rate until then, so the average fertilising sperm had been in her for <i>b</i>*/2 days. That a singly mated female's fertility falls as her store empties is classical; what is new is the bookkeeping of age.</p>
+      <p class="note">With zero loss the store drains linearly and b* = E/(ωλ). She runs out after <i>b</i>* days, having produced λ<i>b</i>* offspring. Eggs are laid at a steady rate until then, so the average fertilising sperm had been in her for <i>b</i>*/2 days. That a singly mated female's fertility falls as her store empties is classical; what is new is the bookkeeping of age.</p>
     </div></li>
   </ol>
 
@@ -438,7 +440,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <div><dt>p(N)</dt><dd>chance that an egg is fertilised when <i>N</i> sperm are stored</dd></div>
         <div><dt>N<sub>c</sub></dt><dd>how fast fertility falls as the store empties; <i>N</i><sub>c</sub> → 0 means every egg is fertilised while any sperm remain</dd></div>
         <div><dt>ψ</dt><dd>share of residents displaced at a remating</dd></div>
-        <div><dt>C</dt><dd>capacity of a full store in which each arriving sperm pushes out a resident chosen at random</dd></div>
+        <div><dt>C</dt><dd>scale for random displacement. The model allows more than C sperm in the store</dd></div>
         <div><dt>n<sub>k</sub>e<sup>θb<sub>k</sub></sup></dt><dd>weight of cohort <i>k</i> in supplying the next fertilising sperm; θ = 0 mixed, θ &gt; 0 older cohorts first (first-male precedence), θ &lt; 0 newer cohorts first (last-male precedence, as in a stratified store)</dd></div>
       </dl>
       <p class="note">So the number of sperm stored and the number of eggs fertilised are the same under every discipline, as long as loss in the female does not depend on how long sperm have been there. Which male sires the eggs, and how old the fertilising sperm are, do depend on it. This is the female version of step 4 in Part 3.</p>
@@ -491,7 +493,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <div><div class="cv-title">SPERM IN THE FEMALE (THE SAME FOR EVERY θ)</div><canvas id="cv-p2n" role="img" aria-label="Sperm stored against days since the first mating, identical for every queue discipline"></canvas></div>
       </div>
       <dl class="readout" id="pt-readout"></dl>
-      <p class="plate-cap">Paper values ("The female's queue", Fig. 4C), share of eggs sired by the second male on days 4–6, 8–10 and 12–14: 0.80, 0.80 and 0.80 in a mixed store; 0.41, 0.82 and 1.00 when older cohorts are favoured (θ = 0.5); 0.96, 0.94 and 0.81 when newer cohorts are favoured (θ = −0.5); 0, 1, 1 (strict first in, first out) and 1, 1, 0.83 (strict last in, first out). The number of sperm stored and the share of eggs fertilised are identical in all five cases. Other values of θ are this page's calculation with the paper's cohort solver.</p>
+      <p class="plate-cap">Paper values ("The female's queue", Fig. 3C), share of eggs sired by the second male on days 4–6, 8–10 and 12–14: 0.80, 0.80 and 0.80 in a mixed store; 0.41, 0.82 and 1.00 when older cohorts are favoured (θ = 0.5); 0.96, 0.94 and 0.81 when newer cohorts are favoured (θ = −0.5); 0, 1, 1 (strict first in, first out) and 1, 1, 0.83 (strict last in, first out). The number of sperm stored and the share of eggs fertilised are identical in all five cases. Other values of θ are this page's calculation with the paper's cohort solver.</p>
     </div>
   </figure>
   <div class="col stack">
@@ -517,7 +519,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
   <div class="eyebrow">Part 6 · the male confound</div>
   <h2>Old males or old sperm?</h2>
   <div class="col stack">
-    <p>A young virgin can only carry sperm younger than himself. An old virgin carries everything he has made and not yet lost. If production falls with age, the early sperm dominate, so a male kept from mating carries sperm whose mean storage age is a large fraction of his own age. A male that mates often has a store that tracks his current production.</p>
+    <p>A young virgin can only carry sperm younger than himself. An old virgin carries everything he has made and not yet lost. If production falls with age, early sperm have more weight than with constant production, so a male kept from mating carries sperm whose mean storage age is a large fraction of his own age. A male that mates often has a store that tracks his current production.</p>
     <p>For a virgin with production <i>P</i>(<i>t</i>) = <i>P</i><sub>0</sub><i>e</i><sup>−δ<i>t</i></sup> and constant loss μ, the paper solves the ledger exactly:</p>
     <div class="eq"><span class="t"><span class="v">N</span>(<span class="v">t</span>) = <span class="v">P</span><sub>0</sub>&thinsp;<span class="frac"><span><span class="v">e</span><sup>−<span class="v">δ</span><span class="v">t</span></sup> − <span class="v">e</span><sup>−<span class="v">μ</span><span class="v">t</span></sup></span><span><span class="v">μ</span> − <span class="v">δ</span></span></span>,</span> <span class="t">store density ∝ <span class="v">e</span><sup>−(<span class="v">μ</span> − <span class="v">δ</span>)<span class="v">a</span></sup></span> <span class="t">on 0 ≤ <span class="v">a</span> ≤ <span class="v">t</span></span></div>
     <p class="note">The formula is symmetric in μ and δ, so virgin counts alone cannot tell loss of stored sperm from falling production; production has to be measured separately. And falling production makes the store older, not younger.</p>
@@ -532,7 +534,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <div class="ctl"><label for="v-mu">loss rate μ <output id="v-mu-o"></output></label><input type="range" id="v-mu" min="0" max="0.1" step="0.002" value="0.002"></div>
         <div class="ctl"><label for="v-delta">production decline δ <output id="v-delta-o"></output></label><input type="range" id="v-delta" min="0" max="0.1" step="0.001" value="0.067"></div>
         <div class="ctl"><label for="v-hist">mating history</label><select id="v-hist"><option value="virgin" selected>kept virgin</option><option value="mated">mated every 2 days, then rested</option></select></div>
-        <div class="ctl"><label for="v-rest">rest before the test <output id="v-rest-o"></output></label><input type="range" id="v-rest" min="0" max="10" step="1" value="4" disabled></div>
+        <div class="ctl"><label for="v-rest">minimum rest before the test <output id="v-rest-o"></output></label><input type="range" id="v-rest" min="0" max="10" step="1" value="4" disabled></div>
         <div class="ctl"><label for="v-disc">store</label><select id="v-disc"><option value="mixed" selected>well mixed</option><option value="fifo">oldest first</option></select></div>
         <div class="ctl"><label for="v-phi">share ejaculated φ <output id="v-phi-o"></output></label><input type="range" id="v-phi" min="0.05" max="0.6" step="0.01" value="0.2"></div>
       </div>
@@ -552,7 +554,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
       <div><dt>second integral</dt><dd>quality at a given storage age: same-age sperm differ between the males</dd></div>
       <div><dt>q̄, w̄</dt><dd>averages of the two males' curves, which make the split symmetric</dd></div>
     </dl>
-    <p>Below, quality falls by σ points per day of storage and by γ points per day of male age at a fixed storage age. Both slopes are our illustration. Set γ to zero and the old male still looks worse, purely because his sperm have been stored longer.</p>
+    <p>Below, quality falls by σ points per day of storage and by γ points per day of male age at a fixed storage age. Both slopes are our illustration. At the defaults the old male looks worse even when γ is zero, purely because his sperm have been stored longer.</p>
   </div>
   <figure class="plate" style="margin:0">
     <div class="plate-label"><span>Plate 8 · decomposition</span><span><span class="ill" style="color:var(--label-fg);border-color:var(--label-fg)">illustration</span></span></div>
@@ -562,12 +564,12 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <div class="ctl"><label for="d-gamma">quality lost per day of male age γ <output id="d-gamma-o"></output></label><input type="range" id="d-gamma" min="0" max="0.5" step="0.01" value="0"></div>
       </div>
       <div class="cv-wrap"><canvas id="cv-decomp" aria-label="Bar chart splitting the quality difference into composition and rate terms" role="img"></canvas></div>
-      <p class="plate-cap">Quality on an arbitrary 100-point scale, <i>q</i>(<i>a</i>) = 100 − σ<i>a</i> − γ<i>t</i>. With linear <i>q</i>, the composition term equals −σ times the difference in mean storage age, as the paper notes. The two males are those of Plate 7.</p>
+      <p class="plate-cap">An illustrative score starting at 100, which can fall below zero, <i>q</i>(<i>a</i>) = 100 − σ<i>a</i> − γ<i>t</i>. With linear <i>q</i>, the composition term equals −σ times the difference in mean storage age, as the paper notes. The two males are those of Plate 7.</p>
     </div>
   </figure>
   <div class="col stack">
     <p>The rate term mixes two things: sperm of the same storage age made by an older germline, and sperm held in an older male. Because a male's age equals the age at which a sperm was made plus its storage age, a male's own ejaculates cannot separate them. This is the age–period–cohort problem of demography, and it needs designs that decouple the producing male from the conditions of storage (sperm stored in females, in vitro, or with seminal fluid from males of another age).</p>
-    <p>Whether the composition term is a bias depends on the question. If the question is how ageing males perform in the mating system they live in, the shift in storage age is part of the answer. If the question is whether the germline ages, it is a confounder, and the store must be emptied before both groups get the same rest. In a mixed store, <i>j</i> ejaculations of share φ leave a fraction (1 − φ)<sup><i>j</i></sup> of the old sperm, so reaching a share ε takes about ln ε / ln(1 − φ) ejaculations. With φ = 0.25 that is eight ejaculations to leave 10% and sixteen to leave 1%. In an oldest-first store, ejaculating more sperm in total than the old store held is enough.</p>
+    <p>Whether the composition term is a bias depends on the question. If the question is how ageing males perform in the mating system they live in, the shift in storage age is part of the answer. If the question is whether the germline ages, it is a confounder, and the store must be emptied before both groups get the same rest. In a mixed store, <i>j</i> ejaculations of share φ leave a fraction (1 − φ)<sup><i>j</i></sup> of the old sperm, so reaching a share ε takes about ln ε / ln(1 − φ) ejaculations. With φ = 0.25, nine rapid ejaculations leave less than 10% of the original number and seventeen leave less than 1%. In an oldest-first store, ejaculating more sperm in total than the old store held is enough.</p>
   </div>
 </section>
 
@@ -600,7 +602,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
       <div class="tbl-wrap"><table id="fa-table"></table></div>
       <div class="cv-title">OLDEST MINUS YOUNGEST GROUP: MEAN OFFSPRING QUALITY</div>
       <div class="cv-wrap"><canvas id="cv-fdec" role="img" aria-label="Bar chart splitting the difference in offspring quality into a storage-time composition term and a rate term"></canvas></div>
-      <p class="plate-cap">The paper's illustrative functions (Fig. 4D), all measured from age 3 days: eggs laid 60 <i>e</i><sup>−0.04(<i>t</i><sub>f</sub>−3)</sup> per day, loss in the female 0.02 <i>e</i><sup>0.03(<i>t</i><sub>f</sub>−3)</sup> per day, damage in the female accruing at ρ = 1 + 0.03(<i>t</i><sub>f</sub> − 3); offspring quality <i>e</i><sup>−0.01<i>ξ</i></sup>; one mating, other values as in Plate 2; 60 days after mating. Lines are daily means, drawn while at least one egg a day is fertilised. With all three effects, females mated once at 3, 15 and 30 days produce 448, 384 and 253 offspring, fertilising 33%, 45% and 55% of the eggs they lay, with sperm stored in the female for 4.7, 6.9 and 8.7 days on average and damage ages of 17.8, 23.2 and 30.1 days. The oldest group's mean offspring quality is about 0.09 lower than the youngest's: a little over half of that (0.05) is composition, from longer storage, and the rest (0.04) is the rate term, from faster deterioration in older females. Averages over fertilised eggs hide part of the female-age effect: the oldest group also produced 44% fewer offspring. Switch off the faster damage and the rate term almost vanishes: the gap that remains between old and young mothers is composition alone, the same sperm stored for longer.</p>
+      <p class="plate-cap">The paper's illustrative functions (Fig. 3D), all measured from age 3 days: eggs laid 60 <i>e</i><sup>−0.04(<i>t</i><sub>f</sub>−3)</sup> per day, loss in the female 0.02 <i>e</i><sup>0.03(<i>t</i><sub>f</sub>−3)</sup> per day, damage in the female accruing at ρ = 1 + 0.03(<i>t</i><sub>f</sub> − 3); offspring quality <i>e</i><sup>−0.01<i>ξ</i></sup>; one mating, other values as in Plate 2; 60 days after mating. Lines are daily means, drawn while at least one egg a day is fertilised. With all three effects, females mated once at 3, 15 and 30 days produce 448, 384 and 253 offspring, fertilising 33%, 45% and 55% of the eggs they lay, with sperm stored in the female for 4.7, 6.9 and 8.7 days on average and damage ages of 17.8, 23.2 and 30.1 days. The oldest group's mean offspring quality is about 0.09 lower than the youngest's: a little over half of that (0.05) is composition, from longer storage, and the rest (0.04) is the rate term, from faster deterioration in older females. Averages over fertilised eggs hide part of the female-age effect: the oldest group also produced 44% fewer offspring. Switch off the faster damage and the rate term almost vanishes: the gap that remains between old and young mothers is composition alone, the same sperm stored for longer.</p>
     </div>
   </figure>
   <div class="col stack">
@@ -608,7 +610,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
     <p>Pairs of comparisons show what can be separated. Eggs laid at female age 12 days by females mated at 3 days were fertilised by sperm of damage age 23.4 days, against 15.7 days for females mated at 10 days: same female age, different storage time. Eggs laid 2 days after mating have damage ages of 15.2 and 15.7 days whether the females mated at 3 or at 10 days: same storage time, different female age.</p>
   </div>
   <figure class="plate" style="margin:0">
-    <div class="plate-label"><span>Plate 10 · female age, age at mating, time since mating</span><span>damage age of fertilising sperm at four points</span></div>
+    <div class="plate-label"><span>Plate 10 · female age, age at mating, time since mating</span><span>damage age of fertilising sperm at three points</span></div>
     <div class="plate-body">
       <div class="cv-wrap"><canvas id="cv-lexis" role="img" aria-label="Diagram with female age on the horizontal axis and days since mating on the vertical axis; two diagonal lines for females mated at 3 and 10 days, with the damage age of fertilising sperm marked where they meet a fixed female age and a fixed storage time"></canvas></div>
       <p class="plate-cap">A Lexis diagram, as used by demographers. Each diagonal is one group of females: time since mating rises one day per day of female age. The vertical dashed line compares groups at the same female age; the horizontal one at the same time since mating. Numbers are damage ages from the illustrative model of Plate 9 (paper, "Old females or old sperm?").</p>
@@ -629,7 +631,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
     <ul class="plain">
       <li><strong>Well mixed:</strong> every ejaculate is a miniature of the same store, so the age distribution is identical along the series. Counts fall geometrically.</li>
       <li><strong>Removal favours old sperm:</strong> each ejaculate is younger than the one before.</li>
-      <li><strong>Distal compartment emptied first:</strong> the first ejaculate is older (its distal sperm spent extra time there), then the series is flat.</li>
+      <li><strong>Distal compartment emptied first:</strong> at the defaults the first ejaculate is older. Once the distal compartment empties, the series is flat.</li>
       <li><strong>Removal favours young sperm:</strong> each ejaculate is older than the one before.</li>
     </ul>
   </div>
@@ -637,7 +639,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
     <div class="plate-label"><span>Plate 11 · series of ejaculates</span><span>mean storage (or damage) age of each</span></div>
     <div class="plate-body">
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
-        <button type="button" id="s-pre-b" class="primary">Paper Fig. 3B setting</button>
+        <button type="button" id="s-pre-b" class="primary">Paper Fig. 2B setting</button>
         <button type="button" id="s-pre-c">Paper Fig. 1C setting</button>
         <span class="note" id="s-pre-note"></span>
       </div>
@@ -655,7 +657,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
       <div class="legend" id="s-legend"></div>
       <div class="cv-wrap"><canvas id="cv-series" aria-label="Mean age of successive back-to-back ejaculates for each store structure" role="img"></canvas><div class="tip" id="tip-series" hidden></div></div>
       <div class="tbl-wrap"><table id="s-table"></table></div>
-      <p class="plate-cap">Fig. 3B setting: a male ejaculating every 3 days (φ = 0.5, μ = 0.02 per day) rests 3 days and then gives three ejaculates. Paper values: mixed 4.1 days throughout; distal compartment (<i>k</i> = 0.15, <i>v</i> = 0.5 per day) 3.4, 3.1, 3.1 days; the same with damage accruing three times faster in the distal store 4.0, 3.1, 3.1 "damage-days"; oldest first 4.3, 2.1, 1.0 days. Fig. 1C setting: weekly ejaculation, φ = 0.3, μ = 0.03; paper values mixed 12.6 throughout, oldest first 15.6, 10.1, 6.7, youngest first 2.3, 8.3, 19.7 days. Lines not quoted in the paper for a setting, and anything off these settings, are computed here with the paper's model. This page's grid gives 19.9 days for the third youngest-first ejaculate against the paper's 19.7, because the paper's code lets a few minutes of fresh production in between back-to-back ejaculates, which a youngest-first store hands over at once; the other quoted values agree to the paper's precision.</p>
+      <p class="plate-cap">Fig. 2B setting: a male ejaculating every 3 days (φ = 0.5, μ = 0.02 per day) rests 3 days and then gives three ejaculates. Paper values: mixed 4.1 days throughout; distal compartment (<i>k</i> = 0.15, <i>v</i> = 0.5 per day) 3.4, 3.1, 3.1 days; the same with damage accruing three times faster in the distal store 4.0, 3.1, 3.1 "damage-days"; oldest first 4.3, 2.1, 1.0 days. Fig. 1C setting: weekly ejaculation, φ = 0.3, μ = 0.03; paper values mixed 12.6 throughout, oldest first 15.6, 10.1, 6.7, youngest first 2.3, 8.3, 19.7 days. Lines not quoted in the paper for a setting, and anything off these settings, are computed here with the paper's model. This page's grid gives 19.9 days for the third youngest-first ejaculate against the paper's 19.7. The grid uses finite time steps and no production between draws. Other values can differ in the last decimal too.</p>
     </div>
   </figure>
   <div class="col stack">
@@ -680,7 +682,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
     <div class="eq"><span class="t"><span class="v">q̄</span>(<span class="v">a</span>) = <span class="v">q</span><sub>0</sub> − <span class="frac"><span><span class="v">β</span><span class="v">ν</span><span class="v">ϑ</span></span><span>1 + <span class="v">ϑ</span><span class="v">μ</span><sub>0</sub><span class="v">a</span></span></span> − <span class="v">σ</span><span class="v">a</span>,</span> <span class="t">SD<sub><span class="v">a</span></sub>(<span class="v">q</span>) = <span class="frac"><span>|<span class="v">β</span>|&thinsp;√<span class="v">ν</span>&thinsp;<span class="v">ϑ</span></span><span>1 + <span class="v">ϑ</span><span class="v">μ</span><sub>0</sub><span class="v">a</span></span></span></span></div>
   </div>
   <figure class="plate" style="margin:0">
-    <div class="plate-label"><span>Plate 12 · a closed cohort of stored sperm</span><span>ν = 2, ϑ = 0.5, μ₀ = 0.1/day (paper Fig. 2)</span></div>
+    <div class="plate-label"><span>Plate 12 · a closed cohort of stored sperm</span><span>ν = 2, ϑ = 0.5, μ₀ = 0.1/day (paper Fig. 4)</span></div>
     <div class="plate-body">
       <div class="controls">
         <div class="ctl"><label for="f-b">frail sperm are worse by β <output id="f-b-o"></output></label><input type="range" id="f-b" min="-0.25" max="0.25" step="0.05" value="0.25"></div>
@@ -737,10 +739,10 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
     </div>
   </figure>
   <div class="col stack">
-    <p>When males mate every 2, 7 or 14 days, their ejaculates have mean storage ages of 4.9, 12.6 and 18.4 days. With males mating weekly, fertilising sperm have damage ages of 14.9, 17.3 and 17.5 days when females remate every 2, 7 and 14 days, and 100%, 98% and 64% of eggs are fertilised. With males mating every 2 days, ejaculates are small: sperm are young (8.3 and 7.6 days) but only 52% and 26% of eggs are fertilised when females remate every 7 or 14 days. With males mating every 14 days, sperm are older (20.3 to 25.0 days) but 87–100% of eggs are fertilised.</p>
+    <p>When males mate every 2, 7 or 14 days, their ejaculates have mean storage ages of 4.9, 12.6 and 18.4 days. With males mating weekly, fertilising sperm have damage ages of 14.9, 17.3 and 17.5 days when females remate every 2, 7 and 14 days, and 100%, 98% and 64% of eggs are fertilised. With males mating every 2 days, ejaculates are small: sperm are young (7.6 days at both intervals) but only 52% and 26% of eggs are fertilised when females remate every 7 or 14 days. With males mating every 14 days, sperm are older (20.3 to 25.0 days) but 87–100% of eggs are fertilised.</p>
     <p>The female part of the damage age (1.8–6.5 days here) is capped by depletion. Once a female runs out between matings, older cohorts are gone and the time in the female of the sperm she uses is about <i>b</i>*/2, however rarely she remates. That is why the dashed lines level off.</p>
     <p>Females might instead remate when their store runs low. If they remate whenever fewer than 50, 150 or 300 sperm remain, they remate every 10.0, 8.0 or 6.4 days, 85%, 95% or 99% of their eggs are fertilised, and fertilising sperm have spent 4.9, 4.8 or 4.6 days in the female; in this model that is the same as remating on a fixed schedule at the same mean interval (try the "below 150 sperm" setting in Plate 2).</p>
-    <p class="note">That the male part dominates is a property of these defaults. In birds, bats, reptiles and social insects, where females store sperm for weeks to years, the female part will dominate. Either way, mating rate sets sperm age and sperm number together, which is consistent with the old ideas that females remate to replenish their sperm or to rejuvenate it; the model does not include the remating decision itself.</p>
+    <p class="note">That the male part dominates is a property of these defaults. In birds, bats, reptiles and social insects, where females store sperm for weeks to years, the female part can dominate. Either way, mating rate sets sperm age and sperm number together, which is consistent with the old ideas that females remate to replenish their sperm or to rejuvenate it; the model does not include the remating decision itself.</p>
   </div>
 </section>
 
@@ -766,7 +768,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
   <div class="col stack">
     <p class="note">From the paper's Table 1. The lag is the unmeasured time from the mature-cyst stage to arrival in the seminal vesicle.</p>
     <p>The loss rate is not identified: it ranges from about zero to 0.08 per day depending on the lag, and under one assumption the model cannot fit at all. The storage ages are robust. Across every assumption that fits, 37–41-day-old virgins carry sperm stored 16–27 days on average, against 0.5–2.5 days at 3–7 days old (14–16 against 1.5 days in the Decanini et al. comparison). With the fitted share removed per mating (23% in young males, 95% CI 16–30%; 8.5% in old males, 5–12%), an old virgin's first ejaculate would be about 27 days old in a mixed store, 38 days oldest first and about 5 days (3–7) youngest first; for a young virgin, 2.5, 4.4 and 0.6 days. These are scenarios, not estimates.</p>
-    <p>Does it matter? For viability, apparently little. Between one and five weeks of age the mean storage age of a virgin's seminal-vesicle sperm rose from about 3.5 to 23.5 days, yet the share of live sperm did not change (0.416, <i>n</i> = 50, against 0.423, <i>n</i> = 51). If dead sperm stay in the store, this bounds the death rate below about 0.006 per day (bootstrap 95% interval −0.007 to 0.006). At five weeks, males that had lived with females and then rested four to five days had lower viability than never-mated males (0.33 against 0.42; Welch <i>t</i> = 2.87, <i>p</i> = 0.006), although their stores were younger, so the composition term has the wrong sign to explain it.</p>
+    <p>Does it matter? For viability, apparently little. Between one and five weeks of age the mean storage age of a virgin's seminal-vesicle sperm rose from about 3.5 to 23.5 days, yet the measured shares of live sperm were similar (0.416, <i>n</i> = 50, against 0.423, <i>n</i> = 51). If dead sperm stay in the store, this bounds the death rate below about 0.006 per day (bootstrap 95% interval −0.007 to 0.006). At five weeks, males that had lived with females and then rested four to five days had lower viability than never-mated males (0.33 against 0.42; Welch <i>t</i> = 2.87, <i>p</i> = 0.006), although their stores were younger, so the composition term has the wrong sign to explain it.</p>
     <ul class="plain note">
       <li>Viability could be scored only in males with sperm; 12 of 48 old mated males had none in the images.</li>
       <li>The groups differ in when their sperm were made as well as in storage age.</li>
@@ -795,7 +797,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
     </div>
   </figure>
   <div class="col stack">
-    <p>Read through the theory, these data are evidence against a single well-mixed store in which fragmentation depends only on storage age. They fit removal biased towards old sperm, and equally a distal compartment emptied first, perhaps one where sperm are damaged faster. The size of the drop cannot separate the two; only a series of three or more ejaculates can (Plate 11). The one published series of four ejaculates has three men.</p>
+    <p>Read through the theory, these data are evidence against a single well-mixed store in which fragmentation depends only on storage age. They fit removal biased towards old sperm, and equally a distal compartment emptied first, perhaps one where sperm are damaged faster. The size of the drop cannot separate the two; a longer series could help distinguish them (Plate 11). The one published series of four ejaculates has three men.</p>
     <ul class="plain note">
       <li>Several studies were framed as tests of a treatment for high fragmentation, so null results may be under-reported; a sign test cannot correct for that.</li>
       <li>Four of the directions come from abstracts or secondary sources, and one study counted as "lower" concluded that fragmentation was stable across days.</li>
@@ -874,7 +876,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
     <div class="stack">
       <h3>What the framework predicts</h3>
       <ul class="plain">
-        <li>In series of three or more back-to-back ejaculates, a trait that depends on storage age stays flat in a single mixed store, improves once and then plateaus with a distal compartment, and keeps improving in a stratified store.</li>
+        <li>In series of three or more back-to-back ejaculates, a trait that depends on storage age stays flat in a single mixed store, can improve once and then plateau if the first draw empties the distal compartment, and keeps improving in a stratified store.</li>
         <li>Pulse labelling of newly made sperm should show a narrow pulse in ejaculates under oldest-first storage, and an early rise with a long exponential tail under mixing.</li>
         <li>Measuring production as a flux, not a standing stock, would pin down the loss rate from fly stores.</li>
         <li>After a single mating, the number of sperm stored, the share of eggs fertilised and offspring quality should change together along the curves of Part 4. Artificial insemination in poultry, where dose, time since insemination, hen age and semen storage can all be set and one egg is laid a day, is a suitable system.</li>
@@ -883,7 +885,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
         <li>Per day, the effect of abstinence on quality in males should be weaker than the effect of storage in closed female cohorts, and should level off. A first test with meta-analysis data was inconclusive.</li>
         <li>Durable sperm should evolve where storage is long and extra surviving sperm pay off, not where storage is long alone (argued for mixed stores only).</li>
         <li>Masturbation or discarding sperm should pay most where old sperm leave first, because only then does it make the next ejaculate younger.</li>
-        <li>For fertility treatment, short abstinence lowers sperm age only if old sperm leave first or the store has been emptied; in a single mixed store it changes number, not age.</li>
+        <li>In a mixed store, immediate successive draws have the same expected age distribution. Given time for new production, the distribution can change.</li>
       </ul>
     </div>
     <div class="stack">
@@ -904,7 +906,7 @@ footer{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1.5rem;font-
 </section>
 
 <footer class="col stack">
-  <p>This page explains a manuscript under double-blind review: "Old parents or old sperm? Storage, mating history and the age of fertilising sperm in both sexes", a revised version that adds the female store to an earlier manuscript on the male store alone. Numbers marked as the paper's come from its text and the outputs of its code. Every slider starts at a value used in the paper; once you move one, the figures show this page's own calculation with the same model, ported from the paper's code, and plates marked <span class="ill">illustration</span> use example settings chosen to show the idea.</p>
+  <p>This page explains the manuscript: "Old parents or old sperm? Storage, mating history and the age of fertilising sperm in both sexes", a revised version that adds the female store to an earlier manuscript on the male store alone. Numbers marked as the paper's come from its text and the outputs of its code. The starting values include illustrative settings. Once you move one, the figures show this page's own calculation with the same model, ported from the paper's code, and plates marked <span class="ill">illustration</span> use example settings chosen to show the idea.</p>
 </footer>
 </div>
 
@@ -989,13 +991,15 @@ function moments(e,dt){let s=0,m=0;for(let i=0;i<e.length;i++){s+=e[i];m+=e[i]*(
 
 /* closed forms (Result 2) */
 function closed(mu,tau,phi){
+  if(mu===0){
+    const c=tau*(1-phi)/phi;
+    return {x:1-phi,abar:tau/2,Nm:tau/phi,c,mmix:c+tau/2,mfifo:c+tau/2,sdf:tau/Math.sqrt(12),sdm:tau*Math.sqrt(1/12+(1-phi)/phi**2)};
+  }
   const x=(1-phi)*Math.exp(-mu*tau);const abar=1/mu-tau*Math.exp(-mu*tau)/(1-Math.exp(-mu*tau));
   const Nm=(1-Math.exp(-mu*tau))/(mu*(1-x));const mmix=tau*x/(1-x)+abar;const c=Math.log((1-x)/phi)/mu;const mfifo=c+abar;
   const sdf=Math.sqrt(Math.max(0,1/(mu*mu)-tau*tau*Math.exp(mu*tau)/Math.pow(Math.exp(mu*tau)-1,2)));
-  // mixed SD by quadrature
-  const amax=tau*(1+Math.log(1e-10)/Math.log(Math.max(x,1e-300)));const K=40000;const da=amax/K;let s0=0,s1=0,s2=0;
-  for(let i=0;i<K;i++){const a=(i+0.5)*da;const wv=Math.exp(-mu*a)*Math.pow(1-phi,Math.floor(a/tau));s0+=wv;s1+=wv*a;s2+=wv*a*a;}
-  const sdm=Math.sqrt(s2/s0-(s1/s0)**2);
+  // Independent within-cycle age and geometric number of completed cycles.
+  const sdm=Math.hypot(sdf,tau*Math.sqrt(x)/(1-x));
   return{x,abar,Nm,mmix,c,mfifo,sdf,sdm};
 }
 
@@ -1033,7 +1037,7 @@ function qEjaculate(p,animate){
   Q.parts=Q.parts.filter(s=>!out.has(s));
   if(Q.lastEj.length){const m=Q.lastEj.reduce((a,b)=>a+b,0)/Q.lastEj.length;Q.ejMeans.push(m);if(Q.ejMeans.length>10)Q.ejMeans.shift();}
 }
-function qPrewarm(){
+function qPrewarm(){qAccum=0;qLast=0;
   const p=qPar();Q.parts=[];Q.pool=[];Q.fading=[];Q.t=0;Q.acc=0;Q.ejMeans=[];Q.rng=mulberry32(11);Q.nextEj=p.tau;
   const days=Math.max(200,Math.min(400,8/p.mu));const target=Math.ceil(days/p.tau)*p.tau;
   while(Q.t<target-1e-9)qStep(p,false);
@@ -1048,6 +1052,12 @@ function qTheory(){
   if(Q.disc==='distal'){const r=twoComp({mu:p.mu,k:Q.k,v:Q.v,m:1,dt,X:Math.min(amax,400),tauH:p.tau,phi:p.phi,abst:p.tau,nSeries:1,warm:warmDays-p.tau})[0];e=r.e;}
   else{e=gridSeries({mu:p.mu,phi:p.phi,tauH:p.tau,warm:warmDays-p.tau,abst:p.tau,nSeries:1,disc:Q.disc,dt,amax})[0];}
   const mo=moments(e,dt);Nm=mo.sum/p.phi;
+  if(Q.disc!=='distal'){
+    const r=closed(p.mu,p.tau,p.phi);
+    Nm=r.Nm;
+    if(Q.disc==='mixed'){mo.mean=r.mmix;mo.sd=r.sdm}
+    if(Q.disc==='fifo'){mo.mean=r.mfifo;mo.sd=r.sdf}
+  }
   // bin to 3-day bins up to 90 (last bin = 87+)
   const bins=new Float64Array(30);for(let i=0;i<e.length;i++){const b=Math.min(29,Math.floor((i+0.5)*dt/3));bins[b]+=e[i];}
   let tot=0;bins.forEach(v=>tot+=v);for(let b=0;b<30;b++)bins[b]/=tot;
@@ -1117,7 +1127,7 @@ function histDraw(cv,ages,theoryBins,colour){
   const bins=new Float64Array(30);ages.forEach(a=>{bins[Math.min(29,Math.floor(a/3))]+=1;});
   const n=ages.length||1;for(let b=0;b<30;b++)bins[b]/=n;
   let ymax=0.05;bins.forEach(v=>ymax=Math.max(ymax,v));if(theoryBins)theoryBins.forEach(v=>ymax=Math.max(ymax,v));ymax*=1.1;
-  const ax=axes(ctx,w,h,{x0:0,x1:90,y0:0,y1:ymax,left:38,bottom:24,xticks:[0,15,30,45,60,75,90],xfmt:v=>v===90?'90+':String(v),yfmt:v=>Math.round(v*100)+'%',yticks:niceTicks(0,ymax,3)});
+  const ax=axes(ctx,w,h,{x0:0,x1:90,y0:0,y1:ymax,left:38,bottom:24,xticks:[0,15,30,45,60,75,90],xfmt:v=>v===90?'87+':String(v),yfmt:v=>Math.round(v*100)+'%',yticks:niceTicks(0,ymax,3)});
   const bw=ax.X(3)-ax.X(0);
   for(let b=0;b<30;b++){if(!bins[b])continue;const x=ax.X(b*3)+1,y=ax.Y(bins[b]);ctx.fillStyle=ageColour(b*3+1.5);ctx.fillRect(x,y,Math.max(1,bw-2),ax.Y(0)-y);}
   if(theoryBins){ctx.strokeStyle=colour;ctx.lineWidth=2;ctx.beginPath();for(let b=0;b<30;b++){const x0=ax.X(b*3),x1=ax.X(b*3+3),y=ax.Y(theoryBins[b]);if(b===0)ctx.moveTo(x0,y);else ctx.lineTo(x0,y);ctx.lineTo(x1,y);}ctx.stroke();}
@@ -1163,7 +1173,7 @@ function mDraw(){
   $('m-mu-o').textContent=fmt(mu,3)+' /day';$('m-tau-o').textContent=fmt(tau,1)+' days';$('m-phi-o').textContent=fmt(phi,2);
   const r=closed(mu,tau,phi);
   // x range: until mixed density < 2% or fifo end
-  let amax=r.c+tau;let a=0;while(a<1000){if(Math.exp(-mu*a)*Math.pow(1-phi,Math.floor(a/tau))<0.02){break;}a+=0.5;}amax=Math.max(amax,a)*1.05;amax=Math.min(amax,400);
+  let amax=r.c+tau;let a=0;while(a<1000){if(Math.exp(-mu*a)*Math.pow(1-phi,Math.floor(a/tau))<0.02){break;}a+=0.5;}amax=Math.max(amax,a)*1.05;
   const draw=(cv,isMix)=>{
     const {ctx,w,h}=setupCanvas(cv,190);ctx.fillStyle=C.surface;ctx.fillRect(0,0,w,h);
     const ax=axes(ctx,w,h,{x0:0,x1:amax,y0:0,y1:1.05,left:34,bottom:30,yticks:[0,0.5,1],xlabel:'storage age (days)'});
@@ -1212,8 +1222,8 @@ function vDraw(){
   // smooth densities into 0.5-day bins for display
   const bin=(W)=>{const nb=Math.ceil((t2+1)/0.5),out=new Float64Array(nb);for(let i=0;i<W.length;i++){const b=Math.floor((i+0.5)*DTV/0.5);if(b<nb)out[b]+=W[i]*DTV/0.5;}return out;};
   const ba=bin(A.w),bb=bin(B.w);let ymax=0;bb.forEach(v=>ymax=Math.max(ymax,v));let ymaxA=0;ba.forEach(v=>ymaxA=Math.max(ymaxA,v));
-  const clip=ymaxA>ymax*4;const ytop=(clip?ymax*4:Math.max(ymax,ymaxA))*1.1;
-  const ax=axes(ctx,w,h,{x0:0,x1:t2+1,y0:0,y1:ytop,left:44,bottom:30,yfmt:v=>(v*100).toFixed(v<0.1?1:0)+'%',xlabel:'storage age (days)'});
+  const clip=false;const ytop=(clip?ymax*4:Math.max(ymax,ymaxA))*1.1;
+  const ax=axes(ctx,w,h,{x0:0,x1:t2+1,y0:0,y1:ytop,left:44,bottom:30,yfmt:v=>(v*100).toFixed(v<0.1?1:0)+'%/d',xlabel:'storage age (days)'});
   const line=(arr,col)=>{ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();arr.forEach((v,i)=>{const x=ax.X(i*0.5),y=ax.Y(Math.min(v,ytop));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.lineTo(ax.X(i*0.5+0.5),y);});ctx.stroke();ctx.fillStyle=alpha(col,0.12);ctx.lineTo(ax.X(arr.length*0.5),ax.Y(0));ctx.lineTo(ax.X(0),ax.Y(0));ctx.closePath();ctx.fill();};
   line(ba,C.young);line(bb,C.old);
   ctx.font=`11px ${C.mono}`;ctx.textBaseline='bottom';
@@ -1241,16 +1251,16 @@ function dDraw(){
   ctx.font=`12px ${C.mono}`;ctx.textBaseline='middle';
   rows.forEach(([lab,v,col],i)=>{const rowH=narrow?46:40;const y=14+i*rowH+(narrow?24:12);
     ctx.fillStyle=C['ink-2'];ctx.textAlign='left';if(narrow)ctx.fillText(lab+':  '+fmt(v,1)+' pts',L,y-17);else{ctx.textAlign='right';ctx.fillText(lab,L-10,y);}
-    const x0=X(0),x1=X(v);ctx.fillStyle=col;ctx.fillRect(Math.min(x0,x1),y-8,Math.max(1,Math.abs(x1-x0)),16);
+    const x0=X(0),x1=X(v);ctx.fillStyle=col;ctx.fillRect(Math.min(x0,x1),y-8,Math.abs(x1-x0),16);
     if(!narrow){ctx.fillStyle=C.ink;const neg=v<0;const room=neg?Math.min(x0,x1)-L:w-Math.max(x0,x1);const inside=neg&&room<=70;ctx.fillStyle=inside?C.surface:C.ink;ctx.textAlign=neg?'right':'left';ctx.fillText(fmt(v,1)+' pts',neg?(inside?Math.min(x0,x1)+64:Math.min(x0,x1)-6):Math.max(x0,x1)+6,y);}});
   ctx.strokeStyle=C['duct-edge'];ctx.beginPath();ctx.moveTo(X(0)+0.5,4);ctx.lineTo(X(0)+0.5,h-4);ctx.stroke();
 }
 Object.values(vIn).forEach(el=>el.addEventListener('input',vDraw));
 $('d-sigma').addEventListener('input',dDraw);$('d-gamma').addEventListener('input',dDraw);
-$('cv-males').addEventListener('mousemove',ev=>{if(!V)return;const cv=$('cv-males');const r=cv.getBoundingClientRect();const x=ev.clientX-r.left;const L=44,R=12;const a=(x-L)/(r.width-L-R)*(V.t2+1);const tip=$('tip-males');if(a<0||a>V.t2+1){tip.hidden=true;return;}
-  const i=Math.floor(a/DTV);const f=(W)=>{let s=0,c=0;for(let j=Math.max(0,i-5);j<=i+5;j++){if(j<W.length){s+=W[j];c++;}}return c?s/c:0;};
+$('cv-males').addEventListener('pointermove',ev=>{if(!V)return;const cv=$('cv-males');const r=cv.getBoundingClientRect();const x=ev.clientX-r.left;const L=44,R=12;const a=(x-L)/(r.width-L-R)*(V.t2+1);const tip=$('tip-males');if(a<0||a>V.t2+1){tip.hidden=true;return;}
+  const i=Math.floor(a*2)*10;const f=W=>{let sum=0;for(let j=i;j<i+10;j++)sum+=W[j]||0;return sum/10;};
   tip.hidden=false;tip.style.left=x+'px';tip.style.top=(ev.clientY-r.top)+'px';tip.textContent=`age ${fmt(a,1)} d · young ${fmt(f(V.A.w)*100,1)}%/d · old ${fmt(f(V.B.w)*100,1)}%/d`;});
-$('cv-males').addEventListener('mouseleave',()=>{$('tip-males').hidden=true;});
+$('cv-males').addEventListener('pointerleave',()=>{$('tip-males').hidden=true;});
 
 /* ---------- PART 4: back-to-back series ---------- */
 const sIn={mu:$('s-mu'),phi:$('s-phi'),h:$('s-h'),abst:$('s-abst'),k:$('s-k'),v:$('s-v'),m:$('s-m'),n:$('s-n'),lifo:$('s-lifo')};
@@ -1271,7 +1281,7 @@ function sCompute(){
   if(sIn.lifo.checked)add('lifo','youngest first',C['c-lifo'],gridSeries({mu:p.mu,phi:p.phi,tauH:p.h,warm,abst:p.abst,nSeries:p.n,disc:'lifo',dt,amax}));
   S={p,lines};
   const isB=['mu','phi','h','abst','k','v','m','n'].every(k=>Math.abs(p[k]-PRE.b[k])<1e-9),isC=['mu','phi','h','abst','n'].every(k=>Math.abs(p[k]-PRE.c[k])<1e-9);
-  $('s-pre-note').innerHTML=isB?'<span class="paper">paper setting</span> mixed, distal and oldest-first lines are the paper\'s Fig. 3B':isC?'<span class="paper">paper setting</span> mixed, oldest-first and youngest-first lines are the paper\'s Fig. 1C':'<span class="ill">off the paper\'s settings</span> computed with the paper\'s model';
+  $('s-pre-note').innerHTML=isB?'<span class="paper">paper setting</span> mixed, distal and oldest-first lines are the paper\'s Fig. 2B':isC?'<span class="paper">paper setting</span> mixed, oldest-first and youngest-first lines are the paper\'s Fig. 1C':'<span class="ill">off the paper\'s settings</span> computed with the paper\'s model';
   sDraw();
 }
 function sDraw(){
@@ -1295,10 +1305,10 @@ function sDraw(){
 }
 function sSchedule(){clearTimeout(sTimer);sTimer=setTimeout(sCompute,90);}
 ['mu','phi','h','abst','k','v','m','n'].forEach(k=>sIn[k].addEventListener('input',sSchedule));sIn.lifo.addEventListener('change',sCompute);
-function sPreset(k){const P=PRE[k];Object.keys(P).forEach(key=>{sIn[key].value=P[key];});if(k==='c')sIn.lifo.checked=true;$('s-pre-b').classList.toggle('primary',k==='b');$('s-pre-c').classList.toggle('primary',k==='c');sCompute();}
+function sPreset(k){const P=PRE[k];Object.keys(P).forEach(key=>{sIn[key].value=P[key];});sIn.lifo.checked=k==='c';$('s-pre-b').classList.toggle('primary',k==='b');$('s-pre-c').classList.toggle('primary',k==='c');sCompute();}
 $('s-pre-b').addEventListener('click',()=>sPreset('b'));$('s-pre-c').addEventListener('click',()=>sPreset('c'));
-$('cv-series').addEventListener('mousemove',ev=>{if(!S||!S.pts)return;const r=$('cv-series').getBoundingClientRect();const x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=400;S.pts.forEach(p=>{const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=p;}});const tip=$('tip-series');if(!best){tip.hidden=true;return;}tip.hidden=false;tip.style.left=best.x+'px';tip.style.top=best.y+'px';tip.textContent=`${best.l.label} · ejaculate ${best.i+1}: ${fmt(best.v,2)} d`;});
-$('cv-series').addEventListener('mouseleave',()=>{$('tip-series').hidden=true;});
+$('cv-series').addEventListener('pointermove',ev=>{if(!S||!S.pts)return;const r=$('cv-series').getBoundingClientRect();const x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=400;S.pts.forEach(p=>{const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=p;}});const tip=$('tip-series');if(!best){tip.hidden=true;return;}tip.hidden=false;tip.style.left=best.x+'px';tip.style.top=best.y+'px';tip.textContent=`${best.l.label} · ejaculate ${best.i+1}: ${fmt(best.v,2)} d`;});
+$('cv-series').addEventListener('pointerleave',()=>{$('tip-series').hidden=true;});
 
 /* ---------- PART 5: frailty ---------- */
 function fDraw(){
@@ -1322,7 +1332,7 @@ function fDraw(){
   else if(b===0&&s>0)txt='Homogeneous deterioration with no link to survival. The mean falls by σ per day and the spread does not change (here zero, since quality varies only through frailty).';
   else if(b===0)txt='No link between quality and survival and no deterioration: nothing changes.';
   else txt='Frailty and deterioration act together. The mean changes by the sum of the two effects, while the spread depends only on β.';
-  $('f-cap').textContent=`${txt} Over 60 days the mean changes by ${fmt(ch,3)}; one average sperm changes by ${fmt(-s*A,3)}. With the paper's |β| = 0.25 and σ = 0.006, set the sliders to reproduce its Fig. 2 cases.`;
+  $('f-cap').textContent=`${txt} Over 60 days the mean changes by ${fmt(ch,3)}; one average sperm changes by ${fmt(-s*A,3)}. With the paper's |β| = 0.25 and σ = 0.006, set the sliders to reproduce its Fig. 4 cases.`;
 }
 $('f-b').addEventListener('input',fDraw);$('f-s').addEventListener('input',fDraw);
 
@@ -1359,8 +1369,8 @@ function dfiDraw(){
     ctx.fillStyle=C.eosin;ctx.strokeStyle=C.surface;ctx.beginPath();ctx.arc(x2,yc,5,0,Math.PI*2);ctx.fill();ctx.stroke();
     DF.push({y:yc,r,x1,x2});});
 }
-$('cv-dfi').addEventListener('mousemove',ev=>{if(!DF)return;const rc=$('cv-dfi').getBoundingClientRect();const y=ev.clientY-rc.top;let best=null,bd=1e9;DF.forEach(d=>{const dd=Math.abs(d.y-y);if(dd<bd){bd=dd;best=d;}});const tip=$('tip-dfi');if(!best||bd>20){tip.hidden=true;return;}tip.hidden=false;tip.style.left=(ev.clientX-rc.left)+'px';tip.style.top=best.y+'px';const r=best.r;tip.textContent=r[3]==null?`${r[0]}: lower in second, no numbers`:`${r[0]} (n=${r[1]}, ${r[2]}): ${r[3]}% → ${r[4]}%`;});
-$('cv-dfi').addEventListener('mouseleave',()=>{$('tip-dfi').hidden=true;});
+$('cv-dfi').addEventListener('pointermove',ev=>{if(!DF)return;const rc=$('cv-dfi').getBoundingClientRect();const y=ev.clientY-rc.top;let best=null,bd=1e9;DF.forEach(d=>{const dd=Math.abs(d.y-y);if(dd<bd){bd=dd;best=d;}});const tip=$('tip-dfi');if(!best||bd>20){tip.hidden=true;return;}tip.hidden=false;tip.style.left=(ev.clientX-rc.left)+'px';tip.style.top=best.y+'px';const r=best.r;tip.textContent=r[3]==null?`${r[0]}: lower in second, no numbers`:`${r[0]} (n=${r[1]}, ${r[2]}): ${r[3]}% → ${r[4]}%`;});
+$('cv-dfi').addEventListener('pointerleave',()=>{$('tip-dfi').hidden=true;});
 
 /* ---------- female side: port of v2/code/chain.py ---------- */
 /* Loss in the female does not depend on age here, so each cohort keeps its ejaculate's male-age distribution and
@@ -1431,7 +1441,7 @@ function barsDraw(cv,rows,unit,dec){
   ctx.font=`12px ${C.mono}`;ctx.textBaseline='middle';
   rows.forEach(([lab,v,col],i)=>{const rowH=narrow?46:40;const y=14+i*rowH+(narrow?24:12);const txt=fmt(v,dec)+unit;
     ctx.fillStyle=C['ink-2'];ctx.textAlign='left';if(narrow)ctx.fillText(lab+':  '+txt,L,y-17);else{ctx.textAlign='right';ctx.fillText(lab,L-10,y);}
-    const x0=X(0),x1=X(v);ctx.fillStyle=col;ctx.fillRect(Math.min(x0,x1),y-8,Math.max(1,Math.abs(x1-x0)),16);
+    const x0=X(0),x1=X(v);ctx.fillStyle=col;ctx.fillRect(Math.min(x0,x1),y-8,Math.abs(x1-x0),16);
     if(!narrow){const neg=v<0;const room=neg?Math.min(x0,x1)-L:w-Math.max(x0,x1);const inside=neg&&room<=70;ctx.fillStyle=inside?C.surface:C.ink;ctx.textAlign=neg?(inside?'left':'right'):'left';ctx.fillText(txt,neg?(inside?Math.min(x0,x1)+6:Math.min(x0,x1)-6):Math.max(x0,x1)+6,y);}});
   ctx.strokeStyle=C['duct-edge'];ctx.beginPath();ctx.moveTo(X(0)+0.5,4);ctx.lineTo(X(0)+0.5,h-4);ctx.stroke();
 }
@@ -1463,6 +1473,7 @@ function cPushEgg(info,dot){
 }
 function cTick(){
   const S=CH.S,R=chainStep(S),dt=S.dt;CH.R=R;
+  while(S.mt.length&&S.mt[0]<S.t-30)S.mt.shift();
   for(const [id,d] of CH.disp){const c=d.c;
     while(c.used>=CH.UNIT&&d.dots.length){c.used-=CH.UNIT;let j=Math.floor(CH.rng()*d.dots.length);
       if(CH.p.theta!==0){let best=-1;d.dots.forEach((q,k)=>{if(q.s!==undefined&&q.s>best){best=q.s;j=k;}});}
@@ -1478,7 +1489,7 @@ function cChainOpts(p,e){const o={mu0:p.mu,lam:p.lam,C:p.C,theta:p.theta,dt:0.01
   if(p.mode==='trigger'){o.matings=[[0,e.Et,e.m]];o.remateBelow=150;o.remateMin=1;o.remateE=e.Et;o.remateM=e.m;}else o.every={next:0,tau:p.tf,E:e.Et,m:e.m};return o;}
 function cBuild(){
   const p=cPar(),e=maleEj(p.tm);CH.p=p;CH.e=e;cMale(p);
-  CH.disp=new Map();CH.fly=[];CH.fade=[];CH.eggs=[];CH.unf=0;CH.hist=[];CH.histT=0;CH.rng=mulberry32(5);CH.animate=false;
+  CH.flash=CH.acc=CH.last=0;CH.disp=new Map();CH.fly=[];CH.fade=[];CH.eggs=[];CH.unf=0;CH.hist=[];CH.histT=0;CH.rng=mulberry32(5);CH.animate=false;
   const o=cChainOpts(p,e);o.onMate=cOnMate;CH.S=chainInit(o);CH.S.onDrop=c=>{c.dropped=true;};
   const target=p.mode==='trigger'?90.3:Math.ceil(90/p.tf)*p.tf+Math.min(1.5,0.3*p.tf);
   while(CH.S.t<target-1e-9)cTick();
@@ -1488,8 +1499,18 @@ let cCycT=null;
 function cCycleSchedule(){clearTimeout(cCycT);CH.cyc=null;cReadout();cCycT=setTimeout(cCycle,140);}
 function cCycle(){
   const p=CH.p,e=CH.e;let r;const base={mu0:p.mu,lam:p.lam,C:p.C,theta:p.theta};
-  if(p.mode==='trigger'){const o=chainSim(Object.assign({T:250,matings:[[0,e.Et,e.m]],remateBelow:150,remateMin:1,remateE:e.Et,remateM:e.m},base));const mt=o.mt.filter(t=>t>50);
-    r={iv:mt.length>1?(mt[mt.length-1]-mt[0])/(mt.length-1):NaN,x:eggMean(o,'x',50),b:eggMean(o,'b',50),am:eggMean(o,'am',50),f:fertShare(o,50),P2:eggMean(o,'P2',50)};}
+  if(p.mode==='trigger'){
+    // Stop on mating boundaries even when a cycle takes hundreds of days.
+    const S=chainInit(cChainOpts(p,e));
+    let f=0,l=0,x=0,b=0,am=0,p2=0;
+    while(S.mt.length<8){
+      const R=chainStep(S);
+      if(S.mt.length<3||S.mt.length===8)continue;
+      l+=R.laid;
+      if(R.fert>0){f+=R.fert;x+=R.fert*R.x;b+=R.fert*R.b;am+=R.fert*R.am;p2+=R.fert*R.P2}
+    }
+    r={iv:(S.mt[7]-S.mt[2])/5,x:x/f,b:b/f,am:am/f,f:f/l,P2:p2/f};
+  }
   else{const tf=p.tf,n=Math.max(25,Math.floor(250/tf)),mats=[];for(let k=0;k<n;k++)mats.push([k*tf,e.Et,e.m]);const o=chainSim(Object.assign({T:tf*n,matings:mats},base));const a=tf*(n-6),b=tf*(n-1);
     r={iv:tf,x:eggMean(o,'x',a,b),b:eggMean(o,'b',a,b),am:eggMean(o,'am',a,b),f:fertShare(o,a,b),P2:eggMean(o,'P2',a,b)};}
   CH.cyc=r;cReadout();
@@ -1541,7 +1562,7 @@ function cDraw(snap){
   ctx.fillStyle=C.muted;ctx.textAlign='left';ctx.fillText('female store',fs.x,fs.y-10);
   let sub;if(p.mode==='trigger')sub='remates when below 150 sperm';else{const nx=S.every?S.every.next-S.t:0;sub=`remates every ${fmt(p.tf,1)} d · next in ${fmt(Math.max(0,nx),1)} d`;}
   ctx.textAlign=g.narrow?'left':'right';ctx.fillText(sub,g.narrow?fs.x:fs.x+fs.w,g.narrow?fs.y+fs.h+16:fs.y+fs.h+18);
-  if(p.theta!==0){ctx.textAlign='center';ctx.textAlign=g.narrow?'right':'center';ctx.fillText(p.theta>0?'older cohorts used first':'newer cohorts used first',g.narrow?fs.x+fs.w:fs.x+fs.w/2,g.narrow?fs.y-10:fs.y+fs.h+34);}
+  if(p.theta!==0){ctx.textAlign='center';ctx.textAlign=g.narrow?'right':'center';ctx.fillText(p.theta>0?'older cohorts favoured':'newer cohorts favoured',g.narrow?fs.x+fs.w:fs.x+fs.w/2,g.narrow?fs.y-10:fs.y+fs.h+34);}
   cTargets(g);
   const k=snap?1:0.16;
   for(const d of CH.disp.values()){const c=d.c,col=p.colour==='male'?maleCol(c.id):timeCol(S.t-c.tin);ctx.fillStyle=col;
@@ -1565,7 +1586,7 @@ function cHist(){
 }
 function cLegend(){
   const p=CH.p||cPar();const eggs=`<span><i style="background:var(--ink-2);width:12px;height:9px;border-radius:50%"></i>fertilised egg</span><span><i style="border:1.5px solid var(--muted);background:transparent;width:12px;height:9px;border-radius:50%"></i>not fertilised</span><span><i style="background:var(--muted);width:7px;height:7px;border-radius:50%;opacity:0.6"></i>lost or displaced</span>`;
-  $('c-legend').innerHTML=(p.colour==='male'?`<span>${[1,2,3,4,5].map(i=>`<i style="background:var(--m${i});width:9px;height:9px;border-radius:50%"></i>`).join('')}&nbsp;one colour per mating (male), in the female and in her eggs</span>`:
+  $('c-legend').innerHTML=(p.colour==='male'?`<span>${[1,2,3,4,5].map(i=>`<i style="background:var(--m${i});width:9px;height:9px;border-radius:50%"></i>`).join('')}&nbsp;colours repeat every five matings</span>`:
     `<span>time in the female: 0 <i class="gbar" style="width:70px;height:8px;background:linear-gradient(90deg,${C.age0},${C.age1})"></i> 20+ days</span>`)+eggs+`<span><i class="gbar" style="width:40px;height:8px;background:linear-gradient(90deg,${C.age0},${C.age1})"></i>male store: 0 → 40+ days old</span>`;
 }
 let cRaf=null;
@@ -1589,9 +1610,15 @@ function oDraw(){
   const E=+oIn.E.value,lam=+oIn.lam.value,mu=+oIn.mu.value,nu=1.2;
   $('o-E-o').textContent=E;$('o-lam-o').textContent=lam;$('o-mu-o').textContent=fmt(mu,3)+' /day';
   const K=mu>0?nu*lam/mu:0,bstar=mu>0?Math.log(1+mu*E/(nu*lam))/mu:E/(nu*lam),Ncl=b=>mu>0?Math.max(0,(E+K)*Math.exp(-mu*b)-K):Math.max(0,E-nu*lam*b);
-  const T=Math.min(120,Math.max(20,Math.ceil(bstar*2.2))),o=chainSim({T,matings:[[0,E,12.6]],storeFrac:1,C:0,mu0:mu,lam,dt:0.01});
+  const T=Math.max(20,Math.ceil(bstar*1.3)),o=chainSim({T,matings:[[0,E,12.6]],storeFrac:1,C:0,mu0:mu,lam,dt:0.01});
   const fd=new Float64Array(T),ld=new Float64Array(T);for(let i=0;i<o.t.length;i++){const d=Math.floor(o.t[i]);if(d<T){fd[d]+=o.fert[i];ld[d]+=o.laid[i];}}const days=Array.from(fd,(f,d)=>ld[d]>0?f/ld[d]:0);
   let off=0;o.fert.forEach(v=>off+=v*0.01);
+  let left=o.N.at(-1);
+  while(left>1e-7){
+    left*=Math.exp(-mu*.01);
+    const take=Math.min(left,nu*lam*.01*(-Math.expm1(-left/100)));
+    off+=take/nu;left-=take;
+  }
   const xs=[],ys=[],ys2=[];for(let i=0;i<o.t.length;i+=10){xs.push(o.t[i]);ys.push(o.N[i]);ys2.push(Ncl(o.t[i]));}
   let d1=setupCanvas($('cv-one-n'),200),ctx=d1.ctx;ctx.fillStyle=C.surface;ctx.fillRect(0,0,d1.w,d1.h);
   let ax=axes(ctx,d1.w,d1.h,{x0:0,x1:T,y0:0,y1:E*1.08,left:44,bottom:30,xlabel:'days since mating',yticks:niceTicks(0,E*1.08,4)});
@@ -1603,7 +1630,7 @@ function oDraw(){
   pline(ctx,ax,[0,bstar,bstar,T],[100,100,0,0],C.accent,2);
   pline(ctx,ax,days.map((v,d)=>d+0.5),days.map(v=>100*v),C.eosin,2,[5,4]);
   ctx.font=`11px ${C.mono}`;ctx.textBaseline='bottom';
-  [0,6,9,12].forEach(d=>{if(d>=T)return;const x=ax.X(d+0.5),y=ax.Y(100*days[d]);dotAt(ctx,x,y,4,C.eosin,C.surface);ctx.fillStyle=C['ink-2'];ctx.textAlign=d===0?'left':'center';ctx.fillText(pct(days[d]),x+(d===0?6:0),y-6>14?y-6:y+18);});
+  [0,6,9,12].forEach(d=>{if(d>=T||T>25||d1.w<500)return;const x=ax.X(d+0.5),y=ax.Y(100*days[d]);dotAt(ctx,x,y,4,C.eosin,C.surface);ctx.fillStyle=C['ink-2'];ctx.textAlign=d===0?'left':'center';ctx.fillText(pct(days[d]),x+(d===0?6:0),y-6>14?y-6:y+18);});
   const xd=(a)=>eggMean(o,'x',a,a+1);
   $('o-readout').innerHTML=
     `<div><dt>store runs out after</dt><dd>${fmt(bstar,1)} d <small>N<sub>c</sub> → 0</small></dd></div>`+
@@ -1676,7 +1703,7 @@ function faDraw(){
   $('fa-legend').innerHTML=G.map((g,i)=>`<span><i style="background:${cols[i]}"></i>mated once at ${g.t0} days</span>`).join('');
   const {ctx,w,h}=setupCanvas($('cv-fage'),230);ctx.fillStyle=C.surface;ctx.fillRect(0,0,w,h);
   let lo=1,hi=0;G.forEach(g=>g.by.q.forEach((v,d)=>{if(g.by.w[d]>=1&&isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}));lo=Math.floor((lo-0.01)*50)/50;hi=Math.ceil((hi+0.005)*50)/50;
-  const ax=axes(ctx,w,h,{x0:0,x1:old+40,y0:lo,y1:hi,left:44,top:22,bottom:30,yfmt:v=>v.toFixed(2),xlabel:'female age (days)'});
+  const ax=axes(ctx,w,h,{x0:0,x1:old+60,y0:lo,y1:hi,left:44,top:22,bottom:30,yfmt:v=>v.toFixed(2),xlabel:'female age (days)'});
   G.forEach((g,i)=>{const xs=[],ys=[];g.by.q.forEach((v,d)=>{xs.push(g.t0+d+0.5);ys.push(g.by.w[d]>=1?v:NaN);});pline(ctx,ax,xs,ys,cols[i],2.2);ctx.strokeStyle=cols[i];ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax.X(g.t0),ax.Y(lo));ctx.lineTo(ax.X(g.t0),ax.Y(lo)-8);ctx.stroke();});
   ctx.font=`11px ${C.mono}`;ctx.fillStyle=C.muted;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('mean offspring quality',4,2);
   $('fa-table').innerHTML='<thead><tr><th>mated at</th><th class="n">offspring (60 d)</th><th class="n">time in female</th><th class="n">damage age</th><th class="n">mean quality</th></tr></thead><tbody>'+
@@ -1710,7 +1737,7 @@ function shDraw(){
   const ax=axes(ctx,w,h,{x0:0,x1:20,y0:0,y1:m*1.15,left:44,bottom:30,xlabel:'days in the female',yticks:niceTicks(0,m*1.15,3)});
   pline(ctx,ax,[0,20],[m,m],C.muted,1.5,[5,4]);const xs=[],ys=[];for(let i=0;i<=100;i++){xs.push(i/5);ys.push(f(i/5));}pline(ctx,ax,xs,ys,C.accent,2.5);
   ctx.font=`11px ${C.mono}`;ctx.textBaseline='top';ctx.textAlign='center';ctx.fillStyle=C['ink-2'];[5,10,20].forEach(b=>{dotAt(ctx,ax.X(b),ax.Y(f(b)),4,C.accent,C.surface);ctx.fillText(fmt(f(b),1),Math.min(ax.X(b),w-20),ax.Y(f(b))+8);});
-  ctx.fillStyle=C.muted;ctx.textAlign='left';ctx.fillText('mean male storage age of the sperm still there (days)',ax.L,2);
+  ctx.fillStyle=C.muted;ctx.textAlign='left';ctx.fillText('mean male storage age (days)',ax.L,2);
   $('sh-readout').innerHTML=[5,10,20].map(b=>`<div><dt>after ${b} days in the female</dt><dd>${fmt(f(b),1)} d</dd></div>`).join('');
 }
 ['sh-eta','sh-m'].forEach(id=>$(id).addEventListener('input',shDraw));
@@ -1762,8 +1789,8 @@ function metaDraw(){
     ctx.fillStyle=C.ink;ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(' median '+fmt(md,4),X(md)+3,yc-rowH*0.36+12);});
 }
 document.querySelectorAll('input[name=ms]').forEach(r=>r.addEventListener('change',metaDraw));
-$('cv-meta').addEventListener('mousemove',ev=>{if(!MP)return;const r=$('cv-meta').getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let b=null,bd=150;MP.forEach(p=>{const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;b=p;}});const tip=$('tip-meta');if(!b){tip.hidden=true;return;}tip.hidden=false;tip.style.left=b.x+'px';tip.style.top=b.y+'px';tip.textContent=`${b.lab}: ${fmt(b.v,4)} per day`;});
-$('cv-meta').addEventListener('mouseleave',()=>{$('tip-meta').hidden=true;});
+$('cv-meta').addEventListener('pointermove',ev=>{if(!MP)return;const r=$('cv-meta').getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let b=null,bd=150;MP.forEach(p=>{const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;b=p;}});const tip=$('tip-meta');if(!b){tip.hidden=true;return;}tip.hidden=false;tip.style.left=b.x+'px';tip.style.top=b.y+'px';tip.textContent=`${b.lab}: ${fmt(b.v,4)} per day`;});
+$('cv-meta').addEventListener('pointerleave',()=>{$('tip-meta').hidden=true;});
 const BEETLE=[[0,[0.662,0.189,0.807,0.732,0.310,0.587,0.393,0.913,0.516,0.926,0.333,0.443,0.747,0.332,0.677,0.928,0.371,0.470,0.463,0.258,0.537,0.241,0.337,0.607,0.683]],
   [24,[0.951,0.542,0.983,0.902,0.615,0.718,0.801,0.922,0.398,0.537,0.757,0.845,0.832,0.890,0.453,0.768,0.407,0.908,0.618,0.690,0.798,0.706,0.391,0.042]],
   [48,[0.676,0.636,0.897,0.288,0.866,0.855,0.830,0.900,0.577,0.467,0.787,0.628,0.791,0.607,0.705,0.844,0.960]]];
@@ -1777,12 +1804,26 @@ function btDraw(){
   BEETLE.forEach(([hh,arr])=>{const m=arr.reduce((a,b)=>a+b,0)/arr.length,sd=Math.sqrt(arr.reduce((a,b)=>a+(b-m)**2,0)/(arr.length-1)),se=sd/Math.sqrt(arr.length);obs.push([hh,m,se,arr.length]);
     arr.forEach(v=>{ss+=(v-P(hh/24))**2;dotAt(ctx,ax.X(hh-2.5+(R2()-0.5)*4),ax.Y(v),3,alpha(C.eosin,0.5),null);});
     ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ax.X(hh+2.5),ax.Y(m-se));ctx.lineTo(ax.X(hh+2.5),ax.Y(m+se));ctx.stroke();ctx.beginPath();ctx.moveTo(ax.X(hh+1.5),ax.Y(m-se));ctx.lineTo(ax.X(hh+3.5),ax.Y(m-se));ctx.moveTo(ax.X(hh+1.5),ax.Y(m+se));ctx.lineTo(ax.X(hh+3.5),ax.Y(m+se));ctx.stroke();dotAt(ctx,ax.X(hh+2.5),ax.Y(m),3.5,C.ink,null);});
-  const xs=[],ys=[];for(let i=0;i<=100;i++){const t=-4+i*0.6;xs.push(t);ys.push(P(Math.max(0,t)/24));}pline(ctx,ax,xs.filter(t=>t>=0),ys.filter((_,i)=>xs[i]>=0),C.accent,2.5);
+  const xs=[],ys=[];for(let i=0;i<=100;i++){const t=i*.55;xs.push(t);ys.push(P(Math.max(0,t)/24));}pline(ctx,ax,xs.filter(t=>t>=0),ys.filter((_,i)=>xs[i]>=0),C.accent,2.5);
   $('bt-readout').innerHTML=obs.map(([hh,m,se,n])=>`<div><dt>${hh} h (n = ${n})</dt><dd>${fmt(P(hh/24),2)} <small>observed ${fmt(m,2)} ± ${fmt(se,3)}</small></dd></div>`).join('')+`<div><dt>sum of squares, all females</dt><dd>${fmt(ss,3)}</dd></div>`;
 }
 ['bt-psi','bt-r'].forEach(id=>$(id).addEventListener('input',btDraw));$('bt-fit').addEventListener('click',()=>{$('bt-psi').value=0.19;$('bt-r').value=0.44;btDraw();});
 
 /* ---------- boot, resize, theme ---------- */
+for(const name of ['males','series','dfi','meta']){
+ const cv=$('cv-'+name),tip=$('tip-'+name);
+ cv.tabIndex=0;tip.setAttribute('role','status');let i=-1;
+ cv.onblur=()=>tip.hidden=true;
+ cv.onkeydown=ev=>{
+   if(ev.key==='Escape'){tip.hidden=true;return}
+   if(!['ArrowLeft','ArrowRight'].includes(ev.key))return;
+   ev.preventDefault();
+   const r=cv.getBoundingClientRect(),arr=name==='meta'?MP:name==='dfi'?DF:name==='series'?S.pts:
+    Array.from({length:2*V.t2},(_,j)=>({x:44+(j+.5)/(2*(V.t2+1))*(r.width-56),y:50}));
+   i=Math.min(arr.length-1,Math.max(0,i+(ev.key==='ArrowRight'?1:-1)));
+   cv.dispatchEvent(new MouseEvent('pointermove',{clientX:r.left+(arr[i].x||10),clientY:r.top+arr[i].y}))
+ };
+}
 function drawAll(){ageBar();qDraw(true);qReadout();mDraw();vDraw();sDraw();fDraw();dfiDraw();cLegend();cDraw(true);cReadout();cHist();oDraw();perDraw();ptDraw();faDraw();lexDraw();shDraw();rtDraw();metaDraw();btDraw();}
 qOut();qPrewarm();sCompute();cOut();cBuild();drawAll();
 if(Q.running)qStart();else qStop();
@@ -1795,3 +1836,5 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',onTh
 new MutationObserver(onTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
 })();
 </script>
+
+</body></html>

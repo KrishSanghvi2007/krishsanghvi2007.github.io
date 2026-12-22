@@ -873,7 +873,7 @@ function waterLevelAt(x, z) {
   if (Math.abs(x) > VHALF || z < -VHALF) for (const L of WATERS) { const r = L[2] + 8; if (Math.abs(x - L[0]) < r && Math.abs(z - L[1]) < r && hyp(x - L[0], z - L[1]) < r) return L[3]; }
   return 0;
 }
-// ---- what kind of water lies here (Krish, Oct 5: "keep external water (sea) off limits; internal water is shallow so the
+// ---- what kind of water lies here (author, Oct 5: "keep external water (sea) off limits; internal water is shallow so the
 // player can walk through it"): 'sea' | 'lake' | 'tarn' (| 'river', once the world has running water), or null on dry ground.
 // The sea is level-0 water south of the coast (its mesh starts at z 150): low ground inland lies below 0 in places and is dry.
 function seaZone(x, z) { return z >= 150 && z > coastZ(x) - 116; }
@@ -1904,7 +1904,7 @@ const MATL = {
 const MATG = new Uint8Array(64), MATE = new Uint8Array(64); for (const k of ['wood', 'plank', 'log', 'barkPine', 'barkBirch', 'barkOak', 'bone', 'oak', 'oakPlank', 'birch', 'greywood', 'greyPlank', 'painted', 'charred', 'drift']) MATG[MAT[k]] = 1; for (const k of ['wood', 'log', 'barkPine', 'barkBirch', 'barkOak', 'oak', 'birch', 'greywood', 'drift']) MATE[MAT[k]] = 1;
 const MAT_FAM1 = new Uint8Array(64); for (let i = 0; i < 64; i++) MAT_FAM1[i] = i <= 11 ? i : 0;
 for (const [f, ks] of [[1, 'brick cobble flag ashlar granite drystone limestone mossstone wornAshlar'], [2, 'field cliff gravel mossrock basalt rubble'], [3, 'plank log barkPine barkBirch barkOak logend oak oakPlank birch greywood greyPlank painted charred drift'], [5, 'slate'], [6, 'grass earth mud litter'], [7, 'wool linen fur leather sack'], [8, 'bronze gold rust'], [9, 'needles'], [10, 'ice'], [11, 'bone sand daub limewash']]) for (const k of ks.split(' ')) MAT_FAM1[MAT[k]] = f;
-// ---- v103 material variety (Krish, Oct 5: "different colours and types of wood for different objects … same with other
+// ---- v103 material variety (author, Oct 5: "different colours and types of wood for different objects … same with other
 // materials"; PLAYTEST_2026-10-05 §3.2, research/04 §9). Per material id: how it wears and whether its texture may turn.
 // MATW[id] = [wear, flags]: wear 1 wood (silvers in patches, dark and damp at the foot), 2 masonry (rain streaks, lichen and
 // moss on old stone, a damp foot), 3 plaster (grime, rising damp), 4 metal (rust blooms), 5 roof (moss on old roofs, more to the
@@ -2560,7 +2560,7 @@ function texgenLib(N0) {
     for (let q = 0; q < 1700; q++) { const t = 0.7 + r() * 0.5; stroke(o, r() * U, r() * U, r() * Math.PI * 2, 5 + r() * 6, 0.6, 0.45, 0.3 + r() * 0.3, 0.45, [t * 1.2, t * 0.95, t * 0.7], [t * 1.25, t, t * 0.72], 0); }
   });
 
-  // ---- v103 variants (Krish, Oct 5: "all wooden things have the same texture, all stone things the same … different colours
+  // ---- v103 variants (author, Oct 5: "all wooden things have the same texture, all stone things the same … different colours
   // and types of wood for different objects; same with other materials"). Several kinds per family, picked per building and
   // object by MATVAR (core/gl.js): woods, stones, plasters, a rusted iron, sackcloth. Board helpers first. ----
   const boardSet = (s, w0, w1) => { const r = rng(s), cols = []; let x = 0; while (x < 1 - w0 * 0.6) { const w = w0 + r() * (w1 - w0); cols.push([x, w]); x += w; } const sc = 1 / x; for (const c of cols) { c[0] *= sc; c[1] *= sc; c.push(r(), r(), r()); } return cols; };
@@ -6468,7 +6468,7 @@ const PROJ = {
 // ---------- Player: controller, combat, stats, view model ----------
 const INPUT = { mx: 0, mz: 0, sprint: false, lookX: 0, lookY: 0, atk: false, blk: false, e: {} };
 function edge(k) { const v = INPUT.e[k]; INPUT.e[k] = false; return v; }
-// The open sea is off-limits (Krish, Oct 5): a step into sea deeper than SEA_MAX (core/terrain.js) is refused — or, along a beach
+// The open sea is off-limits (author, Oct 5): a step into sea deeper than SEA_MAX (core/terrain.js) is refused — or, along a beach
 // or a pier's edge, turned along the surf line, so the shore never feels like a sticky wall. A step into shallower water is always
 // allowed (someone set down in the sea wades out). Piers, decks and stilt walkways are ground: seaDepth reads groundAt.
 function seaStep(p, nx, nz) {
@@ -7603,7 +7603,7 @@ const UI = {
     const c = t.slice(0, 96), k = Math.max(c.lastIndexOf(' — '), c.lastIndexOf(', '), c.lastIndexOf('; ')); return (k > 40 ? c.slice(0, k) : c.slice(0, c.lastIndexOf(' '))).replace(/[\s,;:—-]+$/, '') + '…'; },
   quest(kind, title, text) { if (this.locT > 0 || this.qT > 0 || this.crowdedTop()) { this.banner(() => this.quest(kind, title, text)); return; } const q = $('#qupd'); q.querySelector('small').textContent = kind; q.querySelector('h3').textContent = title; q.querySelector('p').textContent = this.questLine(text || ''); q.classList.remove('hide'); q.classList.remove('anim'); void q.offsetWidth; q.classList.add('anim'); this.qT = 4.5; SFX.play('quest'); },
   // the hint lane (the centre lane, under the prompt): short keyed interface hints — 'Lunge — sidestep', 'Cutting ▰▰▱▱' — never prose
-  // (KRISH_DECISIONS A11). The words before ' — ' are the key (drawn in gold). A hint with the same `key` replaces its line in place
+  // (DECISIONS A11). The words before ' — ' are the key (drawn in gold). A hint with the same `key` replaces its line in place
   // (a cut's progress; a boss's tell), at most three lines show, each for `dur` seconds. The dialogue hides the lane with the rest.
   hint(text, dur, key) {
     let L = document.getElementById('hintln');
@@ -7900,7 +7900,7 @@ const GROUPS = [   // (v103: the mere's wolves and bear moved from its old bed �
   { id: 'fort', unique: 1, spots: [['bandit', 310, -32], ['bandit', 326, -26], ['bandit', 306, -44], ['bandit_archer', 332, -50], ['bandit_archer', 303, -24], ['brandr', 318, -50]] },
   { id: 'farmwolves', unique: 1, quest: 1, foes: [['wolf', 3]], x: -195, z: 105 }
 ];
-// the clock (KRISH_DECISIONS A6): 1 game hour = 5 real minutes, a two-hour day. scale = game seconds per real second (it was 60:
+// the clock (DECISIONS A6): 1 game hour = 5 real minutes, a two-hour day. scale = game seconds per real second (it was 60:
 // an hour a minute). Pass time with Wait (G.wait, the T key) or a bed.
 const CLOCK = { scale: 12 };
 const G = {
@@ -8051,7 +8051,7 @@ const G = {
     SFX.play('roar', null, 0.6); SFX.play('gale'); G.shake(0.6); UI.flashPower();
     this.later(1.4, () => { UI.toast('The ember burns into you. Your Gale Rune grows stronger.'); this.setStage('mq4', 40); this.autosave(); });
   },
-  // Wait (Skyrim's T; KRISH_DECISIONS A6): only standing still with nothing going on — never in a fight or with enemies aware of you,
+  // Wait (Skyrim's T; DECISIONS A6): only standing still with nothing going on — never in a fight or with enemies aware of you,
   // in a conversation, a menu or a scene, while moving, swimming or falling, trespassing, wanted by the guards or with a companion
   // fighting; 1–12 game hours. The reason it can't is one line. (open: the wait's own dialogue is the menu it may be picked from)
   waitWhyNot(open) {
@@ -8095,7 +8095,7 @@ const G = {
     // the landing is worked out once the screen is dark, with the place's streamed trees and rocks in (LANDING, systems/arrival.js)
     UI.close(); UI.confirm(`Travel to ${L.n}?`, () => UI.fade(1400, () => { this.time += d / 150; while (this.time >= 24) { this.time -= 24; this.day++; } STREAM.ensure(L.x, L.z); const [ax, az, ay] = this.arrival(L); this.place(ax, az, Math.atan2(L.x - ax, -(L.z - az)), ay); }));
   },
-  // where fast travel sets you down (Krish, Oct 5: never on a slope or a cliff edge): flat, dry, open ground you can walk to the
+  // where fast travel sets you down (author, Oct 5: never on a slope or a cliff edge): flat, dry, open ground you can walk to the
   // place from — the place's own approach point (ax, az) when it is that, else the nearest such spot (LANDING.of) — [x, z, y]
   arrival(L) { return LANDING.of(L); },
   // the open sea is off-limits (core/player.js seaStep): anything that would set you down in sea deeper than SEA_MAX lands you on
@@ -8166,7 +8166,7 @@ const G = {
     this.begin();
     // the morning on the shore. Timers count game time and wait while a scripted scene holds them (G.held — the cold
     // open aboard the Gull, systems/opening.js), so everything a new game schedules happens after you wake. Nobody narrates
-    // the waking (KRISH_DECISIONS A11): the wreck on the shingle shows what became of the ship, Hakon asks what is in your
+    // the waking (DECISIONS A11): the wreck on the shingle shows what became of the ship, Hakon asks what is in your
     // fist, and the coin and the journal say you woke with it.
     this.q.mq1 = 10; this.active = 'mq1';
     this.later(5.2, () => { if (this.st('mq1') === 10) UI.quest('Quest started', QUESTS.mq1.n, this.objective('mq1')); });
@@ -10467,7 +10467,7 @@ const CDATA = {
     ]
   }
 };
-// ───────────────────────────── the forgotten past (Krish, Oct 6: STORY_BIBLE "The forgotten past") ─────────────────────────────
+// ───────────────────────────── the forgotten past (author, Oct 6: STORY_BIBLE "The forgotten past") ─────────────────────────────
 // You lost most of yourself in the wreck; specific things bring it back as flashbacks (the memory system is the story spine's).
 // A companion never speaks during one. Afterwards, once the world is calm again, they say one line about what they SAW —
 // you went still, went white, said a word out loud — in their own voice (systems/companions.js COMP.memory: EVENTS 'MEMORY_SEEN',
@@ -10751,7 +10751,7 @@ const BOUNTIES = [
 
 
 
-// ---------- FOOTING — ground truth for overworld structures (v103; Krish's playtest: "Grimholt walls are flying in the air") ----------
+// ---------- FOOTING — ground truth for overworld structures (v103; the author's playtest: "Grimholt walls are flying in the air") ----------
 // A structure meets the ground everywhere. FOOTING samples the ground under a footprint and builds the foundation down to its
 // LOWEST point — a darker coursed-stone footing under a projecting plinth band, so it reads as a foundation — and walls step
 // with the ground instead of keeping one height. The colliders come from the same numbers, so the wall you see is the wall
@@ -11008,7 +11008,7 @@ function buildPlaces2() {
     mb.c(0x5e6a62).mat(MAT.ashlar).bx(ix - 7, -8, iz - 7, ix + 7, top, iz + 7); mb.c(0x4a5650).mat(MAT.stone).bx(ix - 7.3, top - 0.25, iz - 7.3, ix + 7.3, top + 0.05, iz + 7.3);
     OW.addCol({ t: 'b', x: ix, z: iz, hx: 7, hz: 7, rot: 0, y0: -9, y1: top, top: true });
     for (let s = 0; s < 5; s++) { const sy = top - 0.35 * (s + 1), sx = ix + 7.5 + s; mb.c(0x56625a).bx(sx - 0.5, -6, iz - 1.6, sx + 0.5, sy, iz + 1.6); OW.addCol({ t: 'b', x: sx, z: iz, hx: 0.5, hz: 1.6, rot: 0, y0: -7, y1: sy, top: true }); }
-    // the hall's old causeway (Krish, Oct 5: the island needed a way other than swimming): worn slabs just clear of the water,
+    // the hall's old causeway (author, Oct 5: the island needed a way other than swimming): worn slabs just clear of the water,
     // from the end of Orm's jetty (-210, 26), south of his moored boat, to the hall's steps — the mere is wadeable now, but this is the road
     { const pts = [[-210.6, 25.6], [-215.5, 25.4], [ix + 8.3, iz - 1.4]], cr = RNG(612); LOC.drowned.causeway = [];
       for (let p = 0; p + 1 < pts.length; p++) { const [ax, az] = pts[p], [bx, bz] = pts[p + 1], len = hyp(bx - ax, bz - az), m = Math.max(1, Math.round(len / 0.95));
@@ -11231,7 +11231,7 @@ function spawnBirds() {
 }
 
 // ---------- SIGHT: what the player can see right now — one gate for everything that appears, vanishes or jumps ----------
-// (LIVING_WORLD §3.7 and §11, session 12a.3.) Krish's rule: nothing pops into view. A person, an animal or a thing may appear,
+// (LIVING_WORLD §3.7 and §11, session 12a.3.) the author's rule: nothing pops into view. A person, an animal or a thing may appear,
 // vanish or be moved by code only where the player cannot see it: round a bend, over a crest, out of fog or dark, behind a wall,
 // behind the player — never in plain sight. Every spawner and every "put them there" asks this module.
 //   SIGHT.seen(x, y, z, h)       how well a figure standing at (x, y, z), h tall (1.75), can be seen now: 0 (not at all) … 1 (plain
@@ -17627,7 +17627,7 @@ SCENEDEF.add('sd_demo', {
 });
 
 // ===== systems/bossdef.js — BOSSDEF: bosses as data (v103, the caves rebuilt by type) =====
-// Every dungeon ends in its own boss (KRISH_DECISIONS §H): a distinct look, an arena shaped for the fight, phases, a visible tell
+// Every dungeon ends in its own boss (DECISIONS §H): a distinct look, an arena shaped for the fight, phases, a visible tell
 // before every big attack, a window after it, and a fitting reward. A boss is one definition; the cave that holds it supplies the
 // arena (a SCENEDEF room) and its own scripted pieces. Hollowfang's two bosses predate this and stay hand-scripted.
 //
@@ -18360,7 +18360,7 @@ function gullLight(S) {
   // takes the four nearest, and an unlit one would waste a place
   if (S._lv) { const out = S._lit || (S._lit = []); out.length = 0; for (const l of S.allLights) if ((l.lv === S._lv || l.lv === '*') && (l.k === undefined || l.k > 0.01)) out.push(l); S.lights = out; }
   const k = S.dk || 0, b = WX.bolt || 0; if (k <= 0.001) return;
-  // (Krish, round V: no space is extremely dark. Below decks the ambient never falls under the game's own dungeon floor —
+  // (author, round V: no space is extremely dark. Below decks the ambient never falls under the game's own dungeon floor —
   // lighting(): sky 0.24, ground 0.12 — the warm bounce of the lamps off old planking; the lamps still make the pools)
   // Below decks (LIGHT §5.4) the light thrown up off the lamps and the planking reads on the oak overhead (the ground term
   // D x 1.3: ceilings +30 %, walls +11 %, floors as they were); the haze is lamp smoke, darker than the lit oak so it never
@@ -18948,7 +18948,7 @@ Object.assign(NOTES, {
 });
 Object.assign(USE_KINDS, { gullline: 'Haul', gulllamp: 'Take', gulllash: 'Lash', gullspike: 'Take', gulllever: 'Lever', gulldoor: 'Open', gulldoorc: 'Close' });
 
-// ===== systems/arrival.js — safe arrivals (Krish's playtest, Oct 5 2026) =====
+// ===== systems/arrival.js — safe arrivals (the author's playtest, Oct 5 2026) =====
 // "Ensure that fast travel doesn't make you land at random places, e.g. on a sloping cliff edge at the Sky Temple."
 // Every way the game sets you down in the overworld comes through here: fast travel (G.arrival / G.fastTravel), the harbour
 // boats (sailTo), the development map (dtGoOutdoor), every authored approach point (PLACES ax/az), and G.place into deep sea.
@@ -19044,7 +19044,7 @@ const LANDING = {
       if (s.ok && this.flood(x, z, s.y, this.MIN) >= this.MIN) return [x, z, s.y]; }
     return null; }
 };
-// ===== the sea's edge (review, Oct 7; Krish: "guardrails on harbours and piers", PLAYTEST §4 rule 9) =====
+// ===== the sea's edge (review, Oct 7; author: "guardrails on harbours and piers", PLAYTEST §4 rule 9) =====
 // Every pier, jetty and deck over the open sea is railed along each stretch of edge where a body could step off into sea deeper than
 // SEA_MAX: tarred posts, an oak top rail and a rope, and one thin guard collider per run made from the same numbers. The collider
 // stands GUARD m over the planks (as TOWNKIT's do: a jump lifts the feet ~1 m, and a collider stops a body only above feet + 0.4), so
@@ -19125,7 +19125,7 @@ function W2L(H, x, z) { const c = Math.cos(H.rot), s = Math.sin(H.rot), dx = x -
 function standable(x, z, hint) { return LANDING.standable(x, z, hint).ok; }
 
 // ---------- OWAUDIT — the overworld audit (v103): does every structure meet the ground, and is what looks solid solid? ----------
-// Krish's playtest (Oct 5): Grimholt's walls flew over the downhill slope, a mound by the Colossus could be walked through,
+// the author's playtest (Oct 5): Grimholt's walls flew over the downhill slope, a mound by the Colossus could be walked through,
 // Raven's Rise's bridge and tower went nowhere. AUDIT (systems/audit.js) walks interiors and houses; OWAUDIT checks the overworld
 // and files each problem {place, kind, sev, x, y, z, what} under the nearest PLACES entry it reaches (else 'wild'):
 //   float   a structure's foot (or a solid collider's) more than 0.3 m above the ground where it should meet it, with nothing
@@ -20852,7 +20852,7 @@ const FISH = {
 addEventListener('keydown', e => { if (UI.modal !== 'fish') return; if (e.code === 'Space' || e.code === 'KeyE') { FISH.strike(); e.preventDefault(); } if (e.code === 'Escape') { FISH.close(); e.preventDefault(); e.stopImmediatePropagation(); } }, true); // Esc reels in — and only that (it also opened the inventory)
 { const st = document.createElement('style'); st.textContent = '#fish{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,14,18,.55)}#fish.hide{display:none}#fishBob{font-size:34px;margin:14px 0;letter-spacing:4px;color:#cfe4ee}'; document.head.appendChild(st); }
 function fishWorld() { const spots = []; const jz = (OW.ents.find(e => e.kind === 'note') && 0) || 0; let j = 272; while (heightRaw(12, j) > 0.6 && j < 330) j++; spots.push([12, j + 13, 'sea', 'the jetty']); const L = LOC.lake; for (let i = 0; i < 3; i++) { const a = 0.8 + i * 2.1, x = L.x + Math.cos(a) * (L.r + 2), z = L.z + Math.sin(a) * (L.r + 2); spots.push([x, z, 'lake', 'Greywater Mere']); } spots.push([LOC.beach.x - 30, LOC.beach.z - 6, 'sea', 'Wreck Shore', LOC.beach]);
-  // a sea spot off a beach sits at the water's edge, where you walk to it from the beach (the open sea is off-limits: Krish, Oct 5); the jetty's is on its deck
+  // a sea spot off a beach sits at the water's edge, where you walk to it from the beach (the open sea is off-limits: author, Oct 5); the jetty's is on its deck
   for (const sp of spots) if (sp[2] === 'sea' && heightRaw(sp[0], sp[1]) < -0.25 && OW.groundAt(sp[0], sp[1], 5) < 0) { const s = LANDING.shore(sp[0], sp[1], { max: 25, to: sp[4] && [sp[4].x, sp[4].z], near: 12 }); if (s) { sp[0] = s[0]; sp[1] = s[1]; } }
   spots.forEach(([x, z, w, n], i) => addEnt(OW, { id: 'fish' + i, kind: 'fishspot', water: w, name: n, x, y: Math.max(heightRaw(x, z), 0.8) + 0.6, z, r: 3 })); }
 // ---- player house: Gullview Cottage ----
@@ -21858,7 +21858,7 @@ function places21() {
   // Grimholt: curtain walls, four towers, a gatehouse, a roofless keep
   let p = find((x, z) => { const h = heightRaw(x, z); return h > 22 && h < snowLine(x, z) - 20 && terrainNormal(x, z)[1] > 0.93; }, 211);
   if (p) { const [x, z] = p, y = heightRaw(x, z), mb = stMB(x, z), a = r() * TAU, H = 7, S = 15, T = 1.4, st = 0x7a766e;
-    // v103 ground truth (Krish: "Grimholt walls are flying in the air"): the hill under the castle has ~9 m of relief and was never
+    // v103 ground truth (author: "Grimholt walls are flying in the air"): the hill under the castle has ~9 m of relief and was never
     // flattened, but every wall used to stand on the centre's height. Now each curtain wall steps with the ground in segments that
     // reach their own lowest ground on a coursed footing (FOOTING), the towers stand on battered footings, the keep's walls do
     // the same and its floor follows the ground — nothing floats over the downhill side, nothing is swallowed by the uphill side,
@@ -22434,7 +22434,7 @@ PT.BILGE = {
     ['pt_runner', 'A Salt Road runner', 3.1, -1.9, { skin: 0xc89878, hair: 0x2a2220, hs: 'short', shirt: 0x2a2a2a, pants: 0x1a1a1a }]],
   closing: [['pt_tova', 'Eyvor of the Bilge', -5.8, -2.0, { skin: 0xe0c0a0, hair: 0x8a3a1a, hs: 'braid', shirt: 0x5a2a2a, pants: 0x2a2a2a, female: 1 }]]
 };
-// who may die down here (KRISH_DECISIONS A3): Rask, Eyvor and the hooded Reeve carry the Gull's story and can't be killed; old Aslak, Signy
+// who may die down here (DECISIONS A3): Rask, Eyvor and the hooded Reeve carry the Gull's story and can't be killed; old Aslak, Signy
 // and the Road's runner are ordinary people — and whoever is killed stays dead (a.bid → G.flags.killed; a murder → G.flags.dead)
 PT.BILGE_MORTAL = { pt_aslak: 1, pt_signy: 1, pt_runner: 1 };
 PT.bilgeGone = id => !!((G.flags.killed && G.flags.killed[id]) || (G.flags.dead && G.flags.dead[id]));
@@ -23158,7 +23158,7 @@ function giantsWorld() { const r = RNG(3838 + 1); let n = 0; for (let k = 0; k <
 const MAN = {}; 
 
 
-// v100 audit fixes (Krish's Frostmere notes): the great-hall stair no longer runs across the library doorway (it trapped you in
+// v100 audit fixes (the author's Frostmere notes): the great-hall stair no longer runs across the library doorway (it trapped you in
 // the library) and ends on the gallery; the secret stair down has headroom, risers you can climb back up and no invisible floor;
 // the upper floor is drawn where you walk; the shelf that stood in the secret doorway, the floating kitchen table and every
 // table, bench, bed, hearth and barrel are solid; the lord's jewellery box is no longer inside his bed.
@@ -23332,7 +23332,7 @@ ENC.events.push({ id: 'haunting', w: 1.6, /* (the dead rise where they were laid
 { HOOK.wrap(G, 'dungeon', 'v42.1', _d => function (id) { const S = _d(id); if (S && (id === 'grimkeep' || id === 'manor') && !S._v42) { S._v42 = 1; const _pop = S.populate; S.populate = () => { _pop(); for (const a of S.actors.slice()) { if (/^gk_d|^fm_dead/.test(a.id || '') && a.foeId !== 'spirit') { const nm = a.n; const b = spawnFoe(S, a.id && a.id.startsWith('fm_') ? 'spirit' : 'skeleton', a.x, a.z, { id: a.id }); b.bid = a.bid; b.y = a.y; if (nm && /Restless/.test(nm)) b.n = nm; S.actors.splice(S.actors.indexOf(a), 1); } } }; } return S; }, true); }
 
 // ===== content/hallvard.js — Thane Hallvard of Stavnes as a dialogue graph (Architecture v100, stage B1) =====
-// Krish's tree (reference/krish_specs.md): Stavnes (WORLD_LORE) · the mountain (WYRM_RUMOURS: believe them? / happened
+// the author's tree (reference/specs.md): Stavnes (WORLD_LORE) · the mountain (WYRM_RUMOURS: believe them? / happened
 // before?) · work (QUEST_CHECK: offer / remind / reward, read from the real quest state) · yourself (relationship ≥ 20:
 // FAMILY, SECRET) · the grandfather's ledger (accuse / ask / blackmail / give — each with its own consequences; three
 // of them call a Thing at Stavnes, quest q_reckon).
@@ -23568,7 +23568,7 @@ DGRAPH.add('hallvard', { start: 'root', talkCap: 15,
       { text: 'Sigrun recorded the Hermit\'s Account.', if: c => c.flag('history') === 'hermit' && !c.flag('hvHist'), do: c => { c.flag('hvHist', 1); }, next: 'hermit' },
       { text: 'Aud practises seiðr. Lift the ban.', if: c => c.flag('audArc') === 'asked', do: c => { if (c.rel >= 0 || c.flag('history') === 'all' || c.flag('wyrmDead')) c.flag('audArc', 'lifted'); }, peek: true, next: c => c.flag('audArc') === 'lifted' ? 'seidr_yes' : 'seidr_no' },
       { text: 'You\'ve stopped the Lorekeepers\' tithe.', if: c => c.flag('sigRes') === 'expose', once: true, next: 'tithe' },
-      // Krish's tree
+      // the author's tree
       { text: c => c.quest('mq1') < 100 ? 'What work?' : 'Do you have work?', q: c => c.quest('mq1') < 100, peek: true, next: hvWork },
       { text: 'Tell me about Stavnes.', if: hvWarm, next: 'stavnes' },
       { text: 'What\'s happening on the mountain?', if: hvWarm, next: 'mountain' },
@@ -23746,7 +23746,7 @@ DLG.arnor = a => { const F = G.flags; if (F.letterFate === 'exposed' && !F.lette
 
 
 
-// v100 audit fixes (Krish's Ravenspire notes): the front door is a door in a solid wall (the vault stair used to start behind it, so
+// v100 audit fixes (the author's Ravenspire notes): the front door is a door in a solid wall (the vault stair used to start behind it, so
 // you walked through the door to reach the vault, and through the wall above it on every floor); Eira's vault is reached by its own
 // doorway in the back wall, down an enclosed stair with a ceiling and climbable 0.33 m risers (0.4 m ones trapped you below), past an
 // iron gate you can see; the stairwell is wider so the floor above never meets your head, with full landings where the spiral
@@ -23978,7 +23978,7 @@ DLG.ravenkeeper = a => say(a, 'Hush — Muninn\'s sulking. He stole a ring and I
 function ravensRise() { if (typeof CITY === 'undefined' || !CITY || !CITY.built) return; const gA = (CITY.gateA || 0) + PI, R0 = 78, cx = CITY.x + Math.sin(gA) * R0, cz = CITY.z + Math.cos(gA) * R0, rot = gA; const L = (lx, lz) => L2W(cx, cz, rot, lx, lz), r = RNG(4949);
   let base = -1e9; for (let lx = -16; lx <= 16; lx += 4) for (let lz = -8; lz <= 40; lz += 4) { const [x, z] = L(lx, lz); base = Math.max(base, heightRaw(x, z)); } base += 0.3;
   const mb = stMB(cx, cz), ST = 0x8a867c, ST2 = 0x7a766e, TOP = [0, 4, 8], TZ = [[-6, 10], [10, 24], [24, 38]], HW = 16, at0 = FOOTING.at; FOOTING.at = 'ravensrise';
-  // v103 (Krish: "the bridge and tower to Raven's Rise don't go anywhere"; ground truth): each terrace's retaining block reaches the
+  // v103 (author: "the bridge and tower to Raven's Rise don't go anywhere"; ground truth): each terrace's retaining block reaches the
   // lowest ground under it (it stopped 6 m under its top, floating over the low side) and so does its collider; the pilasters are solid
   const bot = TZ.map(([z0, z1]) => Math.min(base - 6, FOOTING.box(cx, cz, rot, -HW, z0, HW, z1, 1).min - FOOTING.SINK));
   mb.push().t(cx, 0, cz).ry(rot);
@@ -24465,7 +24465,7 @@ const ATTIC = { list: [] };
 // you walked through), the walkable strip keeps 2.1 m+ under the rafters, the ladder and hatch stand where the roof is high
 // (against the back or front wall, never under the eaves) and you come up beside the hatch, the gables are closed (no sky in
 // the corners), and the trunk, props and ladder have colliders at their own height. A house whose roof is too low for that
-// gets no attic (Krish: drop it rather than ship it broken).
+// gets no attic (author: drop it rather than ship it broken).
 function atticFor(H, i, r) { const W = H.W, D = H.D, WH0 = H.wallH || 4.5, fl = H.floorY !== undefined ? H.floorY : H.y, ay = fl + WH0 + 0.05, y0 = H.storeys === 2 && H.upper ? H.upper.uy : fl, WH = ay - 0.05 - y0, rh = H.rh || Math.min(W * 0.62, 5.5), ex = W / 2 + 0.9, half = ex * (1 - 2.75 / rh) + 0.15; if (half < 1.7) return null;
   const th = 0.28, L = (lx, lz) => L2W(H.x, H.z, H.rot, lx, lz), cands = [];
   for (const lx of [0, 1.0, -1.0, 1.8, -1.8]) if (Math.abs(lx) <= half - 0.75) cands.push([lx, -D / 2 + th + 0.12, 0]);
@@ -24663,7 +24663,7 @@ function relicCabinet() { const C = PLACES.find(p => p.k === 'cottage'); if (!C)
 { USE.on('v67:relic_cabinet', o => o.id === 'relic_cabinet', function (o, next) { const F = G.flags.coll || {}, n = k => Object.keys(F).filter(x => x.startsWith(k)).length; UI.toast(`Relic cabinet — Watcher idols ${n('idol_')}/9 · Barrow-King masks ${n('mask_')}/6. Each one you find takes its place on the shelves.`); return; return next(o); }); }
 
 // ---------- v68: two-storey houses — an upper floor at 3.9 m, reached by an outside stair to a real doorway, or by an inside ladder ----------
-// Krish's playtest (Oct 5 2026): "the houses have buggy staircases — missing wooden handrails and a weird glitchy upper external door.
+// the author's playtest (Oct 5 2026): "the houses have buggy staircases — missing wooden handrails and a weird glitchy upper external door.
 // I'm sure this might be happening elsewhere too." Every two-storey house in the game comes through here (Stavnes, Greywater, Hrafnhold,
 // Saltvik, Jarnfell, Sealhaven, systems/rich.js). The rules (ART_DIRECTION, INTERIORS §5.5 "an outside stair ending at a real doorway",
 // PLAYTEST §4.8 ground truth):
@@ -25429,7 +25429,7 @@ function frostWorld() { const r = RNG(8888); for (const [re, ox, oz] of [[/Shrin
 { const _n = UI.note.bind(UI); UI.note = function (id) { const r = _n(id); if (/^ff_note[123]$/.test(id)) { const R = G.flags.readN || {}, n = ['ff_note1', 'ff_note2', 'ff_note3'].filter(k => R[k]).length; if (n >= 3 && !G.flags.frostforged) { G.flags.frostforged = 1; G.later(1, () => UI.toast('You understand the Frostforger\'s method. Frostforged gear can now be made at any forge — you\'ll need frost ore.')); } else if (n < 3) G.later(1, () => UI.toast(`The Frostforger's notes: ${n} of 3 pages.`)); } return r; }; }
 { EVENTS.on('ACTOR_KILLED', 'v88.1', function (a, src) { if (a && a.loot && /frost_spider|ice_spider|ice_wight|frost_wight|ice_wraith|old_rime/.test(a.foeId || '') && Math.random() < 0.3) a.loot.push(['frost_ore', 1]); }); }
 
-// ---------- v89: NPC DEPTH (foundation, Krish's guidance) — Stavnes townsfolk as full characters: their own lives, opinions of each other (a web of friendships, feuds and debts), and skills offered as services ----------
+// ---------- v89: NPC DEPTH (foundation, the author's guidance) — Stavnes townsfolk as full characters: their own lives, opinions of each other (a web of friendships, feuds and debts), and skills offered as services ----------
 const SHEETS = {
   villager1: { trait: 'stubborn', self: 'Goats. Forty-one of them, and every one smarter than the Thane\'s council. I\'ve farmed the slope above the Ash since I was nine. What do I want? One dry autumn. Just one.', knows: { villager2: 'Ragna? My sister. Best cheese in the Vale. Don\'t tell her I said so — she\'ll raise the price.', villager4: 'Bodvar borrowed my good rope in spring. I\'ve seen the rope since. On his boat. Every day.' } },
   villager2: { trait: 'sharp-tongued, soft-hearted', self: 'I make cheese, I raise two sons, and I keep my brother from fighting the Thane over hay prices. One of those is easy.', knows: { villager1: 'My brother. Stubborn as his goats and twice as loud. He\'d give you his last coat, though. He has, twice.', villager5: 'Yrsa talks to the gulls. The gulls, I\'m told, talk back. I\'ve stopped asking.' } },
@@ -25544,7 +25544,7 @@ if (BGS.rogue) BGS.rogue.hidden = 1; if (BGS.none) BGS.none.hidden = 1; if (BGS.
   const fh = UI.modal ? '' : L.map(a => `<div class="fs">${esc(a.n)}<div class="bb"><i style="width:${Math.max(0, Math.min(100, a.hp / a.maxHp * 100)).toFixed(0)}%"></i></div></div>`).join(''); if (fs._h !== fh || fs.childElementCount !== (UI.modal ? 0 : L.length)) { fs._h = fh; fs.innerHTML = fh; } }); } // (the count: someone else emptied it)
 
 // ---------- v95: PHASE 1 (part B) — boxless centred dialogue that appears word by word (options after; E/Space/click finish the line; number keys choose), Vidar speaks for himself and is freed with a lever mini-game, sleeping NPCs wake when you talk to them or hurt them ----------
-// The dialogue (Krish, Oct 3 night: "visible enough, but it doesn't take up the whole screen"): boxless, in the lower part of the screen
+// The dialogue (author, Oct 3 night: "visible enough, but it doesn't take up the whole screen"): boxless, in the lower part of the screen
 // over a soft dark band (never a dimmed screen, never over the speaker's face); the line in large type scaled with the screen, at most
 // --dL lines a page (longer speech pages on: ▾, E / Space / a click / the wheel); options a little smaller, at most six at once (the rest
 // paged under More… / Back), two columns when the screen is wide; number keys, or arrow keys + Enter / E, choose.
@@ -25918,7 +25918,7 @@ const cqFol = id => { const a = typeof COMP !== 'undefined' ? COMP.fol() : null;
 // they stand decides it, not the order they were given: told to wait three paces from the cart, Sigvald is at the cart.)
 const cqHere = (id, r) => { const a = cqFol(id); return a && COMP.here(a, r || 16) ? a : null; };
 const cqNear = (a, b, r) => !!(a && b && (a.S || OW) === (b.S || OW) && hyp(a.x - b.x, a.z - b.z) < r); // (an entity has no scene of its own: it stands in the overworld)
-// may someone appear (or go) at (x, z) now? Never in plain sight (Krish: nobody pops up): SIGHT decides when it is built in (integ,
+// may someone appear (or go) at (x, z) now? Never in plain sight (author: nobody pops up): SIGHT decides when it is built in (integ,
 // systems/sight.js); without it, out of the view cone and 30 m off, or hidden by the ground or a wall and 12 m off, or past the
 // 130 m that figures are drawn at. Hidden means the lines from your eye to their head and to their waist both pass under the ground
 // or through a wall at the line's own height there (cqSightCut) — looking down on someone from a ridge, the slope between you is
@@ -26798,8 +26798,8 @@ function cqTick() {
 }
 
 // ===== systems/companions.js — companions as characters: the engine (VISION §2 "smart companions with specialties and
-// personalities, not shadows"; STORY_BIBLE §Companions; BACKLOG B10 / reviewer FOLLOWERS 23; Krish's follower spec in
-// KRISH_DESIGN_SPECS: location reactions, main-quest discussion, family, personal questions, commands, equipment, wait/follow) =====
+// personalities, not shadows"; STORY_BIBLE §Companions; BACKLOG B10 / reviewer FOLLOWERS 23; the author's follower spec in
+// DESIGN_SPECS: location reactions, main-quest discussion, family, personal questions, commands, equipment, wait/follow) =====
 // Lines: content/companions.js (CDATA). Personal quests: systems/compquests.js (CQ). This module plays them:
 //   COMP.say(a, line, o)   the ambient voice — one line at a time, never over anyone else's line, never into an open
 //                          conversation or a fight; the lines of one exchange stay together or are dropped together
@@ -27029,7 +27029,7 @@ function compMind(a, ambient) {
 }
 const compMQLine = id => { const D = CDATA[id]; for (const k of compMQ()) if (D.mq[k]) return D.mq[k]; return D.mq.start; };
 
-// ---- the companion's own conversation (Serana-like: Characters & Creatures guide §3; Krish's follower state menu) ----
+// ---- the companion's own conversation (Serana-like: Characters & Creatures guide §3; the author's follower state menu) ----
 function compCmd(a, k) {
   if (k === 'wait') { a.waiting = !a.waiting; G.flags.folWait = a.waiting; if (a.waiting) a.home = [a.x, a.z]; FOLLOW.say(a, a.waiting ? 'wait' : 'follow'); return 'close'; }
   if (k === 'close') { G.flags.folClose = !G.flags.folClose; UI.subtitle(a.n, G.flags.folClose ? { saltwalker: 'Close it is. I\'ll be at your elbow.', sigvald: 'At your shoulder, then.', brynja: 'Fine. Close. Don\'t trip over me.', liv: 'Close enough to whisper rhymes at you. Wonderful.', tjorvi: 'Right next to you. Like a shadow. A good shadow.' }[a.id] || 'Close, then.' : { saltwalker: 'I\'ll keep my own distance. I see more from back here.', sigvald: 'I\'ll take my own ground.', brynja: 'Good. I like room to draw.', liv: 'Freedom! I\'ll be over there, being artistic.', tjorvi: 'I\'ll scout! Quietly!' }[a.id] || 'As you like.', 3); return 'close'; }
@@ -27107,7 +27107,7 @@ function companionsBuild() {
   const B = LOC.beach;
   if (B) {
     // the site: the flattest free spot of the shore's candidates for the whole yard — shed, drying rack, boat, fire — so that nothing
-    // floats over the ground or sinks into it (Krish's ground-truth rule); each piece below still stands on its own ground
+    // floats over the ground or sinks into it (the author's ground-truth rule); each piece below still stands on its own ground
     const YARD = [[0, 0], [-2, -1.4], [2, -1.4], [-2, 1.4], [2, 1.4], [-3.4, 0.6], [-3.4, 2.8], [2.8, -0.9], [4.0, 2.5], [3.0, -1.0], [0, 2.6], [1.2, 3.6]];
     const rough = (x, z) => { let lo = 1e9, hi = -1e9; for (const [dx, dz] of YARD) { const h = heightRaw(x + dx, z + dz); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo; };
     let at = null, best = 1e9;
@@ -27184,7 +27184,7 @@ function markScroll() { for (const s of ['#cc', '#dlg', '#dlg .opts', '#dlg p', 
 #dlg.book:not(.hide){display:flex;flex-direction:column;max-height:calc(100vh - 8px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));box-sizing:border-box}#dlg.book h3{flex:0 0 auto}#dlg.book p{flex:0 1 auto;min-height:1.4em}#dlg.book .opts{flex:1 1 auto;min-height:88px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#dlg.book p{max-height:30vh;overflow-y:auto}#dlg.book .dmore{display:none}`; document.head.appendChild(st); }
 markScroll();
 
-// ===== content/hollowfang.js — Hollowfang Caverns: the Stage C "one major cave" (Krish's spec cave_01), authored on SCENEDEF =====
+// ===== content/hollowfang.js — Hollowfang Caverns: the Stage C "one major cave" (the author's spec cave_01), authored on SCENEDEF =====
 //
 // An underground world under the hills west of Greywater, band 2 by distance (like every dungeon: its entrance's band).
 //   Z01 mouth → Z02 winding passages (a nook, a spider den, the collapsed prospector camp) → Z03 the Great Cavern (overlook,
@@ -29364,7 +29364,7 @@ SQK.world(function () {
   const c = chestEnt(OW, 'seawolf_locker', s[0], s[1], 0.6, [['seawolf_log', 1], ['seawolf_chart', 1], ['wyrm_gold', 2], ['gold', 60]], { name: 'The captain\'s iron-bound locker', y });
   c.lock = 'adept'; c.key = 'seawolf_key';
   // offshore, in the old rigging: the drowned mate with the key
-  // in the shallows, where you can wade to him (the open sea beyond SEA_MAX is off-limits: Krish, Oct 5)
+  // in the shallows, where you can wade to him (the open sea beyond SEA_MAX is off-limits: author, Oct 5)
   let d = null; for (let k = 0; k < 600 && !d; k++) { const rr = 16 * Math.sqrt(k / 600), a = k * 2.399, x = W.x + 8 + Math.cos(a) * rr, z = W.z + 6 + Math.sin(a) * rr; if (heightRaw(x, z) < 0.02 && heightRaw(x, z) > -0.24 && seaZone(x, z)) d = [x, z]; }
   d = d || [W.x + 10, W.z + 8]; WOLF.drowned = d;
   const dm = stMB(d[0], d[1]), dy = Math.max(heightRaw(d[0], d[1]), -1.2); skel(dm, d[0], dy, d[1], 0.8); dm.c(0x4a3222).mat(MAT.wood).push().t(d[0] + 1, dy, d[1] - 0.5).rz(0.4).cyl(0.12, 0.1, 3, 5).pop();
@@ -29667,7 +29667,7 @@ RUMORS.push({ c: () => G.flags.farmRes === 'truth', t: 'Hafgrim\'s rebuilding hi
   { c: () => farmCamp() === 'turned', t: 'Two Kindled came down out of the eastern hills and walked to Emberfall without a word. One of them was asking about children.' });
 
 // ===== systems/threads.js — purpose: Threads, Rumours and the Lore codex (reference/STORY_BIBLE.md §"Purpose systems") =====
-// Krish: "exploration is about plot and story and purpose and goals and self-development and character building and discovery".
+// author: "exploration is about plot and story and purpose and goals and self-development and character building and discovery".
 // Three journal pages carry that purpose (the journal opens on Quests; 1–4 switch pages):
 //   THREADS — open questions raised by what you find. Each holds what you know so far (clues, in the order learned, in your own
 //             words), where it might lead — in words, never a marker ("off the west shore of the Mere") with at most a vague ring
@@ -30814,7 +30814,7 @@ RUMORS.push({ id: 'r_bond_rejoin', c: () => G.flags.bondRes === 'rejoin', t: 'Th
 REMARKS.push(['eirik', () => !!G.flags.bondRes, 'I heard what you did at the Hawk-shield camp. I\'ve sold men\'s time myself, as a captain. Never their names. — Never their names.']);
 
 // ===== systems/memory.js — the forgotten past: what comes back (reference/MEMORY.md; STORY_BIBLE "The forgotten past") =====
-// Krish: "you generally forget a lot about yourself after the ship crashes … certain things trigger specific animations and these
+// author: "you generally forget a lot about yourself after the ship crashes … certain things trigger specific animations and these
 // make you remember again." You lost most of yourself in the wreck. The world recognises you first (the background echoes,
 // systems/echoes.js); a MEMORY is where you finally see it: something specific (a face, a sound, a thing in your hand, a place)
 // catches, the present drains of colour, and a short staged scene plays through your own eyes — the people in it speaking in
@@ -31497,7 +31497,7 @@ addEventListener('keydown', e => MEMORY.pageKey(e));
 { const st = document.createElement('style'); st.textContent = '.memories .memory.sel{border-color:var(--gold)}.memories .memory p{font-style:italic;margin:4px 0;line-height:1.4}.memories .memory button{margin-top:6px;background:rgba(0,0,0,.3);color:var(--gold);border:1px solid var(--line);padding:4px 10px;cursor:pointer;font:inherit}.memories .memory kbd{font:11px var(--ui,inherit);opacity:.6}'; document.head.appendChild(st); }
 
 // ===== systems/bosun.js — the ship's antagonist: "Out of My Way, Landsman" (reference/MEMORY.md §4; STORY_BIBLE "The forgotten past") =====
-// Krish: "Maybe one of your shipmates (the ship antagonist) can be encountered later in the game and fought off."
+// author: "Maybe one of your shipmates (the ship antagonist) can be encountered later in the game and fought off."
 // BAUGI, the Silver Gull's bosun — "Out of my way, landsman!" on the deck — is the "— B." who wrote Ketil's orders (douse the
 // light; leave no one to talk) and the looters' note on the shore. Three purses for one ship: the Red Hand's for Hallvard's
 // silver, the Kindled's for word of the passenger's chest, the passenger's own for keeping "the consignment" below and breathing.

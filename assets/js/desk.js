@@ -204,7 +204,7 @@ let clouds, skyPane, winFrame;
 const SHELF = 1.3025;
 
 /* ───────── things you can open ───────── */
-const things = [];
+const things = [], decor = {};
 const thing = (g, info) => {
   const m = inkShared.clone(); g.userData.ink = m; g.userData.info = info; g.userData.baseY = g.position.y;
   inkAll(g, m, info.t);
@@ -284,7 +284,7 @@ let fly; const wings = [];
 {
   const g = new THREE.Group(), cols = ['#6b3f35', '#38506b', '#7a6a3c', '#3f5b4a'];
   cols.forEach((c, k) => add(g, rbox(0.3 - k * 0.025, 0.035, 0.2 - k * 0.01, mat(c), 0.006), (k % 2) * 0.012, 0.018 + k * 0.036, 0, 0, (k - 1.5) * 0.12));
-  inkAll(g); put(g, -0.22, SHELF, -0.72, 0.35); scene.add(g);
+  inkAll(g); put(g, -0.22, SHELF, -0.72, 0.35); scene.add(g); decor.books = g;
 }
 // the pinboard under the shelf: explainer posters
 {
@@ -442,16 +442,16 @@ const steam = [];
   add(g, lathe([[0, 0], [0.045, 0], [0.048, 0.005], [0.05, 0.1], [0.045, 0.1], [0.043, 0.01], [0, 0.01]], blue));
   const tea = add(g, cyl(0.044, 0.044, 0.004, mat('#8a5a2e'), 20), 0, 0.085, 0); tea.userData.noInk = true;
   add(g, shadowy(new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.008, 8, 16, Math.PI), blue)), 0.05, 0.05, 0, 0, 0, -Math.PI / 2);
-  inkAll(g, inkShared, 0.004); put(g, 1.55, 0, -0.08); scene.add(g);
+  inkAll(g, inkShared, 0.004); put(g, 1.55, 0, -0.08); scene.add(g); decor.mug = g;
   const puff = canvasTex(64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); });
-  for (let i = 0; i < 5; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false })); s.userData.phase = i / 5; scene.add(s); steam.push(s); }
+  for (let i = 0; i < 5; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false })); s.userData.phase = i / 5; s.visible = !reduce; scene.add(s); steam.push(s); }
 }
 // a pencil pot (decor)
 {
   const g = new THREE.Group();
   add(g, cyl(0.04, 0.036, 0.1, mat('#d4961c')), 0, 0.05, 0);
   ['#2a44b8', '#d8492a', '#17705a', '#f1e3b5'].forEach((c, i) => add(g, cyl(0.006, 0.006, 0.18, mat(c), 6), Math.cos(i * 1.7) * 0.018, 0.13, Math.sin(i * 1.7) * 0.018, 0, Math.cos(i * 1.7) * 0.18, Math.sin(i * 1.7) * 0.18));
-  inkAll(g, inkShared, 0.003); put(g, -0.33, 0, -0.12); scene.add(g);
+  inkAll(g, inkShared, 0.003); put(g, -0.33, 0, -0.12); scene.add(g); decor.pot = g;
 }
 // the lamp: click to switch it
 let lampLight, bulb;
@@ -475,7 +475,7 @@ const lamp = on => {
   lampOn = on; lampLight.intensity = on ? 4 : 0; bulb.material.color.set(on ? '#fff1b8' : '#8c8470');
   hemi.intensity = on ? 1.15 : 0.32; sun.intensity = on ? 1.5 : 0.12;
   scene.background.set(on ? BG.day : BG.night); skyPane.material.map = on ? sky.day : sky.night; skyPane.material.needsUpdate = true;
-  clouds.visible = on; document.body.classList.toggle('night', !on); dirty = true;
+  clouds.visible = on; document.body.classList.toggle('night', !on); dirty = true; api.onLamp?.(on);
 };
 
 /* ───────── camera: framing, parallax and drag ───────── */
@@ -530,13 +530,13 @@ el.addEventListener('pointermove', e => {
   if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pinch && fingers.size === 2) { tZoom = THREE.MathUtils.clamp(pinch.z + (pinch.d - spread()) / r.width * 1.6, 0, 1); px = py = 0; dirty = true; return; }
   if (drag && portrait) { // slide the view across the desk and up and down the wall
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy));
+    const dx = (e.clientX - drag.x) * api.flip, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy));
     const perPx = (1.5 + 2.2 * zoom) / r.width, reach = 1 - zoom * 0.6;
     tCamX = THREE.MathUtils.clamp(drag.camX - dx * perPx, -1.3 * reach, (STOPS[STOPS.length - 1].x + 0.25) * reach);
     tCamY = THREE.MathUtils.clamp(drag.camY + dy * perPx, 0.3, 1.15); tCamP = pitchAt(tCamY);
     px = py = 0;
   } else if (drag) {
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy));
+    const dx = (e.clientX - drag.x) * api.flip, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy));
     const lim = camera.aspect < 1 ? 0.6 : 0.42;
     tYaw = THREE.MathUtils.clamp(drag.yaw - dx * 0.004, -lim, lim); tPitch = THREE.MathUtils.clamp(drag.pitch + dy * 0.003, -0.16, 0.3);
   }
@@ -564,7 +564,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let hot = null, pinned = null; // the fly moves, so its label is pinned by a click instead of following the pointer
 const hit = e => {
   const r = el.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(ndc, camera);
+  ndc.x *= api.flip; ray.setFromCamera(ndc, camera);
   const h = ray.intersectObjects(things, true).find(x => x.object.userData.owner);
   return h ? h.object.userData.owner : null;
 };
@@ -591,13 +591,13 @@ const hover = e => {
   if (drag && moved > 6) return;
   if (touchy && e.pointerType !== 'mouse') return;
   if (pinned) return;
-  const g = hit(e);
+  const g = hit(e); if (g) api.onPoint?.(g);
   if (g === fly) { setHot(null); el.style.cursor = 'pointer'; return; }
   setHot(g); if (g) placeTip(e);
 };
 const touchy = matchMedia('(hover: none)').matches;
 const pick = e => {
-  const g = hit(e);
+  const g = hit(e); if (g) api.onPoint?.(g);
   if (pinned) { pinned = null; setHot(null); if (g === fly || !g) return; }
   if (g === fly) { pinned = fly; setHot(fly); placeTip(e); return; }
   if (!g) { setHot(null); return; }
@@ -609,6 +609,10 @@ const pick = e => {
 };
 
 /* ───────── the loop ───────── */
+// what desk-fold.js needs to fold the page this desk is drawn on
+const api = D.api = { renderer, scene, camera, stage, things, decor, lamp, reduce, toonRamp, fly, pinboard: things.find(g => g.userData.info.obj === 'A pinboard'),
+  lampOn: () => lampOn, flip: 1, wake: () => { dirty = true; }, calm: () => { pinned = null; setHot(null); }, draw: () => { place(); renderer.render(scene, camera); }, portrait: () => portrait };
+
 let last = performance.now(), tType = 0, raf = 0;
 const tick = now => {
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -628,7 +632,7 @@ const tick = now => {
     fly.lookAt(fx + Math.cos(t * 0.5) * 0.2, fy, fz + Math.cos(t * 0.9) * 0.1);
     wings.forEach(([w, s]) => { w.rotation.z = s * (0.4 + Math.sin(t * 60) * 0.5); });
     clouds.material.map.offset.x = (t * 0.006) % 1;
-    steam.forEach(s => { const p = (t * 0.25 + s.userData.phase) % 1; s.position.set(1.55 + Math.sin(p * 9 + s.userData.phase * 6) * 0.015, 0.12 + p * 0.22, -0.08); s.scale.setScalar(0.04 + p * 0.07); s.material.opacity = 0.55 * Math.sin(p * Math.PI); });
+    steam.forEach(s => { const p = (t * 0.25 + s.userData.phase) % 1; s.position.set(decor.mug.position.x + Math.sin(p * 9 + s.userData.phase * 6) * 0.015, 0.12 + p * 0.22, decor.mug.position.z); s.scale.setScalar(0.04 + p * 0.07); s.material.opacity = 0.55 * Math.sin(p * Math.PI); });
     tType += dt;
     if (tType > 0.05) {
       tType = 0; typed.c++;
@@ -640,7 +644,8 @@ const tick = now => {
     tiers.forEach(tr => { tr.rotation.y += (tr.userData.to - tr.rotation.y) * 0.08; });
     dirty = true;
   }
-  if (dirty) { place(); renderer.render(scene, camera); dirty = false; }
+  if (api.play) api.play(now); // the page itself is being folded or crumpled (desk-fold.js)
+  else if (dirty) { place(); renderer.render(scene, camera); dirty = false; api.after?.(); }
   if (!document.hidden) raf = requestAnimationFrame(tick);
 };
 // a frame asked for just before the tab was hidden still runs when it comes back, so drop it first (else each return adds a loop)

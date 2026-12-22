@@ -8,10 +8,11 @@
   const pick = a => a[Math.random() * a.length | 0], rnd = (a, b) => a + Math.random() * (b - a);
   const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(r => setTimeout(r, still ? Math.min(ms, 250) : ms));
-  const slider = (label, min, max, step, value, on) => { const i = el('input', { type: 'range', min, max, step, value, 'aria-label': label, oninput: () => on(+i.value) }); return el('label', { class: 'lk-slide' }, el('span', {}, label), i); };
+  const slider = (label, min, max, step, value, on) => { const i = el('input', { type: 'range', min, max, step, value, 'aria-label': label, oninput: () => on(+i.value) }); return el('label', { class: 'lk-slide' }, i); };
   const svg = (w, h, html, cls = '') => el('div', { class: 'lk-pic ' + cls, html: `<svg viewBox="0 0 ${w} ${h}" role="img">${html}</svg>` });
   const arrow = (x, y, u, v, col, w = 4) => { const a = Math.atan2(v, u), h = 11; return `<path d="M${x} ${y}L${x + u} ${y + v}M${x + u - h * Math.cos(a - 0.45)} ${y + v - h * Math.sin(a - 0.45)}L${x + u} ${y + v}L${x + u - h * Math.cos(a + 0.45)} ${y + v - h * Math.sin(a + 0.45)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; };
 
+  // ask is only read out by screen readers: visitors work the game out for themselves. show is the few words a game makes no sense without.
   // Each game gets (stage, win, say). It draws into stage, talks through say(), and calls win(line) when it is solved.
   const GAMES = {
     /* one move to mate; every legal move and the king's reply were worked out beforehand */
@@ -31,7 +32,7 @@
         const r = moves[from + s]; if (r == null) { say('That piece can’t go there.'); return; }
         const was = [from, at[from], at[s]], to = s; at[to] = at[from]; delete at[from]; from = null; draw();
         if (r === '#') { over = true; win('Checkmate.'); return; }
-        over = true; say(r ? `Check, but not mate: Black plays ${r}.` : 'That isn’t even check. Look for a move the king can’t get out of.'); await wait(1300);
+        over = true; say(r ? `Check, but not mate: Black plays ${r}.` : 'Black isn’t worried.'); await wait(1300);
         [at[was[0]], at[to]] = [was[1], was[2]]; if (!was[2]) delete at[to]; over = false; draw();
       }; draw(); } },
 
@@ -40,19 +41,19 @@
       let me = 60, foe = 100, turn = 0, busy = false; const PLAN = [['Page flick', 9], ['Plot twist', 27], ['Page flick', 9], ['Plot twist', 27]];
       const scene = el('div', { class: 'lk-fight' }), acts = el('div', { class: 'lk-acts' }); stage.append(scene, acts);
       const bar = (n, v, m) => `<b>${n}</b><i><s style="width:${v / m * 100}%" class="${v / m <= 0.22 ? 'low' : ''}"></s></i>`;
-      const draw = (hit = '') => { const [n, d] = PLAN[turn % 4]; scene.innerHTML = `<div class="hp a">${bar('Foliowl', foe, 100)}<em class="${d > 20 ? 'big' : ''}">Next: ${n}${d > 20 ? ' (hits hard)' : ''}</em></div><img class="a ${hit === 'foe' ? 'hit' : ''}" src="img/locks/foliowl.webp" alt="Foliowl, an owl made from a book"><img class="b ${hit === 'me' ? 'hit' : ''}" src="img/locks/cytiny.webp" alt="Cytiny, a cell"><div class="hp b">${bar('Cytiny', me, 60)}<em>${me} / 60</em></div>`; };
-      const start = t => { me = 60; foe = 100; turn = 0; draw(); say(t || 'Watch what it plans to do next. Brace when it hits hard.'); };
+      const draw = (hit = '') => { const [n, d] = PLAN[turn % 4]; scene.innerHTML = `<div class="hp a">${bar('Foliowl', foe, 100)}<em class="${d > 20 ? 'big' : ''}">Next: ${n}</em></div><img class="a ${hit === 'foe' ? 'hit' : ''}" src="img/locks/foliowl.webp" alt="Foliowl, an owl made from a book"><img class="b ${hit === 'me' ? 'hit' : ''}" src="img/locks/cytiny.webp" alt="Cytiny, a cell"><div class="hp b">${bar('Cytiny', me, 60)}<em>${me} / 60</em></div>`; };
+      const start = t => { me = 60; foe = 100; turn = 0; draw(); say(t || ''); };
       const act = async k => {
         if (busy) return; busy = true; const [n, d] = PLAN[turn % 4]; let t;
         if (k === 'seal') { if (foe <= 22) { win('Foliowl accepts the letter, and joins you.'); return; } t = 'It reads the letter and hands it back. It isn’t tired enough.'; }
         if (k === 'hit') { foe -= 33; t = 'Cell division lands.'; } if (k === 'tap') { foe = Math.max(1, foe - 14); t = 'A gentle tap with the quill.'; } if (k === 'brace') { if (d > 20) foe -= 18; t = d > 20 ? 'Braced. Cytiny pushes back.' : 'Braced, though it wasn’t much of a hit.'; }
         draw(k === 'seal' || k === 'brace' && d < 20 ? '' : 'foe'); say(t); await wait(750);
-        if (foe <= 0) { busy = false; start('Too hard: it has flown off. Another one lands. Go gently near the end.'); return; }
+        if (foe <= 0) { busy = false; start('Too hard: it has flown off. Another one lands.'); return; }
         me -= k === 'brace' ? 4 : d; turn++; draw('me'); say(`Foliowl uses ${n}.`); await wait(650);
-        if (me <= 0) { busy = false; start('Cytiny is worn out. Have some tea and try again. Brace when it hits hard.'); return; }
-        say(foe <= 22 ? 'It’s tired. Now the ink seal.' : 'Your move.'); busy = false;
+        if (me <= 0) { busy = false; start('Cytiny is worn out. Have some tea and try again.'); return; }
+        say(foe <= 22 ? 'It’s tired.' : 'Your move.'); busy = false;
       };
-      for (const [k, n, s, c] of [['hit', 'Cell division', 'Strong', '#3f7a45'], ['tap', 'Quill tap', 'Gentle', '#56627a'], ['brace', 'Brace', 'Take less, push back', '#33619d'], ['seal', 'Ink seal', 'Works when it’s tired', '#9b6420']]) acts.append(el('button', { type: 'button', style: `--c:${c}`, 'data-k': k, onclick: () => act(k), html: `${n}<small>${s}</small>` }));
+      for (const [k, n, s, c] of [['hit', 'Cell division', 'Strong', '#3f7a45'], ['tap', 'Quill tap', 'Gentle', '#56627a'], ['brace', 'Brace', 'Take less, push back', '#33619d'], ['seal', 'Ink seal', 'Works when it’s tired', '#9b6420']]) acts.append(el('button', { type: 'button', style: `--c:${c}`, 'data-k': k, onclick: () => act(k), 'aria-label': `${n}: ${s.toLowerCase()}`, html: n }));
       start(); } },
 
     /* put the lifted-apart house back together, from the ground up */
@@ -69,7 +70,7 @@
       row.append(...mix([0, 1, 2, 3]).map(i => el('button', { type: 'button', class: 'lk-piece', 'data-k': i, onclick: e => { if (i !== n) { say(n ? WHY[Math.min(n, 2)] : WHY[0]); return; } e.currentTarget.disabled = true; n++; draw(true); n === 4 ? win('It stands up.') : say(['', 'Good, solid ground.', 'Walls up.', 'Nearly a house.'][n]); }, html: `<svg viewBox="80 110 140 130" aria-hidden="true">${PIECES[i][1](i === 3 ? -10 : -20)}</svg>${PIECES[i][0]}` }))); draw(); } },
 
     /* a carved door with three rings */
-    wyrmfell: { ask: 'A barrow door with three rings. A verse is cut above it: “The moon over the mountain, the mountain over the sea.”', play(stage, win, say) {
+    wyrmfell: { show: '“The moon over the mountain, the mountain over the sea.”', ask: 'A barrow door with three rings. A verse is cut above it: “The moon over the mountain, the mountain over the sea.”', play(stage, win, say) {
       const G = { Moon: 'M3-10A10 10 0 1 0 10 3 8 8 0 0 1 3-10z', Mountain: 'M-10 8L-3-7 1 0 4-5 10 8z', Sea: 'M-10-4q3-5 7 0t7 0 6-2M-10 5q3-5 7 0t7 0 6-2', Sun: 'M0-10V-7M0 10V7M-10 0H-7M10 0H7M-7-7l2 2M7 7l-2-2M7-7l-2 2M-7 7l2-2M4.500 0A4.500 4.500 0 1 1-4.500 0 4.500 4.500 0 1 1 4.500 0z' }, N = Object.keys(G);
       const rings = [[104, 'Outer'], [72, 'Middle'], [40, 'Inner']], want = ['Moon', 'Mountain', 'Sea'], lay = rings.map(() => mix(N)), at = lay.map((l, i) => { let k; do k = Math.random() * 4 | 0; while (l[k] === want[i]); return k; }), spin = at.map(k => -k * 90);
       const pic = svg(260, 250, `<circle cx="130" cy="130" r="122" fill="#6f6a62"/>${rings.map(([r], i) => `<g class="lk-ring" data-r="${i}"><circle cx="130" cy="130" r="${r + 14}" fill="${['#8b857a', '#9a9387', '#a9a295'][i]}" stroke="#2a2622" stroke-width="1.6"/>${lay[i].map((g, k) => `<g transform="rotate(${k * 90} 130 130) translate(130 ${130 - r})"><path d="${G[g]}" fill="${g === 'Moon' || g === 'Mountain' ? '#2a2622' : 'none'}" stroke="#2a2622" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('')}</g>`).join('')}<circle cx="130" cy="130" r="22" fill="#5d5850" stroke="#2a2622" stroke-width="1.6"/><path d="M119 2h22l-11 13z" fill="#cf4a2c" stroke="#2a2622" stroke-width="1.4"/>`), row = el('div', { class: 'lk-row' });
@@ -82,11 +83,11 @@
       const BARK = 34, pic = el('div', { class: 'lk-bark' }); let pop = [22, 34, 40, 48, 56, 64, 72, 80].map(v => v + rnd(-4, 4)), gen = 1, ate = 0; stage.append(pic); const first = pop.reduce((a, b) => a + b) / 8;
       const moth = v => `<svg viewBox="-20 -14 40 28" aria-hidden="true"><path d="M0-6Q-9-15-19-8-17 5-3 5L0 9 3 5Q17 5 19-8 9-15 0-6z" fill="hsl(34 22% ${v}%)" stroke="hsl(34 24% ${v - 9}%)"/><path d="M-12-5q3 4 7 3M12-5q-3 4-7 3" fill="none" stroke="hsl(34 24% ${v - 12}%)" stroke-width="1.400"/></svg>`;
       const lay = () => { const spots = mix([...Array(8).keys()]); pic.replaceChildren(...pop.map((v, i) => { const s = spots[i]; return el('button', { type: 'button', 'aria-label': v > 58 ? 'A pale moth' : v > 44 ? 'A middling moth' : 'A dark moth', style: `left:${6 + s % 4 * 23 + rnd(0, 6)}%;top:${10 + (s >> 2) * 44 + rnd(0, 12)}%;transform:rotate(${rnd(-60, 60)}deg)`, html: moth(v), onclick: e => eat(e.currentTarget, i) }); })); };
-      const eat = async (b, i) => { if (ate >= 4 || b.disabled) return; b.disabled = true; b.classList.add('gone'); pop[i] = null; if (++ate < 4) { say(`Generation ${gen} of 3: ${4 - ate} more.`); return; }
+      const eat = async (b, i) => { if (ate >= 4 || b.disabled) return; b.disabled = true; b.classList.add('gone'); pop[i] = null; if (++ate < 4) { say(`Generation ${gen}`); return; }
         const left = pop.filter(v => v != null); say('The four you missed each leave two young.'); await wait(1300); pop = left.flatMap(v => [v, v]).map(v => Math.max(18, Math.min(84, v + rnd(-6, 6)))); ate = 0;
         if (++gen > 3) { lay(); pic.classList.add('done'); const d = pop.reduce((a, b) => a + b) / 8 - first; win(d < -5 ? 'The moths have grown darker, like the bark. No moth changed: the ones you missed had the young.' : 'The moths look like the ones you missed, because only those had young. That is natural selection.'); return; }
-        lay(); say(`Generation ${gen} of 3. Eat four.`); };
-      pic.style.setProperty('--bark', `hsl(32 24% ${BARK}%)`); lay(); say('Generation 1 of 3. Eat the first four you see.'); } },
+        lay(); say(`Generation ${gen}`); };
+      pic.style.setProperty('--bark', `hsl(32 24% ${BARK}%)`); lay(); say('Generation 1'); } },
 
     /* the journey of a fly sperm, in order */
     transit: { ask: 'Take the sperm on its journey. Tap the places in the order it reaches them.', play(stage, win, say) {
@@ -97,10 +98,10 @@
       layer.append(...S.map(([t, d], i) => el('button', { type: 'button', 'data-k': i, style: `left:${XY[i][0] / 3.2}%;top:${XY[i][1] / 2.05}%`, html: `${t}<small></small>`, onclick: e => { if (i < n) return; if (i !== n) { say(n ? `Not from the ${S[n - 1][0].toLowerCase()}. Where next?` : 'It has to be made first.'); return; } e.currentTarget.classList.add('been'); e.currentTarget.lastChild.textContent = d; n++; draw(); n === 6 ? win('It got there. Most never do.') : say(`${t}: ${d}.`); } }))); } },
 
     /* Galileo */
-    gedanken: { ask: 'A cannonball and a musket ball leave the tower at the same moment. Forget about the air. Which lands first?', play(stage, win, say) {
+    gedanken: { show: 'Which lands first?', ask: 'A cannonball and a musket ball leave the tower at the same moment. Forget about the air. Which lands first?', play(stage, win, say) {
       const pic = svg(300, 210, `<path d="M0 196H300" stroke="#2a2622" stroke-width="2"/><g fill="#efe5d0" stroke="#2a2622" stroke-width="1.500"><path d="M92 196l8-160h46l8 160z"/><path d="M94 36h58v-9H94z"/></g><g fill="none" stroke="#2a2622" stroke-width="1.300">${[62, 92, 122, 152].map(y => `<path d="M${98 - (y - 36) * 0.03} ${y}H${149 + (y - 36) * 0.04}M108 ${y}v-14a6 6 0 0 1 12 0v14M127 ${y}v-14a6 6 0 0 1 12 0v14"/>`).join('')}</g><circle class="lk-ball" cx="182" cy="30" r="13" fill="#3a3632"/><circle class="lk-ball" cx="216" cy="38" r="5" fill="#6d665c"/>`), row = el('div', { class: 'lk-row' }); let busy = false; stage.append(pic, row);
       const go = async k => { if (busy) return; busy = true; const c = pic.querySelectorAll('circle'), t0 = performance.now(), T = still ? 1 : 900; await new Promise(r => { const f = t => { const u = Math.min(1, Math.max(0, (t - t0) / T)), d = 153 * u * u; c[0].setAttribute('cy', 30 + d); c[1].setAttribute('cy', 38 + d); u < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
-        if (k === 'same') { win('Together. A heavier ball is pulled harder, but it is harder to move by just as much.'); return; } say('Watch again: they land together. So what would you say now?'); await wait(1500); c[0].setAttribute('cy', 30); c[1].setAttribute('cy', 38); busy = false; };
+        if (k === 'same') { win('Together. A heavier ball is pulled harder, but it is harder to move by just as much.'); return; } say('Watch again.'); await wait(1500); c[0].setAttribute('cy', 30); c[1].setAttribute('cy', 38); busy = false; };
       row.append(...[['big', 'The cannonball'], ['small', 'The musket ball'], ['same', 'Both together']].map(([k, t]) => el('button', { type: 'button', class: 'btn', 'data-k': k, onclick: () => go(k) }, t))); } },
 
     /* one swing past a planet */
@@ -112,7 +113,7 @@
       const go = async () => { if (busy) return; busy = true; let x = S[0], y = S[1], vx = V * Math.cos(a * Math.PI / 180), vy = -V * Math.sin(a * Math.PI / 180), end = ''; const dt = 0.02, acc = () => { const dx = P[0] - x, dy = P[1] - y, r = Math.hypot(dx, dy); return [MU * dx / r ** 3, MU * dy / r ** 3, r]; }; let [ax, ay] = acc(), n = 0; const pts = [[x, y]];
         while (!end && n++ < 6000) { x += vx * dt + ax * dt * dt / 2; y += vy * dt + ay * dt * dt / 2; const [bx, by, r] = acc(); vx += (ax + bx) * dt / 2; vy += (ay + by) * dt / 2; ax = bx; ay = by; if (n % 10 === 0) pts.push([x, y]); if (r < R) end = 'crash'; else if (Math.hypot(x - T[0], y - T[1]) < 16) end = 'hit'; else if (x < -60 || x > 420 || y < -100 || y > 300) end = 'lost'; }
         pts.push([x, y]); trail = 'M' + pts[0]; const jump = still ? pts.length : 2; for (let i = 1; i < pts.length; i += jump) { trail += pts.slice(i, i + jump).map(p => 'L' + p.map(v => v.toFixed(1))).join(''); draw(...pts[Math.min(i + jump, pts.length) - 1]); await new Promise(requestAnimationFrame); }
-        if (end === 'hit') { win('Docked, with one push at the start and gravity doing the rest.'); return; } busy = false; draw(); say(end === 'crash' ? 'Straight into the planet. Aim wider.' : 'Out into the dark. The closer you pass, the more it bends.'); };
+        if (end === 'hit') { win('Docked, with one push at the start and gravity doing the rest.'); return; } busy = false; draw(); say(end === 'crash' ? 'Straight into the planet.' : 'Out into the dark.'); };
       stage.append(slider('Aim', -20, 70, 0.5, a, v => { if (!busy) { a = v; draw(); } }), el('button', { type: 'button', class: 'btn solid', onclick: go }, 'Launch')); draw(); } },
 
     /* find an eigenvector */
@@ -120,7 +121,7 @@
       const M = pick([[2, 1, 1, 2], [2, 0.5, 1, 1.5], [1.5, 1, 0.5, 2]]), pic = svg(300, 230, ''), O = [150, 115], u = 46; let done = false, a = pick([8, 80, 165]); stage.append(pic);
       const draw = () => { const r = a * Math.PI / 180, x = Math.cos(r), y = Math.sin(r), p = M[0] * x + M[1] * y, q = M[2] * x + M[3] * y, off = Math.abs(Math.asin(Math.max(-1, Math.min(1, (x * q - y * p) / Math.hypot(p, q))))) * 180 / Math.PI;
         pic.firstChild.innerHTML = `<g stroke="#d9cdb6">${[...Array(7)].map((_, i) => `<path d="M${12 + i * u} 0V230"/>`).join('')}${[...Array(5)].map((_, i) => `<path d="M0 ${23 + i * u}H300"/>`).join('')}</g>${arrow(O[0], O[1], p * u * 0.8, -q * u * 0.8, '#c0492f')}${arrow(O[0], O[1], x * u, -y * u, '#2f5c9a')}<text x="8" y="222" font-size="14" fill="#5f574b">matrix rows: ${M[0]}, ${M[1]} and ${M[2]}, ${M[3]}</text>`; return [off, Math.hypot(p, q)]; };
-      const input = slider('Turn the arrow', 0, 179, 1, a, v => { if (done) return; a = v; const [off] = draw(); say(off < 1.6 ? 'There. Let go.' : off < 9 ? 'Very close.' : 'Not in line yet.'); });
+      const input = slider('Turn the arrow', 0, 179, 1, a, v => { if (done) return; a = v; const [off] = draw(); say(off < 1.6 ? 'There.' : off < 9 ? 'Close.' : ''); });
       const check = () => { const [off, s] = draw(); if (off < 1.6 && !done) { done = true; win(Math.abs(s - 1) < 0.05 ? 'An eigenvector. In this direction the matrix changes nothing at all, so its eigenvalue is 1.' : `An eigenvector. In this direction the matrix only stretches, by ${Math.round(s * 10) / 10} times: that number is the eigenvalue.`); } }; input.lastChild.addEventListener('change', check); stage.append(input); draw(); } },
 
     /* find the first principal component */
@@ -130,11 +131,11 @@
       const v = r => pts.reduce((a, p) => a + (p[0] * Math.cos(r) + p[1] * Math.sin(r)) ** 2, 0), sum = (a, b) => pts.reduce((s, p) => s + p[a] * p[b], 0), best = 0.5 * Math.atan2(2 * sum(0, 1), sum(0, 0) - sum(1, 1)), top = v(best); let a = Math.round((best * 180 / Math.PI + 100 + 180) % 180), done = false;
       const pic = svg(300, 230, ''); stage.append(pic);
       const draw = () => { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), k = v(r) / top; pic.firstChild.innerHTML = `<g transform="translate(150 108)"><path d="M${-170 * c} ${170 * s}L${170 * c} ${-170 * s}" stroke="#545668" stroke-width="2"/>${pts.map(([x, y]) => { const d = x * c + y * s; return `<path d="M${x} ${-y}L${d * c} ${-d * s}" stroke="#c9b98f"/><circle cx="${d * c}" cy="${-d * s}" r="2.200" fill="#c0492f"/><circle cx="${x}" cy="${-y}" r="3.500" fill="#2f5c9a"/>`; }).join('')}</g><rect x="50" y="216" width="200" height="8" rx="4" fill="#e4d9c2"/><rect x="50" y="216" width="${200 * k}" height="8" rx="4" fill="#c0492f"/>`; return k; };
-      const input = slider('Turn the line', 0, 179, 1, a, x => { if (done) return; a = x; const k = draw(); say(k > 0.995 ? 'That’s it. Let go.' : k > 0.93 ? 'Nearly.' : 'The red bar shows the spread along the line.'); });
-      input.lastChild.addEventListener('change', () => { if (!done && draw() > 0.995) { done = true; win('That line is the first principal component: the single direction that keeps the most of the variation.'); } }); stage.append(input); draw(); say('The red bar shows the spread along the line.'); } },
+      const input = slider('Turn the line', 0, 179, 1, a, x => { if (done) return; a = x; const k = draw(); say(k > 0.995 ? 'There.' : k > 0.93 ? 'Close.' : ''); });
+      input.lastChild.addEventListener('change', () => { if (!done && draw() > 0.995) { done = true; win('That line is the first principal component: the single direction that keeps the most of the variation.'); } }); stage.append(input); draw(); } },
 
     /* which groups are a sample of many? */
-    'fixed-random': { ask: 'You are measuring how many eggs flies lay. Which two would you fit as random effects?', play(stage, win, say) {
+    'fixed-random': { show: 'Which two would you fit as random effects?', ask: 'You are measuring how many eggs flies lay. Which two would you fit as random effects?', play(stage, win, say) {
       const C = mix([['Temperature', '18, 25 or 29 °C', 0, 'You chose those temperatures, and their effect is what you want to know. Fixed.'], ['Family', '60 families, 5 sisters from each', 1], ['Mated or virgin', 'two treatments', 0, 'You want to know the difference between exactly those two. Fixed.'], ['Vial', '80 vials, several flies in each', 1], ['Block', 'only 3 of them', 0, 'Three blocks are too few to estimate how much blocks vary, so fixed is usually safer.']]), on = new Set();
       const row = el('div', { class: 'lk-cards' }); stage.append(row); row.append(...C.map(([t, d], i) => el('button', { type: 'button', 'aria-pressed': 'false', html: `${t}<small>${d}</small>`, onclick: e => { on.has(i) ? on.delete(i) : on.add(i); e.currentTarget.setAttribute('aria-pressed', on.has(i)); if (on.size < 2) return; const bad = [...on].find(k => !C[k][2]); if (bad == null) { win('Family and vial: a sample of many you could have had. You care how much they vary, not about family 37 itself.'); return; } if (on.size >= 2) { say(`${C[bad][0]}: ${C[bad][3]}`); on.delete(bad); row.children[bad].setAttribute('aria-pressed', 'false'); } } }))); } },
 
@@ -143,15 +144,15 @@
       const N = 40; let hit, run, best; do { hit = [...Array(N).keys()].filter(i => Math.random() < 0.55 * Math.exp(-i / 11) + 0.05); run = [0]; for (let i = 0; i < N; i++) run.push(run[i] + (hit.includes(i) ? 1 / hit.length : -1 / (N - hit.length))); best = run.indexOf(Math.max(...run)); } while (hit.length < 7 || hit.length > 14 || best < 8 || best > 24 || run.filter(v => v > run[best] - 1e-9).length > 1);
       const pic = svg(320, 200, ''), X = i => 14 + i * 7.3, Y = v => 128 - v * 105; let at = 0, done = false; stage.append(pic);
       const draw = () => { pic.firstChild.innerHTML = `<path d="M14 128H306" stroke="#c9b98f"/><path d="M${run.slice(0, at + 1).map((v, i) => `${X(i)} ${Y(v)}`).join('L')}" fill="none" stroke="#c0492f" stroke-width="2.500" stroke-linejoin="round"/><circle cx="${X(at)}" cy="${Y(run[at])}" r="4.500" fill="#c0492f"/>${[...Array(N).keys()].map(i => `<rect x="${X(i) + 1.2}" y="160" width="5" height="22" fill="${hit.includes(i) ? '#2f5c9a' : '#ddd1b8'}" opacity="${i < at ? 1 : 0.55}"/>`).join('')}<text x="14" y="197" font-size="12" fill="#5f574b">most changed</text><text x="306" y="197" font-size="12" text-anchor="end" fill="#5f574b">least changed</text>`; };
-      const input = slider('Walk down the list', 0, N, 1, 0, v => { if (done) return; at = v; draw(); say(v < best ? 'Blue genes belong to your pathway.' : v === best ? 'Is this the top?' : 'It has started to come down again.'); });
-      stage.append(input, el('button', { type: 'button', class: 'btn solid', onclick: () => { if (done) return; if (at === best) { done = true; win('That height is the enrichment score. GSEA reads the whole list; ORA only looks above a cut-off.'); } else say(at < best ? 'It climbs higher than that. Keep walking.' : 'You have gone past the top.'); } }, 'Stop here')); draw(); say('Blue genes belong to your pathway.'); } },
+      const input = slider('Walk down the list', 0, N, 1, 0, v => { if (done) return; at = v; draw(); say(''); });
+      stage.append(input, el('button', { type: 'button', class: 'btn solid', onclick: () => { if (done) return; if (at === best) { done = true; win('That height is the enrichment score. GSEA reads the whole list; ORA only looks above a cut-off.'); } else say(at < best ? 'It climbs higher than that.' : 'You have gone past the top.'); } }, 'Stop here')); draw(); } },
   };
 
   /* ───────── the dialog ───────── */
   const open = new Set((() => { try { return JSON.parse(localStorage.getItem('unlocked') || '[]'); } catch { return []; } })());
   if (box) {
     const $ = s => box.querySelector(s), stage = $('.lk-stage'), note = $('.lk-say'), take = $('.lk-take'), skip = $('.lk-skip'), again = $('.lk-again'); let id = null;
-    const start = () => { stage.className = 'lk-stage'; stage.replaceChildren(); box.classList.remove('won'); note.textContent = ''; take.hidden = again.hidden = true; skip.hidden = false; $('.lk-ask').textContent = GAMES[id].ask; let live = true; const mine = id;
+    const start = () => { stage.className = 'lk-stage'; stage.replaceChildren(); box.classList.remove('won'); note.textContent = ''; take.hidden = again.hidden = true; skip.hidden = false; $('.lk-ask').textContent = GAMES[id].show || GAMES[id].ask; $('.lk-ask').classList.toggle('sr', !GAMES[id].show); let live = true; const mine = id;
       box.stop = () => { live = false; };
       GAMES[id].play(stage, t => { if (!live || mine !== id) return; live = false; note.textContent = t; box.classList.add('won'); stage.classList.add('won'); take.hidden = again.hidden = false; skip.hidden = true; open.add(mine); try { localStorage.setItem('unlocked', JSON.stringify([...open])); } catch {} take.focus({ preventScroll: true }); take.scrollIntoView({ block: 'nearest' }); }, t => { if (live && mine === id) note.textContent = t; }); };
     document.addEventListener('click', e => {

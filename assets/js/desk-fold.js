@@ -327,10 +327,10 @@ if (A && bar && corner && over) {
 
   /* ───────── the corner of the page, and the note beside it ───────── */
   const seen = new Set((() => { try { return JSON.parse(localStorage.getItem('desk-pages') || '[]'); } catch { return []; } })());
-  const btn = Object.fromEntries([...bar.querySelectorAll('[data-do]')].map(b => [b.dataset.do, b])), tally = bar.querySelector('small');
+  const btn = Object.fromEntries([...bar.querySelectorAll('[data-do]')].map(b => [b.dataset.do, b]));
   const ui = () => {
     const puzzle = !!now?.live && !solved; body.classList.toggle('puzzling', puzzle); over.classList.toggle('on', puzzle);
-    btn.smooth.hidden = !now && !marks.length; tally.textContent = seen.size ? `${seen.size} of 8 desks found` : ''; corner.setAttribute('aria-expanded', !bar.hidden);
+    btn.smooth.hidden = !now && !marks.length; corner.setAttribute('aria-expanded', !bar.hidden);
   };
   const show = v => { bar.hidden = !v; ui(); };
   // a bag of the four, drawn in a random order; and within each, desks not seen before come first

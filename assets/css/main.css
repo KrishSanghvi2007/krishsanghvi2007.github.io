@@ -684,7 +684,6 @@ dialog.zoom-box::backdrop{background:rgb(15 12 8/.75)}
 .page-corner{position:absolute;right:0;bottom:0;z-index:3;width:92px;height:92px;padding:0;border:0;background:none;cursor:grab;touch-action:none;transform-origin:100% 100%;transform:scale(var(--pull,1));clip-path:polygon(100% 0,100% 100%,0 100%,0 84%,20% 20%,84% 0)}
 .page-corner[hidden],.folding .page-corner{display:none}
 .page-corner svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(-2px -2px 3px rgb(30 20 10/.35))}
-.page-corner span{position:absolute;left:50%;top:50%;transform:translate(-62%,-62%) rotate(-45deg);font:italic 500 16px/1 var(--display);color:#1e1a15;white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){.page-corner{transition:transform .18s}.page-corner:hover{transform:scale(max(1.12,var(--pull,1)))}}
 .paperbar{position:absolute;z-index:4;right:104px;bottom:18px;width:min(380px,calc(100vw - 130px));background:#fbf6ea;border:1.5px solid #1e1a15;border-radius:12px;padding:14px 16px;box-shadow:4px 4px 0 rgb(30 26 21/.85)}
 .paperbar[hidden]{display:none}.paperbar p{margin:0 0 10px;font-size:16px;line-height:1.35}
@@ -692,7 +691,7 @@ dialog.zoom-box::backdrop{background:rgb(15 12 8/.75)}
 .paperbar .desk-x{float:right;width:32px;height:32px;font-size:19px;margin:-4px -6px 4px 8px}
 .puzzling .desk-name,.puzzling .desk-pager,.folding .desk-top,.folding .desk-pager,.folding .desk-tip{visibility:hidden}
 @media(max-width:700px){
-  .page-corner{width:74px;height:74px;bottom:calc(78px + env(safe-area-inset-bottom))}.page-corner span{font-size:13px}
+  .page-corner{width:74px;height:74px;bottom:calc(78px + env(safe-area-inset-bottom))}
   .paperbar:not([hidden]) ~ .page-corner{display:none}
   .puzzling .page-corner{bottom:0}
   .paperbar{left:12px;right:12px;width:auto;bottom:calc(78px + env(safe-area-inset-bottom));border-radius:14px;padding:12px 14px;box-shadow:3px 3px 0 rgb(30 26 21/.85)}
@@ -732,3 +731,8 @@ dialog.zoom-box::backdrop{background:rgb(15 12 8/.75)}
 @media(prefers-reduced-motion:no-preference){.lk-ring{transition:transform .35s}.lk-fight .hit{animation:lk-hit .3s}.lk-drop{animation:lk-drop .45s ease-in}.lk-bark button{transition:opacity .25s}@keyframes lk-hit{25%{translate:-7px 0}75%{translate:7px 0}}@keyframes lk-drop{from{transform:translateY(-90px);opacity:.3}}}
 .lk-bark .gone{opacity:0}
 @media(max-width:520px){.lockbox{padding:16px 16px 18px}.lk-ask{font-size:17px}.lk-fight{height:210px}.lk-fight .hp{width:150px;font-size:14px}.lk-stops button{font-size:13px;padding:3px 7px}.lk-piece{width:calc(50% - 4px);max-width:150px}}
+/* the desk's and the challenges' words are only read out: visitors work the rest out for themselves */
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lockbox h2{margin-bottom:12px}.lk-ask:not(.sr){margin-top:-4px}.lk-say{min-height:1.4em}
+.paperbar{width:auto;display:flex;flex-direction:row-reverse;align-items:center;gap:10px;padding:10px 12px}.paperbar .desk-x{float:none;margin:0}
+@media(max-width:760px){.paperbar{left:auto;right:12px;width:auto;padding:9px 10px}}

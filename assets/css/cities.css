@@ -16,8 +16,7 @@
   background:#1b1712;color:#f3d9a0;padding:4px 9px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s}
 .spot:hover,.spot:focus-visible,.spot.lit{outline-color:#f3d9a0;background:rgb(243 217 160/.16);box-shadow:0 0 0 6px rgb(243 217 160/.18)}
 .spot:hover span,.spot:focus-visible span,.spot.lit span{opacity:1}
-.screen-ctl{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;padding-block:10px 6px;font-size:14px}
-.screen-ctl .muted{color:#cfc4ad}
+.screen-ctl{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:flex-end;align-items:center;padding-block:10px 6px;font-size:14px}
 .screen-ctl .btn{color:#efe6d2;background:transparent;border-color:#7d6b4b;min-width:44px;justify-content:center}.screen-ctl .btn:hover{background:rgb(239 230 210/.12)}
 
 .city-body{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(28px,5vw,72px);padding-block:clamp(28px,4vw,56px)}

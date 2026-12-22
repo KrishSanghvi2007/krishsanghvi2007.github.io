@@ -153,7 +153,7 @@
     const zi = zb.querySelector('img'), zc = zb.querySelector('.zb-cap');
     document.addEventListener('click', e => {
       const b = e.target.closest('.zoom'); if (!b) return;
-      zi.src = b.dataset.full; zi.alt = b.dataset.cap || ''; zc.textContent = b.dataset.cap || '';
+      zi.src = b.dataset.full; zi.alt = b.dataset.cap || ''; zc.textContent = b.dataset.dl ? b.dataset.cap || '' : '';
       const dl = zb.querySelector('[data-dl]'); if (dl) { dl.hidden = !b.dataset.dl; if (b.dataset.dl) dl.href = b.dataset.dl; }
       zb.showModal();
     });

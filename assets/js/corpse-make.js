@@ -276,7 +276,7 @@
   /* ── a slot to draw ── */
   function setSlot(s, i, src) {
     slot = s; id = i; stripSrc = src || null;
-    task.innerHTML = `<b>${TASK[slot]}</b>${slot < 3 ? ' Carry your lines over the fold so the next person can join on.' : ' Join on to the lines above. This finishes the corpse.'}`;
+    task.innerHTML = `<b>${TASK[slot]}</b>`;
     strip.hidden = !stripSrc;
     if (stripSrc) strip.querySelector('img').src = stripSrc;
     fold.hidden = slot === 3;

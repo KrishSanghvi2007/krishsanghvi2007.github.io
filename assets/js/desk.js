@@ -469,7 +469,7 @@ let lampLight, bulb;
   bulb = add(g, ball(0.028, new THREE.MeshBasicMaterial({ color: '#fff1b8' })), bp[0], bp[1], 0); bulb.userData.noInk = true;
   lampLight = new THREE.SpotLight('#ffd58a', 4, 3.2, 0.85, 0.7, 1.3); lampLight.position.set(bp[0], bp[1], 0); lampLight.castShadow = true; lampLight.shadow.mapSize.set(1024, 1024);
   g.add(lampLight); g.add(lampLight.target); lampLight.target.position.set(bp[0] + 0.5, -0.1, 0.4);
-  thing(put(g, -1.6, 0, -0.5, 0.2), { obj: 'A desk lamp', line: 'Switch it off to see Oxford at night.', act: () => lamp(!lampOn) });
+  thing(put(g, -1.6, 0, -0.5, 0.2), { obj: 'A desk lamp', act: () => lamp(!lampOn) });
 }
 const lamp = on => {
   lampOn = on; lampLight.intensity = on ? 4 : 0; bulb.material.color.set(on ? '#fff1b8' : '#8c8470');
@@ -576,8 +576,8 @@ const setHot = g => {
   if (!g) { tip.hidden = true; return; }
   g.userData.ink.color.set(HOT);
   const i = g.userData.info; tip.hidden = false;
-  tip.innerHTML = `${i.named ? `<b>${esc(i.obj)}</b>` : ''}${i.line ? `<span>${esc(i.line)}</span>` : ''}${i.facts ? `<ul>${i.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${i.href ? `<a href="${i.href}">Opens: ${esc(i.opens)} →</a>` : i.act ? `<em>Click or tap to switch it ${lampOn ? 'off' : 'on'}</em>` : ''}`;
-  if (pinned === g) tip.insertAdjacentHTML('beforeend', '<em>Click anywhere to close</em>');
+  tip.innerHTML = `${i.named ? `<b>${esc(i.obj)}</b>` : ''}${i.line ? `<span>${esc(i.line)}</span>` : ''}${i.facts ? `<ul>${i.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${i.href ? `<a href="${i.href}">Opens: ${esc(i.opens)} →</a>` : ''}`;
+  if (!tip.innerHTML) { tip.hidden = true; return; } // the lamp says nothing: it just switches
   if (touchy) tip.insertAdjacentHTML('afterbegin', '<button type="button" class="desk-x" data-close-tip aria-label="Close">×</button>');
 };
 const placeTip = e => {

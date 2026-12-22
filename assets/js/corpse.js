@@ -43,7 +43,6 @@
     msg.innerHTML = sameD && sameR ? `All four parts of <b>no. ${FOUR[at[0][0]].n}</b>, ${FOUR[at[0][0]].media[at[0][1]] === 'no render' ? 'as the plain line drawing' : `in ${FOUR[at[0][0]].media[at[0][1]]}`}: the drawing as it was made.`
       : sameD ? `All four parts of <b>no. ${FOUR[at[0][0]].n}</b>, in ${styles} different renderings.`
       : `${new Set(at.map(([k]) => k)).size} drawings in one body, ${styles === 1 ? how(FOUR[at[0][0]].media[at[0][1]]) : `in ${styles} styles`}.`;
-    msg.classList.toggle('whole', sameD);
     $('#recentre').hidden = dx.every(v => v === 0);
     const nr = $('#norender'), allPlain = at.every(([k, r]) => r === plain(k));
     if (!allPlain) before = null;
@@ -133,7 +132,6 @@
     img.src = src(d, rend); img.alt = `Exquisite-corpse drawing no. ${d.n}, in ${d.media[rend]}`;
     lb.querySelector('h2').textContent = `No. ${d.n}`;
     tabs.innerHTML = d.media.map((m, k) => `<button type="button" data-rend="${k}" aria-pressed="${k === rend}"><img src="corpse/t/${d.id}${d.sfx[k]}.webp" alt="" loading="lazy"><span>${cap(m)}</span></button>`).join('');
-    lb.querySelector('.lb-medium').textContent = d.media.length > 2 ? `The line drawing, and ${d.media.length - 1} renderings of it.` : 'The line drawing, and the same lines on coloured paper; not painted yet.';
     lb.querySelector('[data-swap]').hidden = !FOUR.includes(d);
   };
   document.addEventListener('click', e => {

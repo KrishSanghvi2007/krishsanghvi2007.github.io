@@ -10,7 +10,6 @@
 .make-strip{position:relative;border:1px solid var(--rule);border-bottom:0;background:var(--paper-2)}
 .make-strip img,.make-stack img{mix-blend-mode:multiply}
 .make-strip img{width:100%;height:auto;aspect-ratio:640/40}
-.make-strip span{position:absolute;left:6px;top:-2px;transform:translateY(-100%);font:500 10.5px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .make-strip button{position:absolute;right:0;top:-2px;transform:translateY(-100%);border:0;background:none;padding:0 2px;font-size:13px;color:var(--ink-2);text-decoration:underline;text-underline-offset:.2em}
 .make-sheet:has(.make-strip:not([hidden])){padding-top:30px}
 .make-strip:not([hidden])+.make-pad{border-top:1.5px dashed var(--ink-2)}
@@ -38,7 +37,6 @@
 .mk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .make-pad canvas[data-tool=fill]{cursor:cell}
 .linkish{border:0;background:none;padding:0;color:inherit;text-decoration:underline;text-underline-offset:.2em;font:inherit;cursor:pointer}
-.make-turn{display:none;margin:0 0 8px;font-size:14px;color:var(--ink-2)}
 /* the bigger sheet */
 html.make-big{overflow:hidden}
 .make.big{position:fixed;inset:0;z-index:1000;margin:0;background:var(--paper);padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
@@ -50,7 +48,6 @@ html.make-big{overflow:hidden}
 @media(max-width:820px) and (orientation:portrait){
   .make.big{grid-template-columns:minmax(0,1fr);grid-template-areas:"sheet" "head" "ctl";grid-template-rows:none}
   .make.big .make-sheet{grid-row:auto;width:100%}
-  .make.big .make-turn{display:block;margin:-6px 0 22px}
 }
 @media(max-height:520px) and (orientation:landscape){
   .make.big .make-sheet{width:min(100%,calc((100dvh - 34px) * 1.42));padding:6px}

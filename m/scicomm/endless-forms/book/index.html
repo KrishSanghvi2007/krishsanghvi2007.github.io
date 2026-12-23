@@ -5,14 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f312c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e8dfc9' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23b84a27'/%3E%3C/svg%3E" />
     <title>Endless Forms</title>
+    <style>
+      body { background: #f5efe0; }
+      .ef-wait { position: fixed; inset: 0; margin: auto; height: 6em; text-align: center; font: 600 28px/1.4 Georgia, serif; color: #2a2420; animation: ef-wait 2.4s ease-in-out infinite alternate; }
+      .ef-wait button { display: block; margin: 14px auto 0; min-height: 48px; padding: 0 22px; font: 18px Georgia, serif; color: inherit; background: #fffdf6; border: 1px solid #b9ab90; border-radius: 6px; }
+      @keyframes ef-wait { from { opacity: .35; } }
+      @media (prefers-reduced-motion: reduce) { .ef-wait { animation: none; } }
+    </style>
+    <script>
+      // Runs before the book does, in plain old script, so that it works even when the book's own files don't arrive.
+      (function () {
+        function put(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return 'x'; } }
+        function load(now) { var u = location.href.split('#'); location.replace(u[0].split('?')[0] + '?' + now + (u[1] ? '#' + u[1] : '')); }
+        window.efAfresh = function () { var t = +put('ef-afresh') || 0, now = +new Date(); if (put('ef-afresh') === 'x' || now - t < 60000) return false; put('ef-afresh', String(now)); load(now); return true; };
+        window.efStuck = function () {
+          var p = document.querySelector('.ef-wait'); if (!p || p.querySelector('button')) return;
+          p.style.animation = 'none'; p.textContent = 'The book didn\u2019t load.';
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try again'; b.onclick = function () { load(+new Date()); }; p.appendChild(b);
+        };
+        window.addEventListener('error', function (e) { var t = e.target; if (window.efOpen || !t || t === window) return; if (t.tagName === 'SCRIPT' && !window.efAfresh()) window.efStuck(); }, true);
+        window.setTimeout(function () { if (!window.efOpen) window.efStuck(); }, 45000);
+      })();
+    </script>
     <meta
       name="description"
       content="An illustrated, playable book about evolution: moths and soot, snails and chance, rivals and choosers, and one tree of life."
     />
-    <script type="module" crossorigin src="./assets/index-IaNgH0KQ.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BzlWJ8ae.css">
+    <script type="module" crossorigin src="./assets/index-ORXYvcq_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-TanLxPw0.css">
   </head>
   <body>
-    <div id="atlas-root"></div>
+    <div id="atlas-root"><p class="ef-wait" role="status">Endless Forms</p></div>
+    <noscript>This book needs JavaScript.</noscript>
   </body>
 </html>

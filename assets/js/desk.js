@@ -402,7 +402,7 @@ const tiers = [];
   const g = new THREE.Group(), shell = mat('#d9cfe8'), dark = mat('#3d3a44'), red = mat('#d8492a');
   add(g, rbox(0.16, 0.026, 0.24, shell, 0.012), 0, 0.013, 0);
   add(g, rbox(0.13, 0.006, 0.1, dark, 0.002), 0, 0.027, -0.05);
-  const st = img('prints/aetherology.webp'); st.repeat.set(0.685, 0.825); st.offset.set(0.025, 0.08);
+  const st = img('prints/aetherology.webp'); st.repeat.set(0.845, 1); st.offset.set(0.08, 0);
   add(g, plane(0.115, 0.085, new THREE.MeshBasicMaterial({ map: st })), 0, 0.0305, -0.05, 0, -Math.PI / 2);
   add(g, rbox(0.04, 0.008, 0.013, dark, 0.003), -0.035, 0.03, 0.06); add(g, rbox(0.013, 0.008, 0.04, dark, 0.003), -0.035, 0.03, 0.06);
   add(g, cyl(0.011, 0.011, 0.008, red, 14), 0.035, 0.029, 0.05); add(g, cyl(0.011, 0.011, 0.008, red, 14), 0.055, 0.029, 0.072);

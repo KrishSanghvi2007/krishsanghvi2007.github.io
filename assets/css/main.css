@@ -383,6 +383,7 @@ dialog.palette::backdrop{background:rgb(15 12 8/.4)}
 .palette li a[aria-selected=true],.palette li a:hover{background:var(--paper-2)}
 .palette .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:9px;grid-row:span 2}
 .palette b{font-weight:500}.palette small{color:var(--ink-2);font-size:14px}
+.palette mark{background:none;color:var(--ink);font-weight:600}
 .palette .empty{padding:18px;color:var(--ink-2)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

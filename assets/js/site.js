@@ -11,25 +11,26 @@
     const input = $('input', dlg), list = $('ol', dlg);
     const INDEX = window.INDEX || [];
     let sel = 0, hits = [];
-    const score = (e, q) => {
-      const t = e.t.toLowerCase(), d = (e.d + ' ' + e.k).toLowerCase();
-      return q.split(/\s+/).filter(Boolean).reduce((s, w) => s + (t.includes(w) ? (t.startsWith(w) ? 4 : 3) : d.includes(w) ? 1 : -99), 0);
-    };
+    let marks = [];
+    // the index comes the first time the box is opened; until it's here, titles and lines are looked through
+    const load = () => { if (load.on || !window.FIND) return; load.on = true; const s = document.createElement('script'); s.src = window.FIND; s.onload = () => { if (dlg.open) draw(); }; s.onerror = () => { load.on = false; s.remove(); }; document.head.append(s); };
     const draw = () => {
-      const q = input.value.trim().toLowerCase();
-      hits = q ? INDEX.map(e => [score(e, q), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).map(([, e]) => e).slice(0, 12) : INDEX.slice(0, 10);
+      const q = input.value.trim(), F = window.Find?.data && window.Find; marks = [];
+      if (!q) hits = INDEX.slice(0, 10);
+      else if (F) { const r = F.search(F.data, q); hits = r.hits; marks = r.marks; }
+      else { const w = q.toLowerCase().split(/\s+/); hits = INDEX.filter(e => w.every(x => `${e.t} ${e.d} ${e.k}`.toLowerCase().includes(x))).slice(0, 12); }
       sel = Math.min(sel, Math.max(hits.length - 1, 0));
-      list.innerHTML = hits.length ? hits.map((e, i) => `<li><a href="${esc(e.h)}" data-sec="${esc(e.s)}" role="option" aria-selected="${i === sel}"><span class="dot"></span><b>${esc(e.t)}</b><small>${esc(e.k)} · ${esc(e.d)}</small></a></li>`).join('')
-        : `<li class="empty">Nothing matches “${esc(input.value)}”.</li>`;
+      list.innerHTML = hits.length ? hits.map((e, i) => `<li><a href="${esc(e.h)}" data-sec="${esc(e.s)}" role="option" aria-selected="${i === sel}"><span class="dot"></span><b>${esc(e.t)}</b><small>${esc(e.k)} · ${marks.length ? F.snippet(e, marks, esc) : esc(e.d)}</small></a></li>`).join('')
+        : `<li class="empty">Nothing matches “${esc(q)}”.</li>`;
     };
-    const open = () => { if (dlg.open) return; input.value = ''; sel = 0; draw(); dlg.showModal(); input.focus(); };
-    input.addEventListener('input', () => { sel = 0; draw(); });
+    const open = () => { if (dlg.open) return; input.value = ''; sel = 0; load(); draw(); dlg.showModal(); input.focus(); };
+    input.addEventListener('input', () => { sel = 0; draw(); list.scrollTop = 0; });
     input.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % Math.max(hits.length, 1); draw(); $('[aria-selected=true]', list)?.scrollIntoView({ block: 'nearest' }); }
-      if (e.key === 'Enter' && hits[sel]) location.href = hits[sel].h;
+      if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); $('[aria-selected=true]', list)?.click(); }
       if (e.key === 'Escape') { e.preventDefault(); dlg.close(); }
     });
-    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('li a')) dlg.close(); });
     document.addEventListener('click', e => { if (e.target.closest('[data-find]')) { e.preventDefault(); open(); } });
     document.addEventListener('keydown', e => {
       const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;

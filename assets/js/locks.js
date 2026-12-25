@@ -202,7 +202,7 @@
   const open = new Set((() => { try { return JSON.parse(localStorage.getItem('unlocked-2') || '[]'); } catch { return []; } })());
   if (window.LOCK_PAPERS) Object.assign(GAMES, window.LOCK_PAPERS({ el, slider, rnd, mix, pick, wait, still, arrow }));
   if (box) {
-    const $ = s => box.querySelector(s), stage = $('.lk-stage'), note = $('.lk-say'), take = $('.lk-take'), skip = $('.lk-skip'), again = $('.lk-again'); let id = null;
+    const $ = s => box.querySelector(s), stage = $('.lk-stage'), note = $('.lk-say'), take = $('.lk-take'), skip = $('.lk-skip'), again = $('.lk-again'); let id = null, shut = 0;
     const word = take.firstElementChild; let o = null;
     const start = () => { stage.className = 'lk-stage'; stage.replaceChildren(); box.classList.remove('won'); note.textContent = ''; take.hidden = again.hidden = true; skip.hidden = false; const g = GAMES[id], ask = $('.lk-ask'), papery = !o.title && g.show;
       $('h2').textContent = papery ? g.show : o.title; $('h2').classList.toggle('lk-q', !!papery); ask.textContent = papery ? g.how : g.show || g.ask || g.how; ask.classList.toggle('sr', !!papery || !g.show); let live = true; const mine = id;
@@ -211,7 +211,7 @@
     // o: id, title (none for papers, whose question is the heading), get (what is being downloaded), size, href or run, img or imgs
     const show = opts => { o = opts; id = o.id; if (!GAMES[id]) return false; word.textContent = `Download the ${o.get}`; take.lastElementChild.textContent = o.size || '';
       for (const b of [take, skip]) { b.href = o.href || '#'; o.file ? b.setAttribute('download', '') : b.removeAttribute('download'); o.file ? b.removeAttribute('target') : b.setAttribute('target', '_blank'); }
-      box.showModal(); start(); box.scrollTop = 0; return true; };
+      clearTimeout(shut); box.showModal(); start(); box.scrollTop = 0; return true; };
     // solved once is enough: after that the button simply downloads. Returns false when there is nothing to solve
     window.askFirst = opts => !open.has(opts.id) && show(opts);
     document.addEventListener('click', e => {
@@ -220,6 +220,6 @@
     });
     for (const b of [take, skip]) b.addEventListener('click', e => { if (o?.run) { e.preventDefault(); o.run(); } });
     again.addEventListener('click', start); $('[data-close]').addEventListener('click', () => box.close()); box.addEventListener('click', e => { if (e.target === box) box.close(); }); box.addEventListener('close', () => { box.stop?.(); stage.replaceChildren(); id = null; });
-    for (const b of [take, skip]) b.addEventListener('click', () => setTimeout(() => box.close(), 400));
+    for (const b of [take, skip]) b.addEventListener('click', () => { shut = setTimeout(() => box.close(), 400); });
   }
 }

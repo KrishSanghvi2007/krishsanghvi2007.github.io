@@ -697,7 +697,7 @@ dialog.zoom-box::backdrop{background:rgb(15 12 8/.75)}
 }
 
 /* ───────── the small challenges in front of the zips (locks.js) ───────── */
-.kit{margin:12px 0 0}.proj .kit{margin-top:16px}
+.kit{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:10px}.proj .kit{margin-top:16px}
 .lockbox{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;padding:20px 24px 22px;border:1.5px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:5px 5px 0 rgb(30 26 21/.85)}
 .lockbox::backdrop{background:rgb(40 30 20/.55)}
 .lockbox .desk-x{float:right;margin:-6px -10px 0 10px}

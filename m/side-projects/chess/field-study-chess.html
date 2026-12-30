@@ -96,7 +96,7 @@ dialog form{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .segmented{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#ede8db}
 .segmented button{border:0;background:none;border-radius:5px;padding:7px 14px;font-weight:680;font-size:13px;white-space:nowrap}
 .segmented button:hover{background:#f6f2e8}
-.segmented [aria-pressed="true"]{background:var(--forest);color:#fffaf0}
+.segmented button[aria-pressed="true"]{background:var(--forest);color:#fffaf0}
 .study-tabs{margin:10px 0}
 .study-tabs button{flex:1;padding-inline:4px;font-size:12px}
 .study-field{display:grid;gap:4px;font-size:12px;font-weight:650;margin-top:8px}
@@ -175,6 +175,80 @@ body:not(.study) .influence{grid-row:3}
 body:not(.study) .for-study,.study .for-play{display:none}
 @supports not (font-size:1cqw){.square .piece{font-size:10vw}}
 }
+.view-tabs{background:none;border-color:transparent;padding:0;gap:6px;margin-top:-2px}
+.view-tabs button{flex:1;padding:6px 4px;font-size:12px;border:1px solid var(--line)}
+.view-tabs button[aria-pressed="true"]{background:#e3e9df;border-color:#8ba893;color:var(--ink)}
+.by-move .view-tabs{margin-bottom:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tree{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+body:not(.by-move) .tree,.by-move :is(#study-moves,.library .study-field,.library-footer,.lesson .lesson-head,#lesson-title,.playback,#plan-box,#branch-control,#lesson-source){display:none}
+.by-move .lesson-note{margin-top:0}
+.tree-top{display:flex;align-items:start;gap:8px}
+.tree-top .action{padding:4px 11px;line-height:19px}
+.trail{display:flex;flex-wrap:wrap;align-items:center;min-width:0;row-gap:2px;font-variant-numeric:tabular-nums}
+.trail .study-token{padding:5px;line-height:18px;white-space:nowrap}
+.trail .study-token:not(:last-child){margin-right:11px;position:relative}
+.trail .study-token:not(:last-child)::after{content:"›";position:absolute;right:-8px;color:var(--quiet);font-weight:400}
+.tree-head .lesson-head{margin-bottom:4px;display:flex}
+#tree-count{font-size:12px;color:var(--quiet);white-space:nowrap;font-variant-numeric:tabular-nums}
+#tree-name{overflow-wrap:anywhere}
+.tree p{margin:0}
+.tree-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tree-foot .undo{padding-inline:0;margin-left:auto}
+.tree-list{list-style:none;margin:0 -7px -5px;padding:0}
+.reply{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;column-gap:6px;width:100%;min-height:44px;padding:5px 7px 9px;position:relative;border:0;border-radius:6px;background:none;text-align:left}
+.reply[data-hot]{background:#f1eee2}
+@media(hover:hover){.reply:hover{background:#f1eee2}}
+.reply b{font-weight:700;font-size:15px}
+.reply-name{font-size:13px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.reply-name i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-style:normal;font-weight:450;color:var(--quiet)}
+.reply-name>i+i{-webkit-line-clamp:1;font-size:12px}
+.reply-count{font-size:13px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+.reply-bar{position:absolute;left:73px;right:7px;bottom:4px;height:3px;border-radius:2px;pointer-events:none}
+.reply-bar::before{content:"";display:block;height:100%;width:max(3px,var(--share));border-radius:2px;background:#6b8b76}
+.inside .reply{padding-left:21px;grid-template-columns:46px minmax(0,1fr) auto}
+.inside .reply b{font-size:14px;font-weight:650}
+.reply-name.toggle::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 7px;border:solid var(--quiet);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+[aria-expanded="true"]>.reply-name.toggle::after{transform:translateY(3px) rotate(225deg)}
+.reply-name.toggle{font-weight:450;color:var(--quiet)}
+.arrows{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
+body:not(.by-move) .arrows{display:none}
+.by-move .board{position:relative}
+.by-move .square,.by-move .square:focus-visible{isolation:auto;z-index:auto}
+.by-move .piece{z-index:2}
+.by-move .square[data-go]{cursor:pointer}
+.arrow{transition:opacity .14s}
+.arrow path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.arrow .edge{stroke:#fffaf0}
+.arrow .line{stroke:#2c5541}
+.arrow .tip{fill:#2c5541;stroke:#2c5541;stroke-width:3}
+.arrow[data-rare] .line,.arrow[data-rare] .tip{stroke:#7b9a88}
+.arrow[data-rare] .tip{fill:#7b9a88}
+.arrow[data-off]{opacity:0}
+.arrow[data-hot] .line,.arrow[data-hot] .tip{stroke:#bd622f}
+.arrow[data-hot] .tip{fill:#bd622f}
+.arrows.fresh{animation:arrows-in .2s ease-out}
+@keyframes arrows-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.arrows.fresh{animation:none}.arrow{transition:none}}
+@media(pointer:coarse){.view-tabs button,.tree .action,.trail .study-token,.tree .undo{min-height:44px;min-width:44px}}
+@media(max-width:760px){
+.by-move .turn{display:none}
+.study .tree{grid-row:3;gap:6px;padding-top:8px}
+.study.by-move .lesson{grid-row:4}
+.tree-top{align-items:center}
+.tree-top .action{min-width:44px;font-size:17px}
+.trail{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-4px}
+.trail::-webkit-scrollbar{display:none}
+.trail[data-more]{-webkit-mask-image:linear-gradient(90deg,#0000,#000 26px);mask-image:linear-gradient(90deg,#0000,#000 26px)}
+.trail .study-token{min-width:44px;flex:none;border:0 solid transparent;border-width:7px 0;border-radius:4px/11px;background-clip:padding-box;text-align:center;font-size:15px}
+.reply{min-height:50px}
+.reply-name{font-size:15px}
+.reply-name>i+i,.reply-count{font-size:14px}
+#tree-name{font-size:22px}
+.tree-foot{margin-top:4px}
+.tree>p{font-size:15px;line-height:1.5}
+.by-move .for-name,.study:not(.by-move) .for-move{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -227,10 +301,22 @@ body:not(.study) .for-study,.study .for-play{display:none}
 <button type="button" id="tactics-tab" aria-pressed="false">Tactics</button>
 <button type="button" id="strategy-tab" aria-pressed="false">Strategy</button>
 </div>
+<div class="segmented study-tabs view-tabs" id="opening-view" role="group" aria-label="Find an opening">
+<button type="button" id="by-move" aria-pressed="true">By move</button>
+<button type="button" id="by-name" aria-pressed="false">By name</button>
+</div>
 <label class="study-field">Search library<input type="search" id="study-search" placeholder="Name, theme, or ECO code"></label>
 <label class="study-field"><span id="family-label">Opening family</span><select id="study-family"></select></label>
 <label class="study-field"><span id="line-label">Variation or lesson</span><select id="study-line"></select></label>
 <div class="library-footer"><span id="library-results" role="status"></span><button class="undo" type="button" id="related-lines" hidden></button><a class="view-replay" href="#study-board">View replay</a></div>
+</section>
+<section class="panel tree" id="tree" aria-labelledby="tree-name">
+<div class="tree-top"><button class="action" type="button" id="tree-back" aria-label="Back" title="Back">←</button><nav class="trail" id="tree-trail" aria-label="Moves so far"></nav></div>
+<div class="tree-head"><div class="lesson-head"><span id="tree-kind" class="mode"></span><span id="tree-count"></span></div><h2 id="tree-name"></h2></div>
+<p id="tree-plan"></p>
+<div class="tree-foot" id="tree-foot"><button class="action" type="button" id="tree-study">Study this line</button><button class="undo" type="button" id="tree-traps">See related traps</button></div>
+<ul class="tree-list" id="tree-list" role="list" aria-label="Next moves"></ul>
+<div class="sr" role="status" id="tree-said"></div>
 </section>
 <section class="panel influence" id="influence">
 <h2>Influence</h2>
@@ -254,8 +340,9 @@ body:not(.study) .for-study,.study .for-play{display:none}
 </main>
 <nav class="quick-nav" aria-label="Quick links">
 <a href="#study-board">Board</a>
+<a href="#tree" class="for-study for-move">Moves</a>
 <a href="#lesson" class="for-study">Notes</a>
-<a href="#study-moves" class="for-study">Moves</a>
+<a href="#study-moves" class="for-study for-name">Moves</a>
 <a href="#game-moves" class="for-play">Moves</a>
 <a href="#influence">Influence</a>
 <a href="#library" class="for-study">Library</a>
@@ -4328,8 +4415,12 @@ strategyLines.push(
 );
 
 const game = new Chess();
-const studyGame = new Chess();
+const lessonGame = new Chess();
+const treeGame = new Chess();
+let studyGame = lessonGame;
 let studying = false;
+let openingView = 'move';
+let treeOn = false;
 const position = () => studying ? studyGame : game;
 const byId = (id) => document.getElementById(id);
 const board = byId('board');
@@ -4341,6 +4432,7 @@ const glyphs = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' };
 const names = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const sides = { w: 'White', b: 'Black' };
 const squares = new Map();
+const boardSquares = () => [...board.querySelectorAll('.square')];
 let selected = null;
 let flipped = false;
 let focused = 'e2';
@@ -4378,7 +4470,7 @@ function renderBoard(last) {
   const showBlack = switches.b.getAttribute('aria-checked') === 'true';
   const check = game.isCheck();
   const counts = { white: 0, black: 0, both: 0, clear: 0 };
-  [...board.children].forEach((button, index) => {
+  boardSquares().forEach((button, index) => {
     const square = button.dataset.square;
     const piece = game.get(square);
     const whiteInfluence = game.isAttacked(square, 'w');
@@ -4419,6 +4511,7 @@ function renderBoard(last) {
     byId(`count-${category}`).textContent = total;
   }
   byId('count-totals').textContent = `Including contested · White ${counts.white + counts.both}, Black ${counts.black + counts.both}`;
+  if (treeOn) dressBoard();
 }
 
 function renderPosition() {
@@ -4447,7 +4540,8 @@ function renderPosition() {
   moveLog.scrollTop = moveLog.scrollHeight;
 }
 
-function chooseSquare(square) {
+function chooseSquare(square, event) {
+  if (treeOn) return tapTree(square, event);
   if (studying || game.isGameOver()) return;
   const available = selected ? game.moves({ square: selected, verbose: true }) : [];
   const move = available.find((option) => option.to === square);
@@ -4481,7 +4575,7 @@ for (const square of SQUARES) {
   const dark = (square.charCodeAt(0) + Number(square[1])) % 2 === 0;
   button.className = dark ? 'square dark' : 'square';
   button.dataset.square = square;
-  button.addEventListener('click', () => chooseSquare(square));
+  button.addEventListener('click', (event) => chooseSquare(square, event));
   button.addEventListener('focus', () => {
     squares.get(focused).tabIndex = -1;
     focused = square;
@@ -4499,7 +4593,7 @@ board.addEventListener('keydown', (event) => {
     return;
   }
   event.preventDefault();
-  const order = [...board.children];
+  const order = boardSquares();
   const index = order.indexOf(event.target);
   const next = index + step;
   if (Math.abs(step) === 1 && Math.floor(index / 8) !== Math.floor(next / 8)) return;
@@ -5182,6 +5276,7 @@ function showEngineEstimate(last) {
 }
 
 function renderStudyPosition() {
+  if (treeOn) return drawTree();
   const last = lineMoves[ply - 1];
   renderBoard(last);
   byId('status').textContent = statusText();
@@ -5328,7 +5423,8 @@ function switchLibraryMode(mode) {
   if (mode === 'tactics') libraryFamily = 'Fork';
   if (mode === 'strategy') libraryFamily = 'Pawn structure';
   fillLibrary();
-  loadLine(filteredLines[0], false);
+  syncTree();
+  if (!treeOn) loadLine(filteredLines[0], false);
 }
 
 function setStudyMode(enabled) {
@@ -5343,6 +5439,8 @@ function setStudyMode(enabled) {
   byId('study-mode').setAttribute('aria-pressed', String(enabled));
   byId('play-mode').setAttribute('aria-pressed', String(!enabled));
   byId('intro-copy').textContent = enabled ? 'Explore openings and tactics move by move.' : 'Play together on the same board.';
+  syncTree();
+  if (treeOn) return;
   if (!enabled) renderPosition();
   else if (!activeLine) {
     fillLibrary();
@@ -5370,7 +5468,10 @@ branchSelect.addEventListener('change', () => {
   loadLine(line, false);
   showPly(nextPly);
 });
-relatedLines.addEventListener('click', () => switchLibraryMode(libraryMode === 'openings' ? 'traps' : 'openings'));
+relatedLines.addEventListener('click', () => {
+  openingView = 'name';
+  switchLibraryMode(libraryMode === 'openings' ? 'traps' : 'openings');
+});
 studySearch.addEventListener('input', () => fillLibrary(true));
 familySelect.addEventListener('change', () => {
   libraryFamily = familySelect.value;
@@ -5393,7 +5494,569 @@ byId('study-autoplay').addEventListener('click', () => {
   if (studyTimer === null) startPlayback();
   else stopPlayback();
 });
+// By move: every catalog line as one tree of moves, walked from the first.
+const treeById = Object.fromEntries(['back', 'trail', 'kind', 'count', 'name', 'plan', 'foot', 'study', 'traps', 'list', 'said']
+  .map((id) => [id, byId('tree-' + id)]));
+const countWords = 'none one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const narrowPage = matchMedia('(max-width:760px)');
+const influenceShown = [['true', 'true'], ['false', 'false']];
+const lineParts = ({ family, title }) => title === 'Main entry' ? [family] : [family, ...title.split(', ')];
+const sharedStart = (a, b) => {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return i;
+};
+const countOf = (n) => n.toLocaleString('en');
+let treeRoot = null;
+let treeNode = null;
+let treeMoves = [];
+let treeRows = [];
+let treeOpen = new Set();
+let treePick = null;
+let treeArrows = [];
+let treeTimer = null;
 
+function growTree() {
+  const node = (san, parent) => ({ san, parent, kids: new Map(), lines: [], line: null });
+  treeRoot = node('', null);
+  for (const line of catalogLines) {
+    let here = treeRoot;
+    here.lines.push(line);
+    for (const san of line.pgn.trim().split(/\s+/)) {
+      if (!here.kids.has(san)) here.kids.set(san, node(san, here));
+      here = here.kids.get(san);
+      here.lines.push(line);
+    }
+    here.line = line;
+  }
+  treeRoot.name = [];
+  // A step the catalog leaves unnamed takes what its lines agree on, or else the name before it.
+  const christen = (here) => {
+    for (const kid of here.kids.values()) {
+      if (kid.line) kid.name = lineParts(kid.line);
+      else {
+        let agreed = lineParts(kid.lines[0]);
+        for (const line of kid.lines) agreed = agreed.slice(0, sharedStart(agreed, lineParts(line)));
+        kid.name = sharedStart(agreed, here.name) === agreed.length ? here.name : agreed;
+      }
+      christen(kid);
+    }
+  };
+  christen(treeRoot);
+  treeNode = treeRoot;
+}
+
+const pathTo = (node) => node.parent ? [...pathTo(node.parent), node] : [];
+const repliesTo = (node) => [...node.kids.values()].sort((a, b) => b.lines.length - a.lines.length);
+const forced = (node) => node.kids.size === 1 && !node.line;
+function endOfRun(node) {
+  while (forced(node)) [node] = node.kids.values();
+  return node;
+}
+function stepBack(node) {
+  do node = node.parent; while (node.parent && forced(node));
+  return node;
+}
+function walkTree(steps) {
+  let node = treeRoot;
+  for (const san of steps) {
+    if (!node.kids.has(san)) break;
+    node = node.kids.get(san);
+  }
+  return node;
+}
+
+function nameFrom(node, from) {
+  const same = sharedStart(node.name, from);
+  if (same === node.name.length) return '';
+  return same ? node.name.slice(same).join(', ') : node.name[0] + (node.name[1] ? ': ' + node.name.slice(1).join(', ') : '');
+}
+function leadsTo(node, from) {
+  const tally = new Map();
+  for (const line of node.lines) {
+    const parts = lineParts(line);
+    const part = parts[sharedStart(parts, from)];
+    if (part) tally.set(part, (tally.get(part) ?? 0) + 1);
+  }
+  if (!tally.size) return node.name.at(-1);
+  return [...tally].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([part]) => part.replace(/ Variation$/, '')).join(', ');
+}
+
+// Rows under the current step. A row is one move, a run of moves with no choice in it, or a folder of first moves.
+function planRows() {
+  const row = (first) => {
+    const end = endOfRun(first);
+    const run = pathTo(end).slice(pathTo(first).length).map(({ san }) => san);
+    return { san: first.san, end, run, n: first.lines.length, name: nameFrom(end, treeNode.name) };
+  };
+  const rows = repliesTo(treeNode).map(row);
+  if (treeNode === treeRoot) {
+    const main = rows.filter(({ san }) => ['e4', 'd4', 'c4'].includes(san));
+    const folder = (title, inside) => ({ folder: title, inside, n: inside.reduce((sum, { n }) => sum + n, 0) });
+    return [...main, folder('Knights', rows.filter(({ san }) => san[0] === 'N')),
+      folder('Others', rows.filter((item) => !main.includes(item) && item.san[0] !== 'N'))];
+  }
+  const fen = (treeMoves.at(-1)?.after ?? DEFAULT_POSITION).split(' ').slice(0, 4).join(' ');
+  for (const [san, index, length] of openingBranches[fen] ?? []) {
+    if (treeNode.kids.has(san)) continue;
+    const end = walkTree(catalogLines[index].pgn.split(' ').slice(0, length));
+    rows.push({ san, end, run: [], n: 0, name: nameFrom(end, treeNode.name) });
+  }
+  if (rows.length > 10 && !treeOpen.has('more')) {
+    const rest = rows.splice(9);
+    rows.push({ folder: 'more', inside: rest, n: rest.reduce((sum, { n }) => sum + n, 0) });
+  }
+  return rows;
+}
+
+function part(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function listRow(row, scale, inside) {
+  const item = part('li', inside ? 'inside' : '');
+  const button = part('button', 'reply');
+  button.type = 'button';
+  const name = part('span', 'reply-name');
+  const said = row.n ? `, ${countOf(row.n)} ${row.n === 1 ? 'line' : 'lines'}` : '';
+  if (row.folder) {
+    const open = treeOpen.has(row.folder);
+    const moves = row.inside.map(({ san }) => san);
+    const more = row.folder === 'more';
+    button.append(part('b', '', more ? '' : row.folder), name);
+    name.className += ' toggle';
+    name.textContent = more ? `${countWords[moves.length] ?? moves.length} more`
+      : moves.slice(0, 4).join(' ') + (moves.length > 4 ? ' …' : '');
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', `${more ? name.textContent : row.folder}${said}`);
+  } else {
+    const leads = row.name ? '' : leadsTo(row.end, treeNode.name);
+    button.append(part('b', '', row.san), name);
+    if (row.name) name.append(row.name);
+    else if (leads) name.append(part('i', '', leads));
+    if (row.run.length) name.append(part('i', '', row.run.join(' ')));
+    if (row.name && row.run.length) name.lastChild.before(part('i'));
+    button.setAttribute('aria-label', [[row.san, ...row.run].join(' '), row.name || leads].filter(Boolean).join(', ') + said);
+  }
+  button.append(part('span', 'reply-count', row.n ? countOf(row.n) : ''));
+  if (row.n) {
+    const bar = part('span', 'reply-bar');
+    bar.style.setProperty('--share', `${row.n / scale * 100}%`);
+    button.append(bar);
+  }
+  button.addEventListener('click', () => {
+    if (!row.folder) return goTo(row.end, { focus: true });
+    if (!treeOpen.delete(row.folder)) treeOpen.add(row.folder);
+    const place = [...treeById.list.querySelectorAll('.reply')].indexOf(button);
+    fillReplies();
+    drawArrows();
+    treeById.list.querySelectorAll('.reply')[place]?.focus({ preventScroll: true });
+  });
+  const hot = (on) => heatArrows(on ? (row.inside ?? [row]) : []);
+  button.addEventListener('pointerenter', ({ pointerType }) => { if (pointerType === 'mouse') hot(true); });
+  button.addEventListener('pointerleave', () => hot(false));
+  button.addEventListener('focus', () => { if (button.matches(':focus-visible')) hot(true); });
+  button.addEventListener('blur', () => hot(false));
+  row.button = button;
+  item.append(button);
+  return item;
+}
+function fillReplies() {
+  const planned = planRows();
+  // Small lists keep small bars.
+  const scale = Math.max(12, ...planned.map(({ n }) => n));
+  treeById.list.replaceChildren(...planned.flatMap((row) => [
+    listRow(row, scale, false),
+    ...(row.folder && treeOpen.has(row.folder) ? row.inside.map((inner) => listRow(inner, scale, true)) : [])
+  ]));
+  treeRows = planned.flatMap((row) => (row.inside ?? [row]).map((inner) => ({
+    ...inner, button: inner.button ?? row.button, folded: Boolean(row.inside) && !treeOpen.has(row.folder)
+  })));
+  treeById.list.hidden = !planned.length;
+}
+
+function fillTrail() {
+  const steps = [treeRoot, ...pathTo(treeNode)];
+  treeById.trail.replaceChildren(...steps.map((node, index) => {
+    const step = part('button', 'study-token', index ? (index % 2 ? `${(index + 1) / 2} ` : '') + node.san : 'Start');
+    step.type = 'button';
+    if (index) step.setAttribute('aria-label', `${Math.ceil(index / 2)}${index % 2 ? '.' : '...'}${node.san}`);
+    if (node === treeNode) step.setAttribute('aria-current', 'step');
+    step.addEventListener('click', () => goTo(node, { focus: true }));
+    return step;
+  }));
+  treeById.trail.scrollLeft = treeById.trail.scrollWidth;
+  fadeTrail();
+}
+const fadeTrail = () => treeById.trail.toggleAttribute('data-more', treeById.trail.scrollLeft > 4);
+treeById.trail.addEventListener('scroll', fadeTrail, { passive: true });
+
+function fillTree() {
+  const { name, line, lines } = treeNode;
+  const codes = lines.map(({ eco }) => eco).sort();
+  const code = line?.eco ?? (codes[0] === codes.at(-1) ? codes[0] : `${codes[0]}–${codes.at(-1)}`);
+  treeById.kind.textContent = [name.length > 1 && name[0], code].filter(Boolean).join(' · ');
+  treeById.name.textContent = name.length > 1 ? name.slice(1).join(', ') : name[0] ?? 'Starting position';
+  treeById.count.textContent = `${countOf(lines.length)} named ${lines.length === 1 ? 'line' : 'lines'}`;
+  treeById.plan.textContent = name.length ? planFor({ family: name[0], title: name.slice(1).join(', ') }) : '';
+  treeById.plan.hidden = !treeById.plan.textContent;
+  treeById.study.hidden = !line;
+  treeById.study.classList.toggle('primary', !treeNode.kids.size);
+  treeById.traps.hidden = !modeLists.traps.some(({ family }) => family === name[0]);
+  treeById.foot.hidden = treeById.study.hidden && treeById.traps.hidden;
+  treeById.back.disabled = treeNode === treeRoot;
+  fillTrail();
+  fillReplies();
+}
+
+function goTo(node, { focus = false } = {}) {
+  const from = treeNode;
+  const before = treeMoves;
+  settleTree();
+  treeNode = node;
+  treePick = null;
+  treeOpen.delete('more');
+  studyGame.reset();
+  treeMoves = pathTo(node).map(({ san }) => studyGame.move(san, { strict: true }));
+  fillTree();
+  if (from !== node) {
+    treeById.said.textContent = [treeMoves.length ? moveKey(treeMoves.at(-1)) : 'Start', node.name.join(', '), treeById.count.textContent]
+      .filter(Boolean).join(', ');
+  }
+  if (focus) {
+    const back = pathTo(from);
+    const came = treeRows.find((row) => !row.folded && back.includes(row.end));
+    (came?.button ?? treeById.list.querySelector('.reply') ?? (treeById.study.hidden ? treeById.back : treeById.study)).focus({ preventScroll: true });
+  }
+  sendStep();
+  // Slide what changed: forward through each move, or back by one stop.
+  let shared = 0;
+  while (treeMoves[shared] && treeMoves[shared].after === before[shared]?.after) shared++;
+  const ahead = shared === before.length || treeMoves.length === before.length + 1 ? treeMoves.length - 1 : -1;
+  if (calmMotion.matches || from === node || ahead < 0 && !(shared === treeMoves.length && before.length === shared + 1)) return drawTree();
+  if (ahead < 0) {
+    drawTree();
+    return slide(before.at(-1), true, 190);
+  }
+  const first = Math.min(shared, ahead);
+  const pace = Math.min(230, 1300 / (ahead - first + 1));
+  const play = (index) => {
+    if (index < ahead) {
+      studyGame.load(treeMoves[index].after);
+      renderBoard(treeMoves[index]);
+      drawArrows(true);
+      treeTimer = setTimeout(play, pace, index + 1);
+    } else {
+      treeTimer = null;
+      drawTree();
+    }
+    slide(treeMoves[index], false, pace * .82);
+  };
+  play(first);
+}
+function settleTree() {
+  if (treeTimer === null) return;
+  clearTimeout(treeTimer);
+  treeTimer = null;
+  drawTree();
+}
+function slide(move, back, duration) {
+  const order = boardSquares();
+  const go = (from, to) => {
+    const [a, b] = [from, to].map((square) => order.indexOf(squares.get(square)));
+    squares.get(to).querySelector('.piece')?.animate(
+      [{ transform: `translate(${(a % 8 - b % 8) * order[0].offsetWidth}px,${((a >> 3) - (b >> 3)) * order[0].offsetHeight}px)`, zIndex: 3 }, { transform: 'none', zIndex: 3 }],
+      { duration, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  };
+  const trips = [[move.from, move.to]];
+  if (castle(move)) trips.push((move.isKingsideCastle() ? ['h', 'f'] : ['a', 'd']).map((file) => file + move.to[1]));
+  for (const trip of trips) go(...(back ? trip.reverse() : trip));
+}
+
+function drawTree() {
+  const last = treeMoves.at(-1);
+  studyGame.reset();
+  for (const { san } of treeMoves) studyGame.move(san, { strict: true });
+  renderBoard(last);
+  drawArrows();
+  arrowLayer.classList.remove('fresh');
+  void arrowLayer.getBoundingClientRect();
+  arrowLayer.classList.add('fresh');
+  byId('status').textContent = statusText();
+  byId('turn-dot').classList.toggle('b', studyGame.turn() === 'b');
+  byId('lesson').hidden = !last;
+  if (!last) return;
+  const [family, ...title] = treeNode.name;
+  const [tag, note, detail] = studyNotes({ family, title: title.join(', '), type: 'openings' }, treeMoves, treeMoves.length);
+  byId('move-label').textContent = moveKey(last);
+  byId('note-tag').textContent = tag;
+  byId('note-copy').textContent = note;
+  byId('note-detail').textContent = detail;
+  byId('note-detail').hidden = !detail;
+  byId('lesson-note').dataset.tone = /^(Mistake|Allows mate)$/.test(tag) ? 'mistake' : 'normal';
+  showEngineEstimate(last);
+}
+
+// Arrows. One square is 100 units.
+const arrowLayer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+arrowLayer.setAttribute('class', 'arrows');
+arrowLayer.setAttribute('viewBox', '0 0 800 800');
+arrowLayer.setAttribute('aria-hidden', 'true');
+board.prepend(arrowLayer);
+const centerOf = (square) => {
+  const x = square.charCodeAt(0) - 97, y = 8 - square[1];
+  return flipped ? [750 - x * 100, 750 - y * 100] : [50 + x * 100, 50 + y * 100];
+};
+function arrowPath({ move, width, shared }, extra = 0) {
+  const w = width + extra;
+  const a = centerOf(move.from), b = centerOf(move.to);
+  let bend = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  if (move.piece === 'n') {
+    const corner = Math.abs(a[0] - b[0]) < Math.abs(a[1] - b[1]) ? [a[0], b[1]] : [b[0], a[1]];
+    bend = bend.map((value, i) => value + (corner[i] - value) * .82);
+  }
+  const toward = (from, to, by) => {
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return from.map((value, i) => value + (to[i] - value) / length * by);
+  };
+  const start = toward(a, bend, 26);
+  const tip = toward(b, bend, move.captured ? 30 : shared ? 14 : -6);
+  const long = 15 + w * .85, half = 8 + w * .72;
+  const neck = toward(tip, bend, long);
+  const across = [(tip[1] - neck[1]) / long * half, (neck[0] - tip[0]) / long * half];
+  const at = (point) => point.map((value) => value.toFixed(1)).join(' ');
+  return {
+    w,
+    line: `M${at(start)}Q${at(bend)} ${at(toward(tip, bend, long * .7))}`,
+    tip: `M${at(tip)}L${at([neck[0] + across[0], neck[1] + across[1]])}L${at([neck[0] - across[0], neck[1] - across[1]])}Z`,
+    points: Array.from({ length: 13 }, (_, i) => i / 12).map((t) => start.map((value, k) =>
+      (1 - t) ** 2 * value + 2 * t * (1 - t) * bend[k] + t * t * tip[k]))
+  };
+}
+function shapeArrow(arrow, extra) {
+  const { w, line, tip, points } = arrowPath(arrow, extra);
+  const [edge, edgeTip, shaft, head] = arrow.group.children;
+  edge.setAttribute('d', line);
+  shaft.setAttribute('d', line);
+  edgeTip.setAttribute('d', tip);
+  head.setAttribute('d', tip);
+  edge.setAttribute('stroke-width', w + 5);
+  shaft.setAttribute('stroke-width', w);
+  edgeTip.setAttribute('stroke-width', 8);
+  arrow.points = points;
+}
+function drawArrows(none = false) {
+  treeArrows = [];
+  if (none) return arrowLayer.replaceChildren();
+  const legal = new Map(studyGame.moves({ verbose: true }).map((move) => [move.san, move]));
+  const most = Math.max(40, ...treeRows.map(({ n }) => n));
+  const ranked = [...treeRows].sort((a, b) => b.n - a.n);
+  treeArrows = ranked.map((row, rank) => ({
+    row, move: legal.get(row.san),
+    width: 5 + 20 * Math.sqrt(row.n / most),
+    rare: !row.n || row.folded && rank > 8
+  }));
+  for (const arrow of treeArrows) {
+    arrow.shared = treeArrows.some((other) => other !== arrow && other.move.to === arrow.move.to);
+    arrow.group = document.createElementNS(arrowLayer.namespaceURI, 'g');
+    arrow.group.setAttribute('class', 'arrow');
+    arrow.group.dataset.move = arrow.row.san;
+    for (const kind of ['edge', 'edge', 'line', 'tip']) {
+      const path = document.createElementNS(arrowLayer.namespaceURI, 'path');
+      path.setAttribute('class', kind);
+      arrow.group.append(path);
+    }
+    arrow.group.toggleAttribute('data-rare', arrow.rare);
+    shapeArrow(arrow, 0);
+  }
+  // Long ones first, so a shorter move along the same line keeps its head in sight; knights cross over the rest.
+  const reach = ({ move }) => move.piece === 'n' ? 0 : Math.hypot(move.from.charCodeAt(0) - move.to.charCodeAt(0), move.from[1] - move.to[1]);
+  arrowLayer.replaceChildren(...[...treeArrows].sort((a, b) => reach(b) - reach(a)).map(({ group }) => group));
+  dressBoard();
+  heatArrows(treeRows.filter(({ button }) => button.matches(':focus-visible')));
+}
+function heatArrows(rows) {
+  const sans = new Set(rows.map(({ san }) => san));
+  for (const arrow of treeArrows) {
+    const hot = sans.has(arrow.row.san);
+    if (hot === arrow.group.hasAttribute('data-hot')) continue;
+    arrow.group.toggleAttribute('data-hot', hot);
+    shapeArrow(arrow, hot ? 4 + arrow.width * .12 : 0);
+  }
+}
+
+const fits = ({ move }) => !treePick || move.from === treePick || move.to === treePick;
+function dressBoard() {
+  for (const arrow of treeArrows) {
+    arrow.group.toggleAttribute('data-off', !fits(arrow));
+    arrow.group.toggleAttribute('data-rare', arrow.rare && !treePick);
+  }
+  for (const [square, button] of squares) {
+    const arriving = treeArrows.filter(({ move }) => move.to === square);
+    const leaving = treeArrows.filter(({ move }) => move.from === square);
+    const chosen = square === treePick || arriving.concat(leaving).some(({ move }) => move.to === treePick);
+    button.toggleAttribute('data-go', arriving.length + leaving.length > 0);
+    button.toggleAttribute('data-selected', chosen && Boolean(treePick));
+    const words = [button.getAttribute('aria-label').split(', ').filter((word) => word !== 'selected' && !/^(plays|moves to) /.test(word)).join(', ')];
+    if (square === treePick) words.push('selected');
+    if (arriving.length) words.push('plays ' + arriving.map(({ row }) => [row.san, row.name.replace(/, /g, ' ')].filter(Boolean).join(' ')).join(' or '));
+    if (leaving.length) words.push('moves to ' + leaving.map(({ move }) => move.to).join(' or '));
+    button.setAttribute('aria-label', words.join(', '));
+  }
+}
+function tapTree(square, event) {
+  settleTree();
+  const play = ({ row }) => goTo(row.end);
+  const between = treePick && treeArrows.find(({ move }) => move.from === treePick && move.to === square || move.to === treePick && move.from === square);
+  if (between) return play(between);
+  const arriving = treeArrows.filter(({ move }) => move.to === square);
+  // The broadest arrow answers for a shared square; near equals wait for their piece.
+  if (arriving.length === 1 || arriving.length && arriving[0].row.n >= 4 * arriving[1].row.n && arriving[0].row.n) return play(arriving[0]);
+  if (arriving.length || treeArrows.some(({ move }) => move.from === square)) treePick = treePick === square ? null : square;
+  else {
+    const touched = !treePick && event?.detail && arrowUnder(event);
+    if (touched) return play(touched);
+    treePick = null;
+  }
+  dressBoard();
+}
+function arrowUnder({ clientX, clientY }) {
+  const box = arrowLayer.getBoundingClientRect();
+  const x = (clientX - box.left) / box.width * 800, y = (clientY - box.top) / box.height * 800;
+  let best = null, least = 1;
+  for (const arrow of treeArrows) {
+    const away = Math.min(...arrow.points.map((point) => Math.hypot(point[0] - x, point[1] - y))) / (22 + arrow.width / 2);
+    if (away < least) [best, least] = [arrow, away];
+  }
+  return best;
+}
+board.addEventListener('pointerover', ({ target, pointerType }) => {
+  if (!treeOn || pointerType !== 'mouse' || treePick) return;
+  const square = target.closest('.square')?.dataset.square;
+  heatRows(treeArrows.filter(({ move }) => move.to === square));
+});
+board.addEventListener('pointerleave', () => { if (treeOn) heatRows([]); });
+function heatRows(arrows) {
+  heatArrows(arrows.map(({ row }) => row));
+  for (const { button } of treeRows) button.toggleAttribute('data-hot', arrows.some(({ row }) => row.button === button));
+}
+
+// The step in the address. SAN keeps its letters; checks and the hyphens of castling are dropped.
+const stepWord = (san) => san.replace(/[+#-]/g, '');
+let sentStep = '';
+function sendStep() {
+  const steps = treeOn ? pathTo(treeNode).map(({ san }) => stepWord(san)).join('-') : '';
+  const hash = steps && '#' + steps;
+  if (hash === sentStep) return;
+  sentStep = hash;
+  try { history.replaceState(history.state, '', hash || location.pathname + location.search); } catch { /* the page still works without an address */ }
+  try { if (parent !== window) parent.postMessage({ type: 'chess-step', hash }, '*'); } catch { /* nobody is listening */ }
+}
+function readStep() {
+  const words = location.hash.slice(1).replace(/%2B|%23/gi, '').replace(/%3D/gi, '=').replace(/O-O-O/g, 'OOO').replace(/O-O/g, 'OO').split('-');
+  if (!treeRoot && !/^[NBa-h]/.test(words[0])) return;
+  if (!treeRoot) growTree();
+  let node = treeRoot;
+  for (const word of words) {
+    const next = [...node.kids.values()].find(({ san }) => stepWord(san) === stepWord(word));
+    if (!next) break;
+    node = next;
+  }
+  if (node === treeRoot || treeOn && node === treeNode) return;
+  if (treeOn) return goTo(node);
+  treeNode = node;
+  sentStep = location.hash;
+  openingView = 'move';
+  if (!studying) setStudyMode(true);
+  else if (libraryMode !== 'openings') switchLibraryMode('openings');
+  else syncTree();
+}
+
+function syncTree() {
+  const on = studying && libraryMode === 'openings' && openingView === 'move';
+  byId('opening-view').hidden = libraryMode !== 'openings';
+  byId('by-move').setAttribute('aria-pressed', String(openingView === 'move'));
+  byId('by-name').setAttribute('aria-pressed', String(openingView === 'name'));
+  if (on === treeOn) return;
+  if (on) stopPlayback();
+  else settleTree();
+  influenceShown[Number(treeOn)] = [switches.w, switches.b].map((control) => control.getAttribute('aria-checked'));
+  treeOn = on;
+  [switches.w, switches.b].forEach((control, i) => control.setAttribute('aria-checked', influenceShown[Number(on)][i]));
+  studyGame = on ? treeGame : lessonGame;
+  document.body.classList.toggle('by-move', on);
+  byId('lesson').setAttribute('aria-labelledby', on ? 'move-label' : 'lesson-title');
+  byId('lesson').hidden = !studying;
+  byId('lesson-note').setAttribute('aria-live', on ? 'off' : 'polite');
+  if (!on) {
+    for (const button of squares.values()) button.removeAttribute('data-go');
+    return sendStep();
+  }
+  if (!treeRoot) growTree();
+  treeMoves = [];
+  goTo(treeNode);
+}
+function showByName(line) {
+  openingView = 'name';
+  if (line) {
+    libraryFamily = line.family;
+    studySearch.value = '';
+  }
+  syncTree();
+  if (!line && activeLine?.type === 'openings') return renderStudyPosition();
+  fillLibrary();
+  loadLine(line ?? filteredLines[0], false);
+}
+byId('by-move').addEventListener('click', () => {
+  openingView = 'move';
+  syncTree();
+});
+byId('by-name').addEventListener('click', () => { if (openingView !== 'name') showByName(); });
+treeById.study.addEventListener('click', () => {
+  const { pgn } = treeNode.line;
+  showByName(modeLists.openings.find((line) => line.pgn === pgn));
+  byId('study-autoplay').focus({ preventScroll: true });
+});
+treeById.traps.addEventListener('click', () => {
+  libraryFamily = treeNode.name[0];
+  switchLibraryMode('traps');
+  byId('trap-tab').focus({ preventScroll: true });
+});
+treeById.back.addEventListener('click', () => {
+  goTo(stepBack(treeNode));
+  if (treeById.back.disabled) treeById.list.querySelector('.reply').focus({ preventScroll: true });
+});
+document.addEventListener('keydown', (event) => {
+  if (!treeOn || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key === 'Escape' && treePick) {
+    treePick = null;
+    dressBoard();
+  }
+  if (event.key !== 'ArrowLeft' || event.defaultPrevented || treeNode === treeRoot || event.target.closest?.('#board,input,select')) return;
+  event.preventDefault();
+  goTo(stepBack(treeNode), { focus: true });
+});
+// The quick links would overwrite the step in the address.
+document.querySelector('.quick-nav').addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (!treeOn || !link) return;
+  event.preventDefault();
+  const target = document.querySelector(link.hash);
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView();
+});
+const seatTree = () => {
+  const { list, foot, plan } = treeById;
+  byId('tree').append(...(narrowPage.matches ? [list, foot, plan] : [plan, foot, list]));
+};
+narrowPage.addEventListener('change', seatTree);
+seatTree();
+window.addEventListener('hashchange', readStep);
+readStep();
 </script>
 </body>
 </html>

@@ -482,6 +482,8 @@ body.night #stage::after { opacity: .35; }
 @media(max-width:640px){.stills{grid-template-columns:minmax(0,1fr)}}
 
 /* downloads */
+/* the same thing for a computer and for a phone */
+.on-phone{display:none!important}@media (hover:none) and (pointer:coarse) and (max-width:1100px){.on-phone{display:inline-flex!important}.off-phone{display:none!important}}
 .btn.dl{min-height:36px;padding:6px 14px;font-size:14px;gap:6px}
 .btn.dl small{font-size:12px;opacity:.7;margin-left:2px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}

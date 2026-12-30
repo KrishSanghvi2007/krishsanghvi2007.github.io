@@ -1,4 +1,9 @@
-<!doctype html><html lang=en-GB><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Oxford • The Missing Five Minutes</title>
+<!doctype html><html lang=en-GB><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Oxford"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1b2440"><script>
+// The site's copy only. On a home screen the game may start with a cupboard of its own, so a journey begun in the browser is left where both can find it.
+(()=>{const K='oxford-bells-1',home=navigator.standalone||matchMedia('(display-mode:standalone)').matches;if(!('caches'in window))return
+const box=()=>caches.open('oxford-journey');try{if(home&&!localStorage.getItem(K)&&!sessionStorage.getItem('looked')){sessionStorage.setItem('looked',1);box().then(c=>c.match('journey')).then(r=>r&&r.text()).then(t=>{if(t&&!localStorage.getItem(K)){localStorage.setItem(K,t);location.reload()}}).catch(()=>{})}
+if(!home)addEventListener('visibilitychange',()=>{const t=document.hidden&&localStorage.getItem(K);if(t)box().then(c=>c.put('journey',new Response(t))).catch(()=>{})})}catch{}})()
+</script><title>Oxford • The Missing Five Minutes</title>
 <!-- Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

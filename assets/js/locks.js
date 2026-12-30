@@ -209,7 +209,7 @@
       box.stop = () => { live = false; };
       g.play(stage, t => { if (!live || mine !== id) return; live = false; note.textContent = t; box.classList.add('won'); stage.classList.add('won'); take.hidden = again.hidden = false; skip.hidden = true; open.add(mine); try { localStorage.setItem('unlocked-2', JSON.stringify([...open])); } catch {} take.focus({ preventScroll: true }); take.scrollIntoView({ block: 'nearest' }); }, t => { if (live && mine === id) note.textContent = t; }, o); };
     // o: id, title (none for papers, whose question is the heading), get (what is being downloaded), size, href or run, img or imgs
-    const show = opts => { o = opts; id = o.id; if (!GAMES[id]) return false; word.textContent = `Download the ${o.get}`; take.lastElementChild.textContent = o.size || '';
+    const show = opts => { o = opts; id = o.id; if (!GAMES[id]) return false; word.textContent = o.get === 'game' ? 'Put it on your phone' : `Download the ${o.get}`; skip.textContent = o.get === 'game' ? 'Skip this' : 'Skip this and download'; take.lastElementChild.textContent = o.size || '';
       for (const b of [take, skip]) { b.href = o.href || '#'; o.file ? b.setAttribute('download', '') : b.removeAttribute('download'); o.file ? b.removeAttribute('target') : b.setAttribute('target', '_blank'); }
       clearTimeout(shut); box.showModal(); start(); box.scrollTop = 0; return true; };
     // solved once is enough: after that the button simply downloads. Returns false when there is nothing to solve

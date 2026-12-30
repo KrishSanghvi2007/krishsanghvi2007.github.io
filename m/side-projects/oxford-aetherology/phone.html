@@ -1,0 +1,21 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Oxford Aetherology on your phone</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#1b2440"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Oxford"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>body{margin:0;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;box-sizing:border-box;background:#1b2440;color:#fffdf4;font:19px/1.45 Georgia,serif;text-align:center}
+img{width:132px;height:132px;border-radius:30px;image-rendering:pixelated;box-shadow:0 8px 30px #0008}h1{font-size:27px;margin:0;font-weight:600}p{margin:0;max-width:20em}ol{margin:0;padding:0 0 0 1.3em;text-align:left;max-width:19em}li{margin:0 0 8px}
+svg{width:20px;height:20px;vertical-align:-3px}button,a.b{font:inherit;min-height:48px;padding:10px 26px;border-radius:99px;border:0;background:#b23a48;color:#fff;text-decoration:none;display:inline-block;box-sizing:border-box}a{color:#ffd98a}[hidden]{display:none!important}#say{color:#c9d3ea;font-size:17px}</style></head>
+<body><img src="icon-512.png" alt=""><h1>Oxford Aetherology</h1>
+<button id="put" hidden>Put it on this phone</button>
+<ol id="apple" hidden><li>Tap Share <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12V2.5M6.5 5.5 10 2l3.5 3.5M6 8.5H4.5v9h11v-9H14"/></svg> in Safari.</li><li>Choose Add to Home Screen.</li></ol>
+<ol id="other" hidden><li>Open your browser’s menu.</li><li>Choose Add to Home screen, or Install.</li></ol>
+<p id="say" role="status">Fetching the game…</p><a id="now" href="index.html">Play it here instead</a>
+<script>
+const $=i=>document.getElementById(i),apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+const kept=()=>$('say').textContent='It’s kept now, so it’ll open with no signal.'
+let ask=null
+$(apple?'apple':'other').hidden=false
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('put').hidden=false;$('other').hidden=true})
+$('put').onclick=async()=>{ask.prompt();const r=await ask.userChoice;if(r.outcome==='accepted'){$('put').hidden=true;$('say').textContent='Done. It’s with your other apps.'}}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(kept,()=>$('say').textContent='This browser can’t keep it, so it needs a signal to open.')
+else $('say').textContent='This browser can’t keep it, so it needs a signal to open.'
+</script></body></html>

@@ -640,7 +640,7 @@ const profile=[
 [[106,99,99,97],[1,0],[58,100,12,{cleanse:.05},'Heals 5%, and shakes off whatever ails you.'],'clearing','acid 5,selection 9,fieldnotes 13,review 18,nullity 23','Makes yours smaller.'], // 39 Notatum
 [[119,120,114,132],[9,0],[50,100,12,{first:1},'Always goes first.'],'polestar','migration 5,footnote 9,triangulation 14,coldread 19,delay 26','Never the wrong one to send.'], // 40 Lodestarling
 [[103,138,129,59],[8,1],[38,100,12,{cleanse:.06},'Heals 6%, and shakes off whatever ails you.'],'reversible','excavation 5,groundwork 9,reagent 14,annealing 19,keystone 26','Takes one bad turn back.'], // 41 Kilnkeep
-[[113,110,104,127],[3,4],[66,100,12,{lock:1},'The foe can’t repeat its last move next turn.'],'extent','rubato 5,drop 9,aria 14,exhaustion 19,catalysis 26','Never the same thing twice.'], // 42 Grandsire
+[[113,110,104,127],[3,4],[62,100,12,{lock:1},'The foe can’t repeat its last move next turn.'],'extent','rubato 5,drop 9,aria 14,exhaustion 19,catalysis 26','Never the same thing twice.'], // 42 Grandsire
 [[131,97,164,87],7,[38,100,12,{ward:1,first:1},'Always goes first, and halves the next hit. Not twice running.'],'ribs','keystone 5,review 9,lemma 14,lever 19,groundwork 26','Hasn’t got a weak side.'], // 43 Vaultspire
 [[145,97,132,115],0,[57,100,12,{weight:1},'A quarter harder at full HP. Weaker as you tire.'],'altitude','photosynthesis 5,succession 9,core 14,dormancy 19,migration 26','Tires of nothing but the same thing.'], // 44 Herbarion
 [[115,152,92,125],2,[37,100,12,{echo:.4},'Lands again next turn, at 40%.'],'halo','coldread 5,supercooling 10,phase 14,drop 19,abstract 26','Better by day.'], // 45 Sundogma
@@ -17359,7 +17359,7 @@ const firstTalk=(()=>{
  }
  own.wild=()=>({0:6,1:6,2:3})[(S.done.start-1)%3]??6
  own.grass=()=>startFight([own.wild()],3,'wild',()=>{const n=f().n;n.flat=(n.flat||0)+1;first.wander();heal();say(W+'You’ve flattened him! He’s gone off for a sulk. Go steadier with the next one, and get a seal out when he starts puffing.')})
- const walt7=()=>say([
+ const walt7=()=>{heal();say([
   W+'Well, I’ll be blowed. That’s the one that had the lettuces!',
   W+'When one’s tired, you swap him for the other. I’ve give ’em both a drop of tea.',
   W+'There’s something stuck in that mulberry, round the front. I can’t get my fingers in. You have it, if one of yours’ll carry it.',
@@ -17367,7 +17367,7 @@ const firstTalk=(()=>{
    ['Why, what’s wrong with your fingers?',W+'They’re jam fingers. That tree’s come second at Woodstock every year. There’s a woman does a quince jelly.'],
    ['?What’s a mulberry doing here?',W+'King James wanted silk. Planted thousands, and he’d bought the wrong sort. Worms won’t touch ’em. No silk, but it’s lovely jam.']),
   W+'I’ll beat her if it kills me.'
- ],()=>{close();heal();first.to(7)})
+ ],()=>{close();first.to(7)})}
  talk.walt7=()=>say(flag('osyth-mulberry')?W+'That’s silk, that is! Four hundred years that tree’s took. Open up Team, and give it to one of yours to carry.':W+'In the bark of that mulberry, round the front. Pale little thing, like a bit of old paper.')
  own.shouting=()=>say([
   P+'You put that DOWN! There’s thirty-one years in that!',
@@ -18171,7 +18171,7 @@ const growing=(()=>{
   56:[[102,34]],43:[[99,35]],42:[[103,36]],44:[[100,37]],45:[[101,38]],
   104:[[105,16]],107:[[108,17]],112:[[113,18]],115:[[116,19]],123:[[124,22]],118:[[119,26]],
   105:[[106,34]],108:[[109,35]],113:[[114,36]],116:[[117,35]],124:[[125,36]],119:[[120,37]],
-  138:[[139,23]],110:[[111,24]],132:[[133,24]],134:[[135,25]],126:[[127,25]],136:[[137,26]],121:[[122,27]],142:[[143,27]],128:[[129,28]],144:[[145,28]],140:[[141,29]],148:[[149,29]],130:[[131,30]],146:[[147,30]]
+  138:[[139,23]],110:[[111,24]],132:[[133,24]],134:[[135,25]],126:[[127,25]],136:[[137,26]],121:[[122,27]],142:[[143,27]],128:[[129,28]],144:[[145,28]],140:[[141,29]],148:[[149,29]],130:[[131,26]],146:[[147,30]]
  }
  const own={at},from=[]
  for(const [i,l] of Object.entries(at))for(const [to] of l){const g=grown[i]||=[];if(!g.includes(to))g.push(to)}
@@ -44254,6 +44254,25 @@ on('boot',()=>{
  const imo=stays.words.Imo
  stays.words.Imo=()=>told===29?'Imo: I’m going, I’m going. My lace has come undone. Reed Hall’s that way as well, if you wanted to walk down.':imo()
 }
+
+on('boot',()=>{
+ const shapes=new Map,faces=[6,7,8,9,10,11,12,14,15]
+ const shape=id=>{
+  const im=humans[id];if(!im||lands[S.zone])return id
+  if(!shapes.has(im)){const c=surface(im.width,im.height),j=c.getContext('2d',{willReadFrequently:true});j.drawImage(im,0,0);const d=j.getImageData(0,0,c.width,c.height).data;let s='';for(let i=3;i<d.length;i+=4)s+=d[i]>99?1:0;shapes.set(im,s)}
+  return shapes.get(im)
+ }
+ on('map',m=>{
+  if(inside())return
+  const local=o=>o.job==='local'&&!o.who,guest=o=>o.feast||o.job==='cast',there=m.obj.filter(o=>o.k==='person'),seen=new Set
+  const all=[...there.filter(o=>!local(o)&&!guest(o)),...there.filter(local),...there.filter(o=>guest(o)&&!local(o)),...(m.walkers||[]).filter(o=>o.k==='roamer')]
+  for(const o of all){
+   if(!local(o)&&o.k!=='roamer'){seen.add(shape(o.id));continue}
+   if(seen.has(shape(o.id))){const n=faces.findIndex((_,k)=>!seen.has(shape(faces[(k+S.zone)%faces.length])));if(n>=0)o.id=faces[(n+S.zone)%faces.length]}
+   seen.add(shape(o.id))
+  }
+ })
+})
 
 let stay=0
 let target=null,wait=0,queuedTurn=null,queuedCheck=false,crossfade=null,strideEnd=-1e9,drawn=0,heading=null,trip=null
